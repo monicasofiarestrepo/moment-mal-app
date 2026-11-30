@@ -2,7 +2,20 @@ package app.momentmal.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import android.content.Context
+import android.content.res.Configuration
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.setContent
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -16,19 +29,82 @@ import androidx.compose.ui.unit.sp
 import app.momentmal.R
 import app.momentmal.srs.Mastery
 
-object MM {
-    val Bg = Color(0xFF111418)
-    val Surface = Color(0xFF1A1F25)
-    val SurfaceHigh = Color(0xFF20262D)
-    val Border = Color(0xFF262C33)
-    val Text = Color(0xFFE7E3DA)
-    val Muted = Color(0xFF8C939C)
-    val Sage = Color(0xFF8FB3A3)
+enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
-    val Red = Color(0xFFC88080)
-    val Yellow = Color(0xFFD4B26E)
-    val Green = Color(0xFF8DB895)
-    val Blue = Color(0xFF8BA6C6)
+/** Accent colour families; [dark]/[light] are tuned for the respective background. */
+enum class Accent(val dark: Color, val light: Color) {
+    SALBEI(Color(0xFF8FB3A3), Color(0xFF4E7D6A)),
+    OZEAN(Color(0xFF8BB0D6), Color(0xFF3F6E9E)),
+    LAVENDEL(Color(0xFFB4A4D8), Color(0xFF6B5A9E)),
+    KORALLE(Color(0xFFE09A88), Color(0xFFB05A45)),
+    SAND(Color(0xFFD4B87E), Color(0xFF8C6D2C)),
+}
+
+data class Palette(
+    val isDark: Boolean,
+    val bg: Color, val surface: Color, val surfaceHigh: Color, val border: Color,
+    val text: Color, val muted: Color, val accent: Color,
+    val red: Color, val yellow: Color, val green: Color, val blue: Color,
+) {
+    companion object {
+        fun of(accent: Accent, dark: Boolean) = if (dark) Palette(
+            isDark = true,
+            bg = Color(0xFF111418), surface = Color(0xFF1A1F25), surfaceHigh = Color(0xFF20262D), border = Color(0xFF262C33),
+            text = Color(0xFFE7E3DA), muted = Color(0xFF8C939C), accent = accent.dark,
+            red = Color(0xFFC88080), yellow = Color(0xFFD4B26E), green = Color(0xFF8DB895), blue = Color(0xFF8BA6C6),
+        ) else Palette(
+            isDark = false,
+            bg = Color(0xFFF6F4EF), surface = Color(0xFFFFFFFF), surfaceHigh = Color(0xFFF0EDE6), border = Color(0xFFE2DDD3),
+            text = Color(0xFF1F2328), muted = Color(0xFF6B7178), accent = accent.light,
+            red = Color(0xFFB85C5C), yellow = Color(0xFF9C7A28), green = Color(0xFF4F8A5B), blue = Color(0xFF4F72A0),
+        )
+    }
+}
+
+/**
+ * Look settings, read synchronously at start (SharedPreferences) so there is no flash.
+ * Backed by snapshot state: changing them recomposes every screen.
+ */
+object UiSettings {
+    var mode by mutableStateOf(ThemeMode.SYSTEM)
+        private set
+    var accent by mutableStateOf(Accent.SALBEI)
+        private set
+    /** Updated by each activity (they are recreated when the system switches dark/light). */
+    var systemDark by mutableStateOf(true)
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("ui", Context.MODE_PRIVATE)
+
+    fun load(ctx: Context) {
+        val p = prefs(ctx)
+        mode = runCatching { ThemeMode.valueOf(p.getString("mode", null)!!) }.getOrDefault(ThemeMode.SYSTEM)
+        accent = runCatching { Accent.valueOf(p.getString("accent", null)!!) }.getOrDefault(Accent.SALBEI)
+        systemDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_NO
+    }
+
+    fun setMode(ctx: Context, m: ThemeMode) { mode = m; prefs(ctx).edit().putString("mode", m.name).apply() }
+    fun setAccent(ctx: Context, a: Accent) { accent = a; prefs(ctx).edit().putString("accent", a.name).apply() }
+
+    val isDark get() = when (mode) { ThemeMode.DARK -> true; ThemeMode.LIGHT -> false; ThemeMode.SYSTEM -> systemDark }
+}
+
+/** Colours of the current theme. `Sage` is the accent (the original sage green by default). */
+object MM {
+    private val cache = HashMap<Pair<Accent, Boolean>, Palette>()
+    val p: Palette get() = (UiSettings.accent to UiSettings.isDark).let { k -> cache.getOrPut(k) { Palette.of(k.first, k.second) } }
+
+    val Bg get() = p.bg
+    val Surface get() = p.surface
+    val SurfaceHigh get() = p.surfaceHigh
+    val Border get() = p.border
+    val Text get() = p.text
+    val Muted get() = p.muted
+    val Sage get() = p.accent
+
+    val Red get() = p.red
+    val Yellow get() = p.yellow
+    val Green get() = p.green
+    val Blue get() = p.blue
 
     fun artikel(a: String?) = when (a) {
         "der" -> Blue
@@ -37,13 +113,13 @@ object MM {
         else -> Text
     }
 
-    /** Ordinal levels → a single sage ramp, darker = less learned (validated on the dark surface). */
+    /** Ordinal levels → a single accent ramp, fainter = less learned. */
     fun mastery(m: Mastery) = when (m) {
-        Mastery.NEU -> Color(0xFF2C333B)
-        Mastery.LERNEN -> Color(0xFF3E5A4F)
-        Mastery.JUNG -> Color(0xFF5A8070)
-        Mastery.GEFESTIGT -> Color(0xFF8FB3A3)
-        Mastery.GEMEISTERT -> Color(0xFFC6DED2)
+        Mastery.NEU -> lerp(Border, Surface, 0.0f)
+        Mastery.LERNEN -> lerp(Border, Sage, 0.3f)
+        Mastery.JUNG -> lerp(Border, Sage, 0.6f)
+        Mastery.GEFESTIGT -> Sage
+        Mastery.GEMEISTERT -> lerp(Sage, Text, 0.45f)
     }
 }
 
@@ -78,25 +154,50 @@ private val typography = Typography().run {
 }
 
 object CardText {
-    val big = TextStyle(fontFamily = Literata, fontWeight = FontWeight(500), fontSize = 25.sp, lineHeight = 34.sp, color = MM.Text)
-    val body = TextStyle(fontFamily = Literata, fontSize = 18.sp, lineHeight = 28.sp, color = MM.Text)
-    val exampleDe = TextStyle(fontFamily = Literata, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 26.sp, color = MM.Text)
-    val muted = TextStyle(fontFamily = Atkinson, fontSize = 15.sp, lineHeight = 22.sp, color = MM.Muted)
-    val label = TextStyle(fontFamily = Atkinson, fontSize = 12.sp, letterSpacing = 1.2.sp, color = MM.Muted)
-    val hint = TextStyle(fontFamily = Atkinson, fontSize = 14.sp, lineHeight = 21.sp, color = MM.Sage)
+    val big get() = TextStyle(fontFamily = Literata, fontWeight = FontWeight(500), fontSize = 25.sp, lineHeight = 34.sp, color = MM.Text)
+    val body get() = TextStyle(fontFamily = Literata, fontSize = 18.sp, lineHeight = 28.sp, color = MM.Text)
+    val exampleDe get() = TextStyle(fontFamily = Literata, fontStyle = FontStyle.Italic, fontSize = 17.sp, lineHeight = 26.sp, color = MM.Text)
+    val muted get() = TextStyle(fontFamily = Atkinson, fontSize = 15.sp, lineHeight = 22.sp, color = MM.Muted)
+    val label get() = TextStyle(fontFamily = Atkinson, fontSize = 12.sp, letterSpacing = 1.2.sp, color = MM.Muted)
+    val hint get() = TextStyle(fontFamily = Atkinson, fontSize = 14.sp, lineHeight = 21.sp, color = MM.Sage)
 }
 
 @Composable
 fun MomentMalTheme(content: @Composable () -> Unit) {
+    val scheme = if (MM.p.isDark) darkColorScheme(
+        primary = MM.Sage, onPrimary = MM.Bg,
+        background = MM.Bg, onBackground = MM.Text,
+        surface = MM.Surface, onSurface = MM.Text,
+        surfaceVariant = MM.SurfaceHigh, onSurfaceVariant = MM.Muted,
+        outline = MM.Border, error = MM.Red,
+    ) else lightColorScheme(
+        primary = MM.Sage, onPrimary = MM.Surface,
+        background = MM.Bg, onBackground = MM.Text,
+        surface = MM.Surface, onSurface = MM.Text,
+        surfaceVariant = MM.SurfaceHigh, onSurfaceVariant = MM.Muted,
+        outline = MM.Border, error = MM.Red,
+    )
     MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = MM.Sage, onPrimary = MM.Bg,
-            background = MM.Bg, onBackground = MM.Text,
-            surface = MM.Surface, onSurface = MM.Text,
-            surfaceVariant = MM.SurfaceHigh, onSurfaceVariant = MM.Muted,
-            outline = MM.Border, error = MM.Red,
-        ),
+        colorScheme = scheme,
         typography = typography,
         content = content,
     )
+}
+
+/** Theme + transparent system bars with icons that match light/dark; follows theme changes. */
+fun ComponentActivity.setThemedContent(content: @Composable () -> Unit) {
+    UiSettings.load(this)
+    setContent {
+        val dark = MM.p.isDark
+        val bg = MM.Bg
+        LaunchedEffect(dark, bg) {
+            val t = android.graphics.Color.TRANSPARENT
+            enableEdgeToEdge(
+                statusBarStyle = if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
+                navigationBarStyle = if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t),
+            )
+            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg.toArgb()))
+        }
+        MomentMalTheme(content)
+    }
 }

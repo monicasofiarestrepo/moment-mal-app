@@ -21,7 +21,7 @@ import app.momentmal.ui.settings.SettingsScreen
 import app.momentmal.ui.start.StartScreen
 import app.momentmal.ui.study.StudyScreen
 import app.momentmal.ui.study.studyViewModel
-import app.momentmal.ui.theme.MomentMalTheme
+import app.momentmal.ui.theme.setThemedContent
 
 /** Launcher entry: direct study. Never redirects to a blocked app afterwards. */
 class MainActivity : ComponentActivity() {
@@ -30,12 +30,8 @@ class MainActivity : ComponentActivity() {
         // pick up content edits from GitHub (at most every 6 h)
         lifecycleScope.launch { container.sync.syncIfStale() }
         lifecycleScope.launch { app.momentmal.blocker.Strict.commitDue(this@MainActivity) }
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
-        setContent {
-            MomentMalTheme {
+        setThemedContent {
+            run {
                 val nav = rememberNavController()
                 NavHost(nav, startDestination = "start") {
                     composable("start") {
@@ -58,6 +54,8 @@ class MainActivity : ComponentActivity() {
                             onPause = { nav.navigate("pause") },
                             onContent = { nav.navigate("content") },
                             onBackup = { nav.navigate("backup") },
+                            onQuiz = { nav.navigate("quiz") },
+                            onAppearance = { nav.navigate("appearance") },
                         )
                     }
                     composable("apps") { AppsScreen(onBack = { nav.popBackStack() }) }
@@ -65,6 +63,8 @@ class MainActivity : ComponentActivity() {
                     composable("pause") { PauseScreen(onBack = { nav.popBackStack() }) }
                     composable("content") { ContentScreen(onBack = { nav.popBackStack() }) }
                     composable("backup") { BackupScreen(onBack = { nav.popBackStack() }) }
+                    composable("quiz") { app.momentmal.ui.settings.QuizScreen(onBack = { nav.popBackStack() }) }
+                    composable("appearance") { app.momentmal.ui.settings.AppearanceScreen(onBack = { nav.popBackStack() }) }
                     composable("stats") { StatsScreen(onBack = { nav.popBackStack() }) }
                 }
             }

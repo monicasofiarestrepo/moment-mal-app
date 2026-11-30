@@ -2,21 +2,22 @@ package app.momentmal.blocker
 
 /** Pure rules, unit-tested in RulesTest. */
 object LimitRules {
+    /** Default number of questions within the limits (changeable in the app). */
     const val BASE = 10
-    const val OVER_LIMIT = 20
-    const val PER_EXTRA_BLOCK = 10
+    const val MIN_BASE = 1
+    const val MAX_BASE = 50
     const val EXTRA_BLOCK_MS = 2 * 60 * 60_000L
 
     data class Demand(val required: Int, val overMs: Long)
 
     /**
-     * Within limits: 10 questions. Over the per-app or the total limit (whichever is exceeded more):
-     * 20 + 10 for every full 2 hours over.
+     * Within limits: [base] questions (default 10). Over the per-app or the total limit (whichever
+     * is exceeded more): 2 × base, plus base for every full 2 hours over (10 → 20, 30, 40 …).
      */
-    fun demand(appUsedMs: Long, totalUsedMs: Long, appLimitMs: Long, totalLimitMs: Long): Demand {
+    fun demand(appUsedMs: Long, totalUsedMs: Long, appLimitMs: Long, totalLimitMs: Long, base: Int = BASE): Demand {
         val over = maxOf(appUsedMs - appLimitMs, totalUsedMs - totalLimitMs)
-        if (over <= 0) return Demand(BASE, 0)
-        return Demand(OVER_LIMIT + PER_EXTRA_BLOCK * (over / EXTRA_BLOCK_MS).toInt(), over)
+        if (over <= 0) return Demand(base, 0)
+        return Demand(2 * base + base * (over / EXTRA_BLOCK_MS).toInt(), over)
     }
 
     fun formatDuration(ms: Long): String {

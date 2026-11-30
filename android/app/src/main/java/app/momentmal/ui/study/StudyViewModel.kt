@@ -5,7 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.momentmal.container
 import app.momentmal.data.SessionEntity
+import app.momentmal.content.Lang
 import app.momentmal.session.ItemKind
+import app.momentmal.session.OpenQuestion
 import app.momentmal.session.SessionEngine
 import app.momentmal.session.SessionItem
 import app.momentmal.session.SessionMode
@@ -46,7 +48,7 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
             val (catalog, presenter) = c.content()
             val states = c.db.cardStates().all().associateBy { it.cardId }
             val newToday = c.db.cardStates().newSince(startOfToday())
-            engine = SessionEngine(catalog, presenter, c.fsrs, states, mode, newToday)
+            engine = SessionEngine(catalog, presenter, c.fsrs, states, mode, newToday, resume = OpenQuestionStore.load(app))
             sessionId = c.db.sessions().insert(
                 SessionEntity(
                     origin = origin, deckId = (mode as? SessionMode.Direct)?.deckId,
@@ -86,7 +88,16 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
     /** After an MCQ answer was shown. */
     fun next() = advance()
 
+    /** "Frage überspringen": no rating, doesn't count; the card comes again another time. */
+    fun skipQuestion() {
+        val s = _ui.value
+        if (s.item == null || s.chosen != null || s.finished) return
+        OpenQuestionStore.clear(getApplication())
+        advance()
+    }
+
     private fun record(item: SessionItem, r: Rating) {
+        OpenQuestionStore.clear(getApplication())
         val res = engine.answer(item, r, System.currentTimeMillis() - shownAt, sessionId)
         _ui.update { it.copy(counted = engine.counted, lastMastery = res.mastery) }
         viewModelScope.launch {
@@ -99,6 +110,7 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
         val item = engine.next()
         shownAt = System.currentTimeMillis()
         _ui.update { it.copy(item = item, revealed = false, chosen = null, finished = item == null) }
+        if (item != null) OpenQuestionStore.save(getApplication(), item) else OpenQuestionStore.clear(getApplication())
         if (item == null) finishSession()
     }
 
@@ -129,5 +141,26 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
         // Direct sessions end when the screen closes.
         if (sessionId != 0L) kotlinx.coroutines.MainScope().launch { closeSession() }
         super.onCleared()
+    }
+}
+
+/**
+ * The question on screen, kept across screen-off / leaving the app / process death:
+ * the next session (challenge or direct study) starts with it until it's answered or skipped.
+ */
+object OpenQuestionStore {
+    private fun prefs(ctx: android.content.Context) = ctx.getSharedPreferences("open_question", android.content.Context.MODE_PRIVATE)
+
+    fun save(ctx: android.content.Context, item: SessionItem) = prefs(ctx).edit()
+        .putString("card", item.card.id).putBoolean("mcq", item.kind == ItemKind.MCQ).putString("lang", item.lang.name)
+        .apply()
+
+    fun clear(ctx: android.content.Context) = prefs(ctx).edit().clear().apply()
+
+    fun load(ctx: android.content.Context): OpenQuestion? {
+        val p = prefs(ctx)
+        val card = p.getString("card", null) ?: return null
+        val lang = runCatching { Lang.valueOf(p.getString("lang", null)!!) }.getOrNull() ?: return null
+        return OpenQuestion(card, p.getBoolean("mcq", false), lang)
     }
 }

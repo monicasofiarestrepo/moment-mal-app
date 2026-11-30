@@ -53,6 +53,7 @@ import androidx.core.graphics.drawable.toBitmap
 import app.momentmal.blocker.BlockerPrefs
 import app.momentmal.blocker.LimitRules
 import app.momentmal.blocker.WebRules
+import app.momentmal.blocker.TimeSettings
 import app.momentmal.blocker.StagedChange
 import app.momentmal.blocker.Strict
 import app.momentmal.blocker.StrictRules
@@ -72,7 +73,7 @@ fun LimitsScreen(onBack: () -> Unit) {
     val prefs = ctx.container.blockerPrefs
     val snap by prefs.snapshot.collectAsState(initial = null)
     val usage by remember { ctx.container.db.usage().observeDay(LocalDate.now().toString()) }.collectAsState(initial = emptyList())
-    val scope = rememberCoroutineScope()
+    var editing by remember { mutableStateOf<String?>(null) }
     val s = snap ?: return
 
     ScreenScaffold("Limits", onBack) {
@@ -81,28 +82,31 @@ fun LimitsScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Über dem Limit kostet jede App ${LimitRules.OVER_LIMIT} Fragen statt ${LimitRules.BASE}, " +
-                    "plus ${LimitRules.PER_EXTRA_BLOCK} für jede weiteren 2 Stunden. Nach der freien Zeit (je App) " +
+                "Über dem Limit kostet jede App ${2 * s.baseQuestions} Fragen statt ${s.baseQuestions}, " +
+                    "plus ${s.baseQuestions} für jede weiteren 2 Stunden. Nach der freien Zeit (je App) " +
                     "kommt das Quiz dann auch mitten in der App.",
                 style = MaterialTheme.typography.bodyMedium, color = MM.Muted,
             )
-            val change: (Int, Int) -> Unit = { app, total ->
-                scope.launch {
-                    if (s.strict && StrictRules.isRelaxing(s.appLimitMin, s.totalLimitMin, app, total))
-                        Strict.requestRelax(ctx, StagedChange.Limits(app, total))
-                    else prefs.setLimits(app, total)
-                }
+            when (editing) {
+                TimeSettings.APP_LIMIT -> TimeSettingDialog(
+                    "Pro App", "Tägliches Limit für jede blockierte App",
+                    TimeSettings.APP_LIMIT, s.appLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
+                )
+                TimeSettings.TOTAL_LIMIT -> TimeSettingDialog(
+                    "Insgesamt", "Tägliches Limit für alle blockierten Apps zusammen",
+                    TimeSettings.TOTAL_LIMIT, s.totalLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
+                )
             }
-            Stepper("Pro App", s.appLimitMin) { change(it, s.totalLimitMin) }
-            Stepper("Insgesamt", s.totalLimitMin) { change(s.appLimitMin, it) }
+            ValueRow("Pro App", "Tippen zum Ändern", formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly) {
+                editing = TimeSettings.APP_LIMIT
+            }
+            ValueRow("Insgesamt", "Tippen zum Ändern", formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly) {
+                editing = TimeSettings.TOTAL_LIMIT
+            }
             if (s.pending.appLimitMin != null || s.pending.totalLimitMin != null) Text(
                 "Ab morgen: ${s.pending.appLimitMin ?: s.appLimitMin} Min. pro App · " +
                     LimitRules.formatDuration((s.pending.totalLimitMin ?: s.totalLimitMin) * 60_000L) + " insgesamt",
                 style = MaterialTheme.typography.bodySmall, color = MM.Yellow,
-            )
-            if (s.strict) Text(
-                "Strenger Modus: höher stellen kostet ${StrictRules.CONFIRM_QUESTIONS} Fragen und gilt ab morgen. Niedriger gilt sofort.",
-                style = MaterialTheme.typography.bodySmall, color = MM.Muted,
             )
 
             val total = usage.sumOf { it.ms }
@@ -120,21 +124,6 @@ fun LimitsScreen(onBack: () -> Unit) {
 fun labelFor(ctx: android.content.Context, key: String): String =
     if (key.startsWith(WebRules.WEB_PREFIX)) key.removePrefix(WebRules.WEB_PREFIX)
     else runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(key, 0)).toString() }.getOrDefault(key)
-
-@Composable
-private fun Stepper(label: String, minutes: Int, onChange: (Int) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MM.Surface)
-            .border(1.dp, MM.Border, RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f))
-        IconButton(onClick = { onChange((minutes - 5).coerceAtLeast(5)) }) { Icon(Icons.Rounded.Remove, "weniger", tint = MM.Muted) }
-        Text(LimitRules.formatDuration(minutes * 60_000L), style = MaterialTheme.typography.titleMedium, color = MM.Sage,
-            modifier = Modifier.width(84.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        IconButton(onClick = { onChange((minutes + 5).coerceAtMost(600)) }) { Icon(Icons.Rounded.Add, "mehr", tint = MM.Muted) }
-    }
-}
 
 @Composable
 private fun UsageBar(label: String, ms: Long, limitMs: Long) {

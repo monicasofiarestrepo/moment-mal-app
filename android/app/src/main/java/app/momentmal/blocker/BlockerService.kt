@@ -156,7 +156,7 @@ class BlockerService : AccessibilityService() {
             n.contentDescription?.let { texts += it.toString() }
             for (i in 0 until n.childCount) n.getChild(i)?.let(queue::addLast)
         }
-        return StrictRules.isDangerousScreen(texts, appName, A11Y_SNIPPET)
+        return A11Y_SNIPPETS.any { StrictRules.isDangerousScreen(texts, appName, it) }
     }
 
     private val appName by lazy { getString(app.momentmal.R.string.app_name) }
@@ -168,13 +168,13 @@ class BlockerService : AccessibilityService() {
         val now = System.currentTimeMillis()
         val protect = StrictRules.isProtectKey(key)
         // pause days switch off the quiz for distractions, never the self-protection
-        if ((snap.pausedToday && !protect) || snap.inGrace(key, now) || GraceMemory.inGrace(key, now)) return
+        if ((snap.pausedToday && !protect) || snap.inGrace(key, now) || GraceMemory.inGrace(key, now)) return // incl. "alle Apps frei"
         if (key == lastLaunchKey && now - lastLaunchAt < 1500) return
         lastLaunchKey = key
         lastLaunchAt = now
 
         val demand = if (protect) LimitRules.Demand(StrictRules.CONFIRM_QUESTIONS, 0)
-        else LimitRules.demand(tracker.usedMs(key, now), tracker.totalMs(now), snap.appLimitMs, snap.totalLimitMs)
+        else LimitRules.demand(tracker.usedMs(key, now), tracker.totalMs(now), snap.appLimitMs, snap.totalLimitMs, snap.baseQuestions)
         startActivity(
             Intent(this, ChallengeActivity::class.java)
                 .putExtra(ChallengeActivity.EXTRA_PKG, pkg)
@@ -194,7 +194,7 @@ class BlockerService : AccessibilityService() {
         if (!isBlocked(key)) return
         if (!getSystemService(PowerManager::class.java).isInteractive) return
         val now = System.currentTimeMillis()
-        val over = LimitRules.demand(tracker.usedMs(key, now), tracker.totalMs(now), snap.appLimitMs, snap.totalLimitMs).overMs > 0
+        val over = LimitRules.demand(tracker.usedMs(key, now), tracker.totalMs(now), snap.appLimitMs, snap.totalLimitMs, snap.baseQuestions).overMs > 0
         if (over) maybeIntercept(key, pkg)
     }
 
@@ -239,8 +239,11 @@ class BlockerService : AccessibilityService() {
     companion object {
         private const val TICK_MS = 60_000L
         private const val URL_THROTTLE_MS = 500L
-        /** Unique part of our accessibility description (identifies our page in Settings). */
-        const val A11Y_SNIPPET = "zeigt vorher ein kurzes Quiz"
+        /**
+         * Unique part of our accessibility description in each language (identifies our page in
+         * Settings, whatever language Settings shows it in). Keep in sync with a11y_description.
+         */
+        val A11Y_SNIPPETS = listOf("zeigt vorher ein kurzes Quiz", "shows a short quiz first", "muestra antes un breve quiz")
 
         private val TRANSIENT = setOf(
             "com.android.systemui",

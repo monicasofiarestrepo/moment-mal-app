@@ -50,6 +50,9 @@ data class SessionItem(
     val intervals: Map<Rating, Long>,
 )
 
+/** The question that was on screen when the screen went off / the app was left. */
+data class OpenQuestion(val cardId: String, val mcq: Boolean, val lang: Lang)
+
 data class AnswerResult(val state: CardStateEntity, val log: ReviewLogEntity, val mastery: Mastery)
 
 class SessionEngine(
@@ -62,6 +65,8 @@ class SessionEngine(
     private val config: SessionConfig = SessionConfig(),
     private val rnd: Random = Random.Default,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Shown first, so a question left open comes back until it's answered or skipped. */
+    private var resume: OpenQuestion? = null,
 ) {
     private val states = initialStates.toMutableMap()
     private val usedNotes = mutableSetOf<String>()
@@ -89,6 +94,25 @@ class SessionEngine(
         val item = when {
             // Challenge: exactly the required number of answers, then the way is free.
             req != null && counted >= req -> null
+            resume != null -> resumed() ?: next0(req)
+            else -> next0(req)
+        }
+        if (item != null) served++
+        return item
+    }
+
+    private fun resumed(): SessionItem? {
+        val r = resume ?: return null
+        resume = null
+        val card = catalog.byId[r.cardId] ?: return null
+        val m = mode
+        if (m is SessionMode.Direct && m.deckId != null && card.deckId != m.deckId) return null
+        return make(card, mcq = r.mcq, repeat = false, forcedLang = r.lang)
+            ?: make(card, mcq = false, repeat = false, forcedLang = r.lang)
+    }
+
+    private fun next0(req: Int?): SessionItem? {
+        return when {
             req != null -> pickFresh()
             else -> {
                 val ready = if (req == null) repeatQueue.firstOrNull { it.second <= served } else null
@@ -100,8 +124,6 @@ class SessionEngine(
                 }
             }
         }
-        if (item != null) served++
-        return item
     }
 
     fun answer(item: SessionItem, rating: Rating, durationMs: Long, sessionId: Long): AnswerResult {
@@ -188,9 +210,9 @@ class SessionEngine(
         else fresh.random(rnd)
     }
 
-    private fun make(card: CardDef, mcq: Boolean, repeat: Boolean): SessionItem? {
+    private fun make(card: CardDef, mcq: Boolean, repeat: Boolean, forcedLang: Lang? = null): SessionItem? {
         val state = states[card.id]
-        val lang = if (state?.lastLang == Lang.EN.name) Lang.ES else Lang.EN
+        val lang = forcedLang ?: if (state?.lastLang == Lang.EN.name) Lang.ES else Lang.EN
         val q = if (mcq) presenter.mcq(card, lang, rnd) else null
         if (mcq && q == null) return null
         val isNew = (state?.reps ?: 0) == 0

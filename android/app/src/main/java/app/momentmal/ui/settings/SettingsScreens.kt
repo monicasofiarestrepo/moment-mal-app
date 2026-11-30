@@ -105,7 +105,10 @@ fun protectionReady(ctx: Context) = BlockerService.isEnabled(ctx)
 
 @SuppressLint("BatteryLife")
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onApps: () -> Unit, onLimits: () -> Unit, onPause: () -> Unit, onContent: () -> Unit, onBackup: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit, onApps: () -> Unit, onLimits: () -> Unit, onPause: () -> Unit, onContent: () -> Unit, onBackup: () -> Unit,
+    onQuiz: () -> Unit, onAppearance: () -> Unit,
+) {
     val ctx = LocalContext.current
     val a11y = onResumeValue { BlockerService.isEnabled(ctx) }
     val notif = onResumeValue {
@@ -184,6 +187,15 @@ fun SettingsScreen(onBack: () -> Unit, onApps: () -> Unit, onLimits: () -> Unit,
                 onLimits,
             )
             NavRow(
+                "Quiz",
+                snap?.let {
+                    "${it.baseQuestions} Fragen" +
+                        (if (it.perQuestion) " · ${it.minutesPerQuestion} Min. pro Frage" else "") +
+                        (if (it.unlockAll) " · alle Apps frei" else " · nur die geöffnete App")
+                } ?: "",
+                onQuiz,
+            )
+            NavRow(
                 "Pausetag",
                 snap?.let { if (it.pausedToday) "Heute ist Pause" else "Noch ${it.pausesLeft} von ${BlockerPrefs.PAUSES_PER_MONTH} diesen Monat" } ?: "",
                 onPause,
@@ -200,6 +212,9 @@ fun SettingsScreen(onBack: () -> Unit, onApps: () -> Unit, onLimits: () -> Unit,
                     style = MaterialTheme.typography.bodySmall, color = MM.Yellow, modifier = Modifier.padding(start = 4.dp),
                 )
             }
+
+            Section("DARSTELLUNG")
+            NavRow("Design & Sprache", "Hell oder dunkel, Farbe, Sprache der App", onAppearance)
 
             Section("DATEN")
             NavRow("Inhalte", "Karten aus GitHub synchronisieren", onContent)
@@ -223,7 +238,7 @@ private fun StrictCard(s: app.momentmal.blocker.BlockerSnapshot, onToggle: (Bool
                 when {
                     !s.strict -> "Aus. Lockerungen gelten sofort."
                     offPending -> "Wird ab morgen ausgeschaltet."
-                    else -> "Lockerungen (Limit hoch, App frei, Modus aus) kosten ${StrictRules.CONFIRM_QUESTIONS} Fragen und gelten erst ab morgen. Einstellungen von Moment mal in Android sind geschützt."
+                    else -> "App oder Website freigeben und den Modus ausschalten kosten ${StrictRules.CONFIRM_QUESTIONS} Fragen und gelten erst ab morgen. Zeiten (Limits, Fragen, freie Zeit) änderst du direkt. Einstellungen von Moment mal in Android sind geschützt."
                 },
                 style = MaterialTheme.typography.bodySmall, color = MM.Muted,
             )
@@ -263,61 +278,13 @@ fun FreeTimeChip(minutes: Int, onClick: () -> Unit) {
     )
 }
 
-/**
- * Free time after the quiz for one app/site. Less: immediate, free.
- * More (max 45): costs 30 questions, then applies immediately.
- */
+/** Free time after the quiz for one app/site: "nur heute" or "immer", no questions. */
 @Composable
 fun FreeTimeDialog(key: String, label: String, current: Int, onDismiss: () -> Unit) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var value by remember(key) { mutableStateOf(current) }
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = MM.Surface,
-        title = { Text(label, style = MaterialTheme.typography.titleLarge, color = MM.Text) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Freie Zeit nach dem Quiz", style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { value = (value - FreeTime.STEP).coerceAtLeast(FreeTime.MIN) }) {
-                        Icon(Icons.Rounded.Remove, "weniger", tint = MM.Muted)
-                    }
-                    Text("$value Min.", style = MaterialTheme.typography.headlineSmall, color = MM.Sage,
-                        modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    IconButton(onClick = { value = (value + FreeTime.STEP).coerceAtMost(FreeTime.MAX) }) {
-                        Icon(Icons.Rounded.Add, "mehr", tint = MM.Muted)
-                    }
-                }
-                Text(
-                    when {
-                        value > current -> "Mehr Zeit kostet ${StrictRules.CONFIRM_QUESTIONS} Fragen und gilt danach sofort. Maximum ${FreeTime.MAX} Min."
-                        value < current -> "Weniger Zeit gilt sofort, ohne Fragen."
-                        else -> "Mehr Zeit kostet ${StrictRules.CONFIRM_QUESTIONS} Fragen (max. ${FreeTime.MAX} Min.), weniger ist gratis."
-                    },
-                    style = MaterialTheme.typography.bodySmall, color = if (value > current) MM.Yellow else MM.Muted,
-                )
-            }
-        },
-        confirmButton = {
-            Text(
-                if (value > current) "${StrictRules.CONFIRM_QUESTIONS} Fragen beantworten" else "Speichern",
-                style = MaterialTheme.typography.labelLarge, color = MM.Sage,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
-                    scope.launch {
-                        when {
-                            value > current -> Strict.requestRelax(ctx, StagedChange.FreeTimeUp(key, value))
-                            value < current -> ctx.container.blockerPrefs.setFreeMinutes(key, value)
-                        }
-                        onDismiss()
-                    }
-                }.padding(10.dp),
-            )
-        },
-        dismissButton = {
-            Text("Abbrechen", style = MaterialTheme.typography.labelLarge, color = MM.Muted,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onDismiss).padding(10.dp))
-        },
+    TimeSettingDialog(
+        title = label, subtitle = "Freie Zeit nach dem Quiz (${FreeTime.MIN}–${FreeTime.MAX} Min.)",
+        name = app.momentmal.blocker.TimeSettings.freeTime(key), current = current, step = FreeTime.STEP,
+        format = { "$it Min." }, onDismiss = onDismiss,
     )
 }
 

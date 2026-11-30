@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -105,6 +106,20 @@ fun StudyScreen(
             }
             topBarStart()
             Spacer(Modifier.weight(1f))
+            // skip this one question: no rating, doesn't count, the card comes again later
+            if (!ui.loading && !ui.finished && ui.item != null && ui.chosen == null) {
+                Row(
+                    Modifier
+                        .clip(CircleShape)
+                        .clickable { vm.skipQuestion() }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Überspringen", style = MaterialTheme.typography.labelMedium, color = MM.Muted)
+                    Icon(Icons.Rounded.SkipNext, null, tint = MM.Muted, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(6.dp))
+            }
             Text(
                 ui.required?.let { "${minOf(ui.counted + 1, it)} / $it" } ?: "${ui.counted} beantwortet",
                 style = MaterialTheme.typography.labelLarge, color = MM.Muted,

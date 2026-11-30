@@ -39,9 +39,20 @@ data class BlockerSnapshot(
     val protectionOffDays: Set<String> = emptySet(),
     /** Free minutes after a completed challenge, per key (package or "web:<domain>"); missing = default. */
     val freeMinutes: Map<String, Int> = emptyMap(),
+    /** Questions per challenge within the limits (over the limit it scales from this). */
+    val baseQuestions: Int = LimitRules.BASE,
+    /** "Minuten pro Frage": free time = answered questions × [minutesPerQuestion]. */
+    val perQuestion: Boolean = false,
+    val minutesPerQuestion: Int = TimeSettings.DEFAULT_MIN_PER_QUESTION,
+    /** A finished challenge unlocks every blocked app/site, not only the one that was opened. */
+    val unlockAll: Boolean = false,
+    /** Time settings (pref names, e.g. "app_limit_min", "freemin_<key>") changed only for today. */
+    val todayOnly: Set<String> = emptySet(),
 ) {
     fun freeMinutesFor(key: String) = freeMinutes[key] ?: FreeTime.default(key)
-    fun inGrace(key: String, now: Long) = (graceUntil[key] ?: 0) > now
+    /** Grace for [key] itself, or — for distractions — the "all apps" grace. */
+    fun inGrace(key: String, now: Long) =
+        (graceUntil[key] ?: 0) > now || (!StrictRules.isProtectKey(key) && (graceUntil[BlockerPrefs.GRACE_ALL] ?: 0) > now)
     val appLimitMs get() = appLimitMin * 60_000L
     val totalLimitMs get() = totalLimitMin * 60_000L
 }
@@ -75,8 +86,27 @@ class BlockerPrefs(private val context: Context) {
             freeMinutes = asMap().entries
                 .filter { it.key.name.startsWith(FREE_PREFIX) }
                 .associate { it.key.name.removePrefix(FREE_PREFIX) to (it.value as Int) },
+            baseQuestions = this[intPreferencesKey(TimeSettings.BASE_QUESTIONS)] ?: LimitRules.BASE,
+            perQuestion = this[PER_QUESTION] ?: false,
+            minutesPerQuestion = this[intPreferencesKey(TimeSettings.MIN_PER_QUESTION)] ?: TimeSettings.DEFAULT_MIN_PER_QUESTION,
+            unlockAll = this[UNLOCK_ALL] ?: false,
         )
-        return StrictRules.effective(base, LocalDate.now())
+        val effective = StrictRules.effective(base, LocalDate.now())
+        // "Nur heute" overrides win over everything for the rest of the day.
+        if (this[TODAY_DAY] != today) return effective
+        val todayValues = asMap().entries
+            .filter { it.key.name.startsWith(TODAY_PREFIX) && it.value is Int }
+            .associate { it.key.name.removePrefix(TODAY_PREFIX) to (it.value as Int) }
+        return effective.copy(
+            appLimitMin = todayValues[TimeSettings.APP_LIMIT] ?: effective.appLimitMin,
+            totalLimitMin = todayValues[TimeSettings.TOTAL_LIMIT] ?: effective.totalLimitMin,
+            baseQuestions = todayValues[TimeSettings.BASE_QUESTIONS] ?: effective.baseQuestions,
+            minutesPerQuestion = todayValues[TimeSettings.MIN_PER_QUESTION] ?: effective.minutesPerQuestion,
+            freeMinutes = effective.freeMinutes + todayValues
+                .filterKeys { it.startsWith(FREE_PREFIX) }
+                .mapKeys { it.key.removePrefix(FREE_PREFIX) },
+            todayOnly = todayValues.keys,
+        )
     }
 
     private fun pendingOf(p: Preferences) = PendingChanges(
@@ -98,10 +128,41 @@ class BlockerPrefs(private val context: Context) {
     /** Remembers a relaxing change; it becomes pending only after the 30-question challenge. */
     suspend fun stage(change: StagedChange) = store.edit { it[STAGED] = change.encode() }
 
-    /** Lowering the free time is immediate and free. */
-    suspend fun setFreeMinutes(key: String, minutes: Int) = store.edit {
-        it[intPreferencesKey(FREE_PREFIX + key)] = minutes.coerceIn(FreeTime.MIN, FreeTime.MAX)
+    // ---------------------------------------------------------------- time settings
+
+    /**
+     * Changes a time setting (limits, questions, minutes per question, free time) without any
+     * challenge — the UI asks "nur heute" or "dauerhaft" first. [name] is a [TimeSettings] name.
+     * Permanent: replaces the base value (and any today-only value or pending raise).
+     * Today only: overrides the base value until midnight.
+     */
+    suspend fun setTimeSetting(name: String, value: Int, todayOnly: Boolean) = store.edit {
+        val v = TimeSettings.clamp(name, value)
+        val today = LocalDate.now().toString()
+        if (it[TODAY_DAY] != today) {
+            // yesterday's overrides are over
+            it.asMap().keys.filter { k -> k.name.startsWith(TODAY_PREFIX) }.forEach { k -> it.remove(k) }
+            it.remove(TODAY_DAY)
+        }
+        if (todayOnly) {
+            it[TODAY_DAY] = today
+            it[intPreferencesKey(TODAY_PREFIX + name)] = v
+        } else {
+            it[intPreferencesKey(name)] = v
+            it.remove(intPreferencesKey(TODAY_PREFIX + name))
+            when (name) {
+                TimeSettings.APP_LIMIT -> it.remove(P_APP_LIMIT)
+                TimeSettings.TOTAL_LIMIT -> it.remove(P_TOTAL_LIMIT)
+            }
+        }
     }
+
+    suspend fun setFreeMinutes(key: String, minutes: Int, todayOnly: Boolean = false) =
+        setTimeSetting(TimeSettings.freeTime(key), minutes, todayOnly)
+
+    suspend fun setPerQuestion(on: Boolean) = store.edit { it[PER_QUESTION] = on }
+
+    suspend fun setUnlockAll(on: Boolean) = store.edit { it[UNLOCK_ALL] = on }
 
     /**
      * Called when the confirmation challenge is completed. More free time applies right away;
@@ -226,7 +287,13 @@ class BlockerPrefs(private val context: Context) {
         const val DEFAULT_APP_LIMIT = 30
         const val DEFAULT_TOTAL_LIMIT = 90
         private const val GRACE_PREFIX = "grace_"
-        private const val FREE_PREFIX = "freemin_"
+        const val FREE_PREFIX = "freemin_"
+        private const val TODAY_PREFIX = "today_"
+        /** Grace key of "alle Apps frei". */
+        const val GRACE_ALL = "all"
+        private val TODAY_DAY = stringPreferencesKey("today_day")
+        private val PER_QUESTION = booleanPreferencesKey("per_question")
+        private val UNLOCK_ALL = booleanPreferencesKey("unlock_all")
         private val BLOCKED = stringSetPreferencesKey("blocked")
         private val DOMAINS = stringSetPreferencesKey("domains")
         private val SKIP_DAY = stringPreferencesKey("skip_day")
@@ -272,5 +339,28 @@ class BlockerPrefs(private val context: Context) {
 object GraceMemory {
     private val until = java.util.concurrent.ConcurrentHashMap<String, Long>()
     fun grant(key: String, untilMs: Long) { until[key] = untilMs }
-    fun inGrace(key: String, now: Long) = (until[key] ?: 0) > now
+    fun inGrace(key: String, now: Long) =
+        (until[key] ?: 0) > now || (!StrictRules.isProtectKey(key) && (until[BlockerPrefs.GRACE_ALL] ?: 0) > now)
+}
+
+/** Names and ranges of the settings that change "nur heute" or "dauerhaft". */
+object TimeSettings {
+    const val APP_LIMIT = "app_limit_min"
+    const val TOTAL_LIMIT = "total_limit_min"
+    const val BASE_QUESTIONS = "base_questions"
+    const val MIN_PER_QUESTION = "min_per_question"
+    const val DEFAULT_MIN_PER_QUESTION = 2
+    const val MAX_MIN_PER_QUESTION = 15
+    /** Cap of the free time earned in "Minuten pro Frage" mode. */
+    const val MAX_EARNED_MIN = 180
+
+    fun freeTime(key: String) = BlockerPrefs.FREE_PREFIX + key
+
+    fun clamp(name: String, v: Int) = when {
+        name == APP_LIMIT || name == TOTAL_LIMIT -> v.coerceIn(5, 600)
+        name == BASE_QUESTIONS -> v.coerceIn(LimitRules.MIN_BASE, LimitRules.MAX_BASE)
+        name == MIN_PER_QUESTION -> v.coerceIn(1, MAX_MIN_PER_QUESTION)
+        name.startsWith(BlockerPrefs.FREE_PREFIX) -> v.coerceIn(FreeTime.MIN, FreeTime.MAX)
+        else -> v
+    }
 }

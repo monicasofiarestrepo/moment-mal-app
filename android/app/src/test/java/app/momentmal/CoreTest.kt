@@ -116,6 +116,24 @@ class CoreTest {
         assertTrue(e.isComplete)
     }
 
+    @Test fun openQuestionComesBackFirst() {
+        val first = engine(SessionMode.Challenge(10), seed = 1).next()!!
+        val open = app.momentmal.session.OpenQuestion(first.card.id, first.kind == ItemKind.MCQ, first.lang)
+        val e = SessionEngine(catalog, presenter, fsrs, emptyMap(), SessionMode.Challenge(10), 0, rnd = Random(99), clock = { 2_000_000_000_000L }, resume = open)
+        val again = e.next()!!
+        assertEquals(first.card.id, again.card.id)
+        assertEquals(first.lang, again.lang)
+        // and only once
+        assertTrue(e.next()!!.card.noteId != first.card.noteId)
+    }
+
+    @Test fun openQuestionFromOtherDeckIgnoredInDeckStudy() {
+        val card = catalog.byDeck["pm"]!!.first()
+        val open = app.momentmal.session.OpenQuestion(card.id, false, Lang.EN)
+        val e = SessionEngine(catalog, presenter, fsrs, emptyMap(), SessionMode.Direct("deutsch"), 0, rnd = Random(1), resume = open)
+        assertEquals("deutsch", e.next()!!.card.deckId)
+    }
+
     @Test fun challengeCanBeExtendedByFive() {
         val e = engine(SessionMode.Challenge(10))
         repeat(10) { e.answer(e.next()!!, Rating.GOOD, 1000, 1) }

@@ -69,7 +69,7 @@ import app.momentmal.ui.study.StudyViewModel
 import app.momentmal.ui.study.studyViewModel
 import app.momentmal.ui.theme.CardText
 import app.momentmal.ui.theme.MM
-import app.momentmal.ui.theme.MomentMalTheme
+import app.momentmal.ui.theme.setThemedContent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -103,12 +103,8 @@ class ChallengeActivity : ComponentActivity() {
         required = full - carried
         overMs = intent.getLongExtra(EXTRA_OVER_MS, 0)
         immediate = intent.getBooleanExtra(EXTRA_IMMEDIATE, false)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
-        setContent {
-            MomentMalTheme {
+        setThemedContent {
+            run {
                 BackHandler { goHome() }
                 val vm = studyViewModel(SessionMode.Challenge(required), origin = targetKey, key = "challenge")
                 vmRef = vm
@@ -209,7 +205,7 @@ class ChallengeActivity : ComponentActivity() {
                 val left = snap?.skipsLeft ?: 0
                 if (showSkip && left > 0 && !protect) {
                     Text(
-                        "Überspringen · $left übrig",
+                        "Quiz überspringen · $left übrig",
                         style = MaterialTheme.typography.labelMedium,
                         color = MM.Muted,
                         modifier = Modifier
@@ -219,7 +215,7 @@ class ChallengeActivity : ComponentActivity() {
                                 scope.launch {
                                     if (container.blockerPrefs.useSkip()) {
                                         vm.markSkipped()
-                                        proceed(note)
+                                        proceed(note, skipped = true)
                                     }
                                 }
                             }
@@ -233,7 +229,10 @@ class ChallengeActivity : ComponentActivity() {
                     text = when (targetKey) {
                         StrictRules.KEY_CHANGE -> if (immediate) "Die Änderung gilt ab sofort." else "Die Änderung gilt ab morgen."
                         StrictRules.KEY_SETTINGS -> "${StrictRules.SETTINGS_GRACE_MIN} Minuten für die Einstellungen."
-                        else -> "${snap?.freeMinutesFor(targetKey) ?: FreeTime.default(targetKey)} Minuten gehören dir."
+                        else -> snap?.let { s ->
+                            val min = freeMinutes(s, ui.counted)
+                            if (s.unlockAll) "$min Minuten für alle Apps." else "$min Minuten gehören dir."
+                        } ?: ""
                     },
                     modifier = m,
                     button = if (targetKey == StrictRules.KEY_CHANGE) "Fertig" else "Weiter zu $label",
@@ -245,7 +244,8 @@ class ChallengeActivity : ComponentActivity() {
                                 closeBoth(note)
                             }
                         }
-                        SecondaryButton("${EXTRA_CARDS} weitere Karten") { vm.extend(EXTRA_CARDS) }
+                        val earn = snap?.takeIf { it.perQuestion && !protect }?.let { " (+${EXTRA_CARDS * it.minutesPerQuestion} Min.)" } ?: ""
+                        SecondaryButton("${EXTRA_CARDS} weitere Karten$earn") { vm.extend(EXTRA_CARDS) }
                     },
                 )
             },
@@ -324,12 +324,18 @@ class ChallengeActivity : ComponentActivity() {
     }
 
     /** Grants the grace period and reveals the blocked app where it was. */
-    private suspend fun proceed(note: String) {
+    private suspend fun proceed(note: String, skipped: Boolean = false) {
         ChallengeProgress.clear(targetKey)
         when (targetKey) {
             StrictRules.KEY_CHANGE -> container.blockerPrefs.confirmStaged()
             StrictRules.KEY_SETTINGS -> container.blockerPrefs.grantGrace(targetKey, StrictRules.SETTINGS_GRACE_MIN)
-            else -> container.blockerPrefs.grantGrace(targetKey, container.blockerPrefs.current().freeMinutesFor(targetKey))
+            else -> {
+                val s = container.blockerPrefs.current()
+                val answered = vmRef?.ui?.value?.counted ?: 0
+                // the daily skip gives the app's normal free time; answers can earn per question
+                val min = if (skipped) s.freeMinutesFor(targetKey) else freeMinutes(s, answered)
+                container.blockerPrefs.grantGrace(if (s.unlockAll) BlockerPrefs.GRACE_ALL else targetKey, min)
+            }
         }
         if (note.isNotBlank()) deliverNote(note)
         leaving = true
@@ -337,6 +343,11 @@ class ChallengeActivity : ComponentActivity() {
         finishAndRemoveTask()
         overrideTransitionCompat()
     }
+
+    /** Free time after the challenge: fixed per app, or answers × minutes in "Minuten pro Frage" mode. */
+    private fun freeMinutes(s: BlockerSnapshot, answered: Int): Int =
+        if (s.perQuestion) ((carried + answered) * s.minutesPerQuestion).coerceIn(1, TimeSettings.MAX_EARNED_MIN)
+        else s.freeMinutesFor(targetKey)
 
     private fun deliverNote(note: String) {
         val nm = getSystemService(NotificationManager::class.java)

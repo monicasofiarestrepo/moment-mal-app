@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Moment mal</string>
-    <string name="a11y_description">Erkennt, wenn du eine blockierte App oder Website öffnest, und zeigt vorher ein kurzes Quiz. In Browsern wird nur die Adresszeile gelesen. Es wird nichts gesendet.</string>
+    <!-- Default language: English. German in values-de, Spanish in values-es. -->
+    <string name="app_name" translatable="false">Moment mal</string>
+    <!-- keep "shows a short quiz first" in sync with BlockerService.A11Y_SNIPPETS -->
+    <string name="a11y_description">Notices when you open a blocked app or website and shows a short quiz first. In browsers only the address bar is read. Nothing is sent anywhere.</string>
 </resources>

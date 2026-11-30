@@ -25,6 +25,13 @@ class RulesTest {
         assertEquals(2 * h, d.overMs)
     }
 
+    @Test fun configurableBaseScales() {
+        assertEquals(5, LimitRules.demand(0, 0, 30 * min, 90 * min, base = 5).required)
+        // over the limit: 2 × base, + base per full 2 h
+        assertEquals(10, LimitRules.demand(31 * min, 0, 30 * min, 90 * min, base = 5).required)
+        assertEquals(20, LimitRules.demand(30 * min + 4 * h + 1, 0, 30 * min, 90 * min, base = 5).required)
+    }
+
     @Test fun hostParsing() {
         assertEquals("instagram.com", WebRules.hostOf("https://www.instagram.com/p/abc?igsh=1"))
         assertEquals("instagram.com", WebRules.hostOf("instagram.com/reel/xyz"))

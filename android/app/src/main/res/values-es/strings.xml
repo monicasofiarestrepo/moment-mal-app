@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_description">Detecta cuando abres una app o web bloqueada y muestra antes un breve quiz. En los navegadores solo se lee la barra de direcciones. No se envía nada.</string>
+</resources>
