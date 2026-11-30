@@ -1,5 +1,7 @@
 package app.momentmal.ui.start
 
+import app.momentmal.R
+import androidx.compose.ui.res.stringResource
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -91,9 +93,9 @@ fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onSt
     val ui by vm.ui.collectAsStateWithLifecycle()
     val hour = LocalTime.now().hour
     val greeting = when {
-        hour < 11 -> "Guten Morgen."
-        hour < 18 -> "Guten Tag."
-        else -> "Guten Abend."
+        hour < 11 -> stringResource(R.string.main_greeting_morning)
+        hour < 18 -> stringResource(R.string.main_greeting_day)
+        else -> stringResource(R.string.main_greeting_evening)
     }
 
     Column(
@@ -109,12 +111,12 @@ fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onSt
         val protectedNow = onResumeValue { protectionReady(ctx) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("MOMENT MAL", style = MaterialTheme.typography.labelSmall, color = MM.Sage, modifier = Modifier.weight(1f))
-            IconButton(onClick = onStats) { Icon(Icons.Rounded.BarChart, "Statistik", tint = MM.Muted) }
-            IconButton(onClick = onSettings) { Icon(Icons.Rounded.Tune, "Einstellungen", tint = MM.Muted) }
+            IconButton(onClick = onStats) { Icon(Icons.Rounded.BarChart, stringResource(R.string.main_stats), tint = MM.Muted) }
+            IconButton(onClick = onSettings) { Icon(Icons.Rounded.Tune, stringResource(R.string.main_settings), tint = MM.Muted) }
         }
         Text(greeting, style = MaterialTheme.typography.headlineMedium, color = MM.Text)
         Text(
-            if (ui.answeredToday == 0) "Was möchtest du heute lernen?" else "Heute schon ${ui.answeredToday} Antworten. Weiter so.",
+            if (ui.answeredToday == 0) stringResource(R.string.main_what_today) else stringResource(R.string.main_answered_today, ui.answeredToday),
             style = MaterialTheme.typography.bodyLarge, color = MM.Muted,
         )
 
@@ -129,8 +131,8 @@ fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onSt
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Der Schutz ist noch nicht aktiv.", style = MaterialTheme.typography.bodyMedium, color = MM.Yellow, modifier = Modifier.weight(1f))
-                Text("Einrichten", style = MaterialTheme.typography.labelLarge, color = MM.Yellow)
+                Text(stringResource(R.string.main_protection_off), style = MaterialTheme.typography.bodyMedium, color = MM.Yellow, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.main_set_up), style = MaterialTheme.typography.labelLarge, color = MM.Yellow)
             }
         }
 
@@ -147,12 +149,12 @@ fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onSt
                 .padding(20.dp),
         ) {
             Column {
-                Text("Gemischt lernen", style = MaterialTheme.typography.titleLarge, color = MM.Sage)
-                Text("Alle Themen, Deutsch im Fokus", style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+                Text(stringResource(R.string.main_mixed), style = MaterialTheme.typography.titleLarge, color = MM.Sage)
+                Text(stringResource(R.string.main_mixed_sub), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
             }
         }
 
-        Text("THEMEN", style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(R.string.main_topics), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 8.dp))
         for (d in ui.decks) DeckCard(d) { onStudy(d.id) }
 
         if (ui.decks.isNotEmpty()) Legend()
@@ -173,9 +175,9 @@ private fun DeckCard(d: DeckSummary, onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(d.name, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f))
-            if (d.due > 0) Text("${d.due} fällig", style = MaterialTheme.typography.labelLarge, color = MM.Yellow)
+            if (d.due > 0) Text(stringResource(R.string.main_due, d.due), style = MaterialTheme.typography.labelLarge, color = MM.Yellow)
         }
-        Text("${d.total} Karten · ${d.unseen} neu", style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+        Text(stringResource(R.string.main_deck_counts, d.total, d.unseen), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         MasteryBar(d.mastery, d.total)
     }
 }
@@ -207,8 +209,20 @@ private fun Legend() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(MM.mastery(m)))
                 Spacer(Modifier.width(4.dp))
-                Text(m.label, style = MaterialTheme.typography.labelMedium, color = MM.Muted)
+                Text(masteryLabel(m), style = MaterialTheme.typography.labelMedium, color = MM.Muted)
             }
         }
     }
 }
+
+/** Display name of a mastery level in the app's language. */
+@Composable
+fun masteryLabel(m: Mastery): String = stringResource(
+    when (m) {
+        Mastery.NEU -> R.string.main_mastery_neu
+        Mastery.LERNEN -> R.string.main_mastery_lernen
+        Mastery.JUNG -> R.string.main_mastery_jung
+        Mastery.GEFESTIGT -> R.string.main_mastery_gefestigt
+        Mastery.GEMEISTERT -> R.string.main_mastery_gemeistert
+    },
+)

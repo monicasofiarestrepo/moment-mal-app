@@ -58,7 +58,9 @@ import app.momentmal.content.BlockStyle
 import app.momentmal.session.ItemKind
 import app.momentmal.session.SessionItem
 import app.momentmal.session.SessionMode
+import app.momentmal.R
 import app.momentmal.srs.Fsrs
+import androidx.compose.ui.res.stringResource
 import app.momentmal.srs.Rating
 import app.momentmal.ui.Speaker
 import app.momentmal.ui.rememberSpeaker
@@ -85,7 +87,7 @@ fun StudyScreen(
     header: @Composable () -> Unit = {},
     footer: @Composable () -> Unit = {},
     finished: @Composable (Modifier) -> Unit = { m ->
-        Finished("Alles wiederholt.", "Für jetzt ist nichts mehr fällig.", m, "Fertig", onClose)
+        Finished(stringResource(R.string.study_all_done), stringResource(R.string.study_nothing_due), m, stringResource(R.string.study_finish), onClose)
     },
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -102,7 +104,7 @@ fun StudyScreen(
         // ---- top bar ----
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             if (closable) IconButton(onClick = onClose) {
-                Icon(Icons.Rounded.Close, "Beenden", tint = MM.Muted)
+                Icon(Icons.Rounded.Close, stringResource(R.string.study_end), tint = MM.Muted)
             }
             topBarStart()
             Spacer(Modifier.weight(1f))
@@ -115,13 +117,13 @@ fun StudyScreen(
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Überspringen", style = MaterialTheme.typography.labelMedium, color = MM.Muted)
+                    Text(stringResource(R.string.study_skip_question), style = MaterialTheme.typography.labelMedium, color = MM.Muted)
                     Icon(Icons.Rounded.SkipNext, null, tint = MM.Muted, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.width(6.dp))
             }
             Text(
-                ui.required?.let { "${minOf(ui.counted + 1, it)} / $it" } ?: "${ui.counted} beantwortet",
+                ui.required?.let { "${minOf(ui.counted + 1, it)} / $it" } ?: stringResource(R.string.study_answered, ui.counted),
                 style = MaterialTheme.typography.labelLarge, color = MM.Muted,
             )
             Spacer(Modifier.width(16.dp))
@@ -171,9 +173,9 @@ private fun CardBody(item: SessionItem, revealed: Boolean, chosen: Int?, speaker
     ) {
         if (item.isNew || item.isRepeat || item.kind == ItemKind.MCQ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (item.isNew) Chip("NEU", MM.Sage)
-                if (item.isRepeat) Chip("NOCHMAL", MM.Red)
-                if (item.kind == ItemKind.MCQ) Chip("QUIZ", MM.Blue)
+                if (item.isNew) Chip(stringResource(R.string.study_chip_new), MM.Sage)
+                if (item.isRepeat) Chip(stringResource(R.string.study_chip_again), MM.Red)
+                if (item.kind == ItemKind.MCQ) Chip(stringResource(R.string.study_chip_quiz), MM.Blue)
             }
         }
         val q = item.mcq
@@ -234,7 +236,7 @@ private fun BlockView(b: Block, speaker: Speaker) {
         Text(text, style = style, modifier = Modifier.weight(1f))
         if (b.speakDe) {
             IconButton(onClick = { speaker.speak(b.text) }, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, "Vorlesen", tint = MM.Muted, modifier = Modifier.size(20.dp))
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, stringResource(R.string.study_read_aloud), tint = MM.Muted, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -267,10 +269,10 @@ private fun Controls(item: SessionItem, ui: StudyUi, vm: StudyViewModel) {
     Box(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         when {
             item.kind == ItemKind.MCQ && ui.chosen == null -> {
-                Text("Wähle eine Antwort", style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.align(Alignment.Center).padding(vertical = 18.dp))
+                Text(stringResource(R.string.study_choose_answer), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.align(Alignment.Center).padding(vertical = 18.dp))
             }
-            item.kind == ItemKind.MCQ -> PrimaryButton("Weiter") { vm.next() }
-            !ui.revealed -> PrimaryButton("Antwort zeigen") { vm.reveal() }
+            item.kind == ItemKind.MCQ -> PrimaryButton(stringResource(R.string.study_next)) { vm.next() }
+            !ui.revealed -> PrimaryButton(stringResource(R.string.study_show_answer)) { vm.reveal() }
             else -> TrafficLight(item.intervals) { r ->
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.rate(r)
             }
@@ -297,10 +299,10 @@ fun PrimaryButton(text: String, onClick: () -> Unit) {
 @Composable
 private fun TrafficLight(intervals: Map<Rating, Long>, onRate: (Rating) -> Unit) {
     val buttons = listOf(
-        Triple(Rating.AGAIN, "Nochmal", MM.Red),
-        Triple(Rating.HARD, "Schwer", MM.Yellow),
-        Triple(Rating.GOOD, "Gut", MM.Green),
-        Triple(Rating.EASY, "Leicht", MM.Blue),
+        Triple(Rating.AGAIN, stringResource(R.string.study_again), MM.Red),
+        Triple(Rating.HARD, stringResource(R.string.study_hard), MM.Yellow),
+        Triple(Rating.GOOD, stringResource(R.string.study_good), MM.Green),
+        Triple(Rating.EASY, stringResource(R.string.study_easy), MM.Blue),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         for ((r, label, color) in buttons) {
@@ -315,7 +317,7 @@ private fun TrafficLight(intervals: Map<Rating, Long>, onRate: (Rating) -> Unit)
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(intervals[r]?.let(Fsrs::formatDelay) ?: "", style = MaterialTheme.typography.labelMedium, color = MM.Muted)
+                Text(intervals[r]?.let { delayLabel(it) } ?: "", style = MaterialTheme.typography.labelMedium, color = MM.Muted)
                 Text(label, style = MaterialTheme.typography.labelLarge, color = color)
             }
         }
@@ -357,5 +359,18 @@ fun SecondaryButton(text: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = MaterialTheme.typography.titleMedium, color = MM.Muted)
+    }
+}
+
+/** Interval above a rating button ("10 min", "3 d", "2 mo" …), localized. */
+@Composable
+private fun delayLabel(ms: Long): String {
+    val min = 60_000L
+    return when {
+        ms < 60 * min -> stringResource(R.string.study_delay_min, (ms / min).coerceAtLeast(1))
+        ms < Fsrs.DAY -> stringResource(R.string.study_delay_h, ms / (60 * min))
+        ms < 30 * Fsrs.DAY -> stringResource(R.string.study_delay_d, ms / Fsrs.DAY)
+        ms < 365 * Fsrs.DAY -> stringResource(R.string.study_delay_mo, ms / (30 * Fsrs.DAY))
+        else -> stringResource(R.string.study_delay_y, "%.1f".format(ms / (365.0 * Fsrs.DAY)))
     }
 }

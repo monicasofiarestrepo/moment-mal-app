@@ -42,6 +42,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import app.momentmal.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -76,46 +78,43 @@ fun LimitsScreen(onBack: () -> Unit) {
     var editing by remember { mutableStateOf<String?>(null) }
     val s = snap ?: return
 
-    ScreenScaffold("Limits", onBack) {
+    ScreenScaffold(stringResource(R.string.settings_limits_title), onBack) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Über dem Limit kostet jede App ${2 * s.baseQuestions} Fragen statt ${s.baseQuestions}, " +
-                    "plus ${s.baseQuestions} für jede weiteren 2 Stunden. Nach der freien Zeit (je App) " +
-                    "kommt das Quiz dann auch mitten in der App.",
+stringResource(R.string.settings_limits_intro, 2 * s.baseQuestions, s.baseQuestions, s.baseQuestions),
                 style = MaterialTheme.typography.bodyMedium, color = MM.Muted,
             )
             when (editing) {
                 TimeSettings.APP_LIMIT -> TimeSettingDialog(
-                    "Pro App", "Tägliches Limit für jede blockierte App",
+                    stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub),
                     TimeSettings.APP_LIMIT, s.appLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
                 )
                 TimeSettings.TOTAL_LIMIT -> TimeSettingDialog(
-                    "Insgesamt", "Tägliches Limit für alle blockierten Apps zusammen",
+                    stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub),
                     TimeSettings.TOTAL_LIMIT, s.totalLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
                 )
             }
-            ValueRow("Pro App", "Tippen zum Ändern", formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly) {
+            ValueRow(stringResource(R.string.settings_per_app), stringResource(R.string.settings_tap_to_change), formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly) {
                 editing = TimeSettings.APP_LIMIT
             }
-            ValueRow("Insgesamt", "Tippen zum Ändern", formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly) {
+            ValueRow(stringResource(R.string.settings_total), stringResource(R.string.settings_tap_to_change), formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly) {
                 editing = TimeSettings.TOTAL_LIMIT
             }
             if (s.pending.appLimitMin != null || s.pending.totalLimitMin != null) Text(
-                "Ab morgen: ${s.pending.appLimitMin ?: s.appLimitMin} Min. pro App · " +
-                    LimitRules.formatDuration((s.pending.totalLimitMin ?: s.totalLimitMin) * 60_000L) + " insgesamt",
+stringResource(R.string.settings_limits_pending, s.pending.appLimitMin ?: s.appLimitMin, LimitRules.formatDuration((s.pending.totalLimitMin ?: s.totalLimitMin) * 60_000L)),
                 style = MaterialTheme.typography.bodySmall, color = MM.Yellow,
             )
 
             val total = usage.sumOf { it.ms }
-            Text("HEUTE", style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 12.dp))
-            UsageBar("Insgesamt", total, s.totalLimitMs)
+            Text(stringResource(R.string.settings_today_header), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 12.dp))
+            UsageBar(stringResource(R.string.settings_total), total, s.totalLimitMs)
             usage.sortedByDescending { it.ms }.forEach { u ->
                 UsageBar(labelFor(ctx, u.usageKey), u.ms, s.appLimitMs)
             }
-            if (usage.isEmpty()) Text("Noch nichts. Schön.", style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+            if (usage.isEmpty()) Text(stringResource(R.string.settings_usage_none), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -145,7 +144,6 @@ private fun UsageBar(label: String, ms: Long, limitMs: Long) {
 
 // ------------------------------------------------------------------ pause day
 
-const val PAUSE_PHRASE = "Ich brauche heute wirklich eine Pause."
 
 @Composable
 fun PauseScreen(onBack: () -> Unit) {
@@ -153,6 +151,7 @@ fun PauseScreen(onBack: () -> Unit) {
     val prefs = ctx.container.blockerPrefs
     val snap by prefs.snapshot.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
+    val phrase = stringResource(R.string.settings_pause_phrase)
     var typed by remember { mutableStateOf("") }
     var countdown by remember { mutableIntStateOf(-1) }
     val s = snap ?: return
@@ -162,33 +161,33 @@ fun PauseScreen(onBack: () -> Unit) {
         if (countdown == 0) { prefs.usePauseDay(); countdown = -1 }
     }
 
-    ScreenScaffold("Pausetag", onBack) {
+    ScreenScaffold(stringResource(R.string.settings_pause_title), onBack) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when {
                 s.pausedToday -> {
-                    Text("Heute ist Pause.", style = MaterialTheme.typography.headlineSmall, color = MM.Text)
-                    Text("Bis Mitternacht kommt kein Quiz. Die Zeit wird trotzdem gezählt.", style = MaterialTheme.typography.bodyLarge, color = MM.Muted)
+                    Text(stringResource(R.string.settings_pause_active_title), style = MaterialTheme.typography.headlineSmall, color = MM.Text)
+                    Text(stringResource(R.string.settings_pause_active_text), style = MaterialTheme.typography.bodyLarge, color = MM.Muted)
                 }
                 s.pausesLeft == 0 -> {
-                    Text("Diesen Monat keine Pausetage mehr.", style = MaterialTheme.typography.headlineSmall, color = MM.Text)
-                    Text("Am 1. gibt es wieder ${BlockerPrefs.PAUSES_PER_MONTH}.", style = MaterialTheme.typography.bodyLarge, color = MM.Muted)
+                    Text(stringResource(R.string.settings_pause_none_title), style = MaterialTheme.typography.headlineSmall, color = MM.Text)
+                    Text(stringResource(R.string.settings_pause_none_text, BlockerPrefs.PAUSES_PER_MONTH), style = MaterialTheme.typography.bodyLarge, color = MM.Muted)
                 }
                 else -> {
                     Text(
-                        "Ein Pausetag schaltet Moment mal bis Mitternacht aus. Noch ${s.pausesLeft} von ${BlockerPrefs.PAUSES_PER_MONTH} diesen Monat.",
+                        stringResource(R.string.settings_pause_intro, s.pausesLeft, BlockerPrefs.PAUSES_PER_MONTH),
                         style = MaterialTheme.typography.bodyLarge, color = MM.Muted,
                     )
-                    Text("Schreib zur Bestätigung:", style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
-                    Text("„$PAUSE_PHRASE“", style = CardText.body)
+                    Text(stringResource(R.string.settings_pause_type), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+                    Text(stringResource(R.string.settings_pause_quote, phrase), style = CardText.body)
                     OutlinedTextField(
                         value = typed, onValueChange = { typed = it; countdown = -1 },
                         modifier = Modifier.fillMaxWidth(), textStyle = CardText.body, shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MM.Sage.copy(alpha = 0.5f), unfocusedBorderColor = MM.Border, cursorColor = MM.Sage),
                     )
-                    val matches = typed.trim() == PAUSE_PHRASE
+                    val matches = typed.trim() == phrase
                     when {
-                        countdown > 0 -> Text("Pause beginnt in $countdown s … (zurück = abbrechen)", style = MaterialTheme.typography.bodyMedium, color = MM.Yellow)
-                        matches -> PrimaryButton("Pausetag nehmen") { countdown = 30 }
+                        countdown > 0 -> Text(stringResource(R.string.settings_pause_countdown, countdown), style = MaterialTheme.typography.bodyMedium, color = MM.Yellow)
+                        matches -> PrimaryButton(stringResource(R.string.settings_pause_take)) { countdown = 30 }
                     }
                 }
             }
@@ -208,8 +207,8 @@ fun WebsitesSection(onEditFreeTime: (key: String, label: String) -> Unit = { _, 
     val domains = snap?.domains?.sorted().orEmpty()
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("WEBSITES", style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 4.dp, bottom = 4.dp))
-        Text("In Chrome & Co. – inklusive Subdomains (m., vm., …).", style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+        Text(stringResource(R.string.settings_websites_header), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 4.dp, bottom = 4.dp))
+        Text(stringResource(R.string.settings_websites_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         for (d in domains) {
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Language, null, tint = MM.Muted, modifier = Modifier.size(22.dp))
@@ -217,13 +216,13 @@ fun WebsitesSection(onEditFreeTime: (key: String, label: String) -> Unit = { _, 
                 Text(d, style = MaterialTheme.typography.bodyLarge, color = MM.Text, modifier = Modifier.weight(1f))
                 val pendingFree = d in snap?.pending?.undomain.orEmpty()
                 if (!pendingFree) snap?.let { s -> FreeTimeChip(s.freeMinutesFor(WebRules.WEB_PREFIX + d)) { onEditFreeTime(WebRules.WEB_PREFIX + d, d) } }
-                if (pendingFree) Text("ab morgen frei ", style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
+                if (pendingFree) Text(stringResource(R.string.settings_free_from_tomorrow), style = MaterialTheme.typography.bodySmall, color = MM.Yellow, modifier = Modifier.padding(end = 4.dp))
                 else IconButton(onClick = {
                     scope.launch {
                         if (snap?.strict == true) Strict.requestRelax(ctx, StagedChange.Undomain(d)) else prefs.setDomain(d, false)
                     }
                 }) {
-                    Icon(Icons.Rounded.Close, "entfernen", tint = MM.Muted, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Close, stringResource(R.string.settings_remove), tint = MM.Muted, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -233,13 +232,13 @@ fun WebsitesSection(onEditFreeTime: (key: String, label: String) -> Unit = { _, 
         OutlinedTextField(
             value = input, onValueChange = { input = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
-            placeholder = { Text("z. B. twitch.tv", color = MM.Muted) },
+            placeholder = { Text(stringResource(R.string.settings_websites_placeholder), color = MM.Muted) },
             textStyle = CardText.body, shape = RoundedCornerShape(16.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { add() }),
-            trailingIcon = { IconButton(onClick = { add() }) { Icon(Icons.Rounded.Add, "hinzufügen", tint = MM.Sage) } },
+            trailingIcon = { IconButton(onClick = { add() }) { Icon(Icons.Rounded.Add, stringResource(R.string.settings_add), tint = MM.Sage) } },
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MM.Sage.copy(alpha = 0.5f), unfocusedBorderColor = MM.Border, cursorColor = MM.Sage),
         )
-        Text("APPS", style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
+        Text(stringResource(R.string.settings_apps_header), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
     }
 }

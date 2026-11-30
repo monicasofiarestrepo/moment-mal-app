@@ -1,5 +1,6 @@
 package app.momentmal.sync
 
+import app.momentmal.R
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -59,11 +60,11 @@ class SyncManager(private val context: Context) {
         if (token.isBlank()) it.remove(TOKEN) else it[TOKEN] = encrypt(token.trim())
     }
 
-    /** Runs a sync. Returns a short German status line. Never throws. */
+    /** Runs a sync. Returns a short status line in the app's language. Never throws. */
     suspend fun sync(force: Boolean = false): String = withContext(Dispatchers.IO) {
         val p = store.data.first()
         val token = p[TOKEN]?.let { runCatching { decrypt(it) }.getOrNull() }
-        if (token == null) return@withContext "Kein Token gespeichert".also { saveError(it) }
+        if (token == null) return@withContext context.getString(R.string.main_sync_no_token).also { saveError(it) }
         val current = context.container.contentVersion()
         try {
             val r = ContentSync().sync(p[REPO] ?: DEFAULT_REPO, p[BRANCH] ?: "main", token, contentDir, current, force)
@@ -74,12 +75,28 @@ class SyncManager(private val context: Context) {
             }
             if (r.updated) {
                 context.container.invalidateContent()
-                "Version ${r.version} installiert · ${r.notes} Notizen"
-            } else "Schon aktuell (Version ${r.version})"
+                context.getString(R.string.main_sync_installed, r.version, r.notes)
+            } else context.getString(R.string.main_sync_up_to_date, r.version)
         } catch (e: ContentSync.SyncException) {
-            e.message.orEmpty().also { saveError(it) }
+            message(e).also { saveError(it) }
         } catch (e: Exception) {
-            "Fehler: ${e.message}".also { saveError(it) }
+            context.getString(R.string.main_error, e.message.orEmpty()).also { saveError(it) }
+        }
+    }
+
+    private fun message(e: ContentSync.SyncException): String {
+        val a = e.args
+        return when (e.kind) {
+            ContentSync.Kind.MANIFEST -> context.getString(R.string.main_sync_err_manifest, a.getOrElse(0) { "" })
+            ContentSync.Kind.CONTENT -> context.getString(R.string.main_sync_err_content, a.getOrElse(0) { "" })
+            ContentSync.Kind.DUPLICATE -> context.getString(R.string.main_sync_err_duplicate)
+            ContentSync.Kind.EMPTY -> context.getString(R.string.main_sync_err_empty)
+            ContentSync.Kind.TOKEN -> context.getString(R.string.main_sync_err_token)
+            ContentSync.Kind.FORBIDDEN -> context.getString(R.string.main_sync_err_forbidden)
+            ContentSync.Kind.NOT_FOUND -> context.getString(R.string.main_sync_err_not_found, a.getOrElse(0) { "" })
+            ContentSync.Kind.HTTP -> context.getString(R.string.main_sync_err_http, a.getOrElse(0) { "" }, a.getOrElse(1) { "" })
+            ContentSync.Kind.OFFLINE -> context.getString(R.string.main_sync_err_offline, a.getOrElse(0) { "" })
+            ContentSync.Kind.OTHER -> e.message.orEmpty()
         }
     }
 

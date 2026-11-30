@@ -1,5 +1,8 @@
 package app.momentmal.ui.stats
 
+import app.momentmal.ui.start.masteryLabel
+import app.momentmal.R
+import androidx.compose.ui.res.stringResource
 import android.app.Application
 import android.content.Intent
 import android.provider.Settings
@@ -67,7 +70,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
-import java.util.Locale
 
 data class DeckStats(val name: String, val mastery: Map<Mastery, Int>, val total: Int, val accuracy30: Int?)
 data class Bar(val label: String, val value: Long)
@@ -125,9 +127,12 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
         val install = day(getApplication<Application>().packageManager.getPackageInfo(getApplication<Application>().packageName, 0).firstInstallTime)
         val saved = baseline?.let { StatsCalc.savedMs(it * 60_000L, usage, install, today) } ?: 0
 
+        val res = getApplication<Application>().resources
+        val locale = res.configuration.locales[0]
+        val todayLabel = res.getString(R.string.main_today)
         val usage7 = (6 downTo 0).map { back ->
             val d = today.minusDays(back.toLong())
-            Bar(if (back == 0) "Heute" else d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.GERMAN).take(2), usage[d] ?: 0)
+            Bar(if (back == 0) todayLabel else d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).take(2), usage[d] ?: 0)
         }
 
         val weekAgo = now - 7 * 86_400_000L
@@ -152,7 +157,7 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
             val n = states.values.count { s ->
                 s.reps > 0 && catalog.byId.containsKey(s.cardId) && day(s.due).let { if (i == 0) !it.isAfter(d) else it == d }
             }
-            Bar(if (i == 0) "Heute" else d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.GERMAN).take(2), n.toLong())
+            Bar(if (i == 0) todayLabel else d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).take(2), n.toLong())
         }
 
         return StatsUi(
@@ -174,53 +179,54 @@ fun StatsScreen(onBack: () -> Unit, vm: StatsViewModel = viewModel()) {
     val access = onResumeValue { ctx.container.stats.hasUsageAccess() }
     var computeMsg by remember { mutableStateOf<String?>(null) }
 
-    ScreenScaffold("Statistik", onBack) {
+    ScreenScaffold(stringResource(R.string.main_stats), onBack) {
         if (ui.loading) return@ScreenScaffold
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Tile(Modifier.weight(1f), "SERIE", "${ui.streak}", if (ui.streak == 1) "Tag" else "Tage",
-                    if (ui.answeredToday >= StatsCalc.STREAK_MIN_ANSWERS) "Heute geschafft" else "Heute ${ui.answeredToday}/${StatsCalc.STREAK_MIN_ANSWERS}")
+                Tile(Modifier.weight(1f), stringResource(R.string.main_streak), "${ui.streak}", ctx.resources.getQuantityString(R.plurals.main_days, ui.streak),
+                    if (ui.answeredToday >= StatsCalc.STREAK_MIN_ANSWERS) stringResource(R.string.main_today_done)
+                    else stringResource(R.string.main_today_progress, ui.answeredToday, StatsCalc.STREAK_MIN_ANSWERS))
                 val savedMin = ui.savedTotalMs / 60_000
-                Tile(Modifier.weight(1f), "ZEIT GESPART",
+                Tile(Modifier.weight(1f), stringResource(R.string.main_time_saved),
                     when { ui.baselineMin == null -> "–"; savedMin < 60 -> "$savedMin"; else -> "${savedMin / 60}" },
                     when { ui.baselineMin == null -> ""; savedMin < 60 -> "min"; else -> "h ${savedMin % 60} min" },
-                    if (ui.baselineMin == null) "Vergleichswert fehlt" else "seit Installation")
+                    if (ui.baselineMin == null) stringResource(R.string.main_baseline_missing) else stringResource(R.string.main_since_install))
             }
 
-            Section("SOCIAL MEDIA · LETZTE 7 TAGE")
+            Section(stringResource(R.string.main_section_usage))
             BarChart(ui.usage7, reference = ui.baselineMin?.let { it * 60_000L }, format = { LimitRules.formatDuration(it) })
             ui.baselineMin?.let {
-                Text("Gestrichelt: vorher Ø ${LimitRules.formatDuration(it * 60_000L)} am Tag", style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+                Text(stringResource(R.string.main_dashed_before, LimitRules.formatDuration(it * 60_000L)), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             }
 
             BaselineCard(ui.baselineMin, access, computeMsg,
                 onCompute = {
                     if (!access) ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                    else vm.computeBaseline { ok -> computeMsg = if (ok) "Aus deinen Nutzungsdaten berechnet." else "Keine Nutzungsdaten gefunden – stell ihn von Hand ein." }
+                    else vm.computeBaseline { ok -> computeMsg = ctx.getString(if (ok) R.string.main_baseline_computed else R.string.main_baseline_none) }
                 },
                 onSet = vm::setBaseline,
             )
 
-            Section("QUIZ-SPERRE · 7 TAGE")
+            Section(stringResource(R.string.main_section_quiz))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Mini(Modifier.weight(1f), ui.challenges7 - ui.skipped7 - ui.abandoned7, "gemacht")
-                Mini(Modifier.weight(1f), ui.abandoned7, "verzichtet")
-                Mini(Modifier.weight(1f), ui.skipped7, "übersprungen")
+                Mini(Modifier.weight(1f), ui.challenges7 - ui.skipped7 - ui.abandoned7, stringResource(R.string.main_done))
+                Mini(Modifier.weight(1f), ui.abandoned7, stringResource(R.string.main_gave_up))
+                Mini(Modifier.weight(1f), ui.skipped7, stringResource(R.string.main_skipped))
             }
             if (ui.protectionOff7 > 0) Text(
-                "Der Schutz war an ${ui.protectionOff7} ${if (ui.protectionOff7 == 1) "Tag" else "Tagen"} ausgeschaltet.",
+                ctx.resources.getQuantityString(R.plurals.main_protection_off_days, ui.protectionOff7, ui.protectionOff7),
                 style = MaterialTheme.typography.bodySmall, color = MM.Yellow,
             )
 
-            Section("THEMEN")
+            Section(stringResource(R.string.main_topics))
             ui.decks.forEach { DeckRow(it) }
             MasteryLegend()
 
-            Section("FÄLLIG · NÄCHSTE 7 TAGE")
-            BarChart(ui.forecast, reference = null, format = { "$it Karten" })
+            Section(stringResource(R.string.main_section_due))
+            BarChart(ui.forecast, reference = null, format = { ctx.getString(R.string.main_n_cards, it.toInt()) })
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -310,7 +316,7 @@ private fun DeckRow(d: DeckStats) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
             Text(d.name, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f))
-            Text(d.accuracy30?.let { "$it % richtig (30 T)" } ?: "noch keine Antworten", style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+            Text(d.accuracy30?.let { stringResource(R.string.main_accuracy, it) } ?: stringResource(R.string.main_no_answers), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         }
         // ordinal levels → one hue, dark→light; 2dp surface gap between segments
         Row(Modifier.fillMaxWidth().height(10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -320,7 +326,7 @@ private fun DeckRow(d: DeckStats) {
             }
         }
         val learned = (d.mastery[Mastery.GEFESTIGT] ?: 0) + (d.mastery[Mastery.GEMEISTERT] ?: 0)
-        Text("$learned von ${d.total} gefestigt", style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+        Text(stringResource(R.string.main_learned_of, learned, d.total), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
     }
 }
 
@@ -331,7 +337,7 @@ private fun MasteryLegend() {
         for (m in Mastery.entries.reversed()) Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(MM.mastery(m)))
             Spacer(Modifier.width(4.dp))
-            Text(m.label, style = MaterialTheme.typography.labelMedium, color = MM.Muted)
+            Text(masteryLabel(m), style = MaterialTheme.typography.labelMedium, color = MM.Muted)
         }
     }
 }
@@ -343,20 +349,20 @@ private fun BaselineCard(baseline: Int?, access: Boolean, msg: String?, onComput
             .border(1.dp, MM.Border, RoundedCornerShape(20.dp)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Vergleichswert „vorher“", style = MaterialTheme.typography.titleMedium, color = MM.Text)
+        Text(stringResource(R.string.main_baseline_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
         Text(
-            "Wie viel Zeit hast du vor Moment mal täglich in diesen Apps verbracht? Daraus wird die gesparte Zeit berechnet.",
+            stringResource(R.string.main_baseline_text),
             style = MaterialTheme.typography.bodySmall, color = MM.Muted,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onSet(((baseline ?: 60) - 5).coerceAtLeast(0)) }) { Icon(Icons.Rounded.Remove, "weniger", tint = MM.Muted) }
-            Text(baseline?.let { "Ø " + LimitRules.formatDuration(it * 60_000L) + " / Tag" } ?: "nicht gesetzt",
+            IconButton(onClick = { onSet(((baseline ?: 60) - 5).coerceAtLeast(0)) }) { Icon(Icons.Rounded.Remove, stringResource(R.string.main_less), tint = MM.Muted) }
+            Text(baseline?.let { stringResource(R.string.main_per_day, LimitRules.formatDuration(it * 60_000L)) } ?: stringResource(R.string.main_not_set),
                 style = MaterialTheme.typography.titleMedium, color = MM.Sage, modifier = Modifier.weight(1f),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            IconButton(onClick = { onSet((baseline ?: 55) + 5) }) { Icon(Icons.Rounded.Add, "mehr", tint = MM.Muted) }
+            IconButton(onClick = { onSet((baseline ?: 55) + 5) }) { Icon(Icons.Rounded.Add, stringResource(R.string.main_more), tint = MM.Muted) }
         }
         Text(
-            if (access) "Aus Nutzungsdaten berechnen" else "Nutzungsdaten erlauben & berechnen",
+            stringResource(if (access) R.string.main_compute else R.string.main_allow_compute),
             style = MaterialTheme.typography.labelLarge, color = MM.Sage,
             modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onCompute).padding(vertical = 6.dp, horizontal = 4.dp),
         )

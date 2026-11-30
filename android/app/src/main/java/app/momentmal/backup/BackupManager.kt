@@ -1,5 +1,6 @@
 package app.momentmal.backup
 
+import app.momentmal.R
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
@@ -60,7 +61,7 @@ class BackupManager(private val context: Context) {
     suspend fun exportTo(uri: Uri): String = withContext(Dispatchers.IO) {
         val b = build()
         context.contentResolver.openOutputStream(uri, "wt")!!.bufferedWriter().use { it.write(json.encodeToString(Backup.serializer(), b)) }
-        "${b.cardStates.size} Karten · ${b.reviews.size} Antworten gesichert"
+        context.getString(R.string.main_backup_saved, b.cardStates.size, b.reviews.size)
     }
 
     /** Replaces all progress with the file's content. */
@@ -77,7 +78,7 @@ class BackupManager(private val context: Context) {
             c.blockerPrefs.restore(blocked, domains, appLimitMin, totalLimitMin, pauseDays)
             baselineMin?.let { c.stats.setBaselineMin(it) }
         }
-        "${b.cardStates.size} Karten · ${b.reviews.size} Antworten wiederhergestellt"
+        context.getString(R.string.main_backup_restored, b.cardStates.size, b.reviews.size)
     }
 
     /** Weekly automatic backup to Download/MomentMal/, keeping the newest [keep]. */

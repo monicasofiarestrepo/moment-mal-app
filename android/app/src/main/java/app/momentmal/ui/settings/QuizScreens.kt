@@ -41,6 +41,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import app.momentmal.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -88,26 +90,26 @@ fun TimeSettingDialog(
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { value = TimeSettings.clamp(name, value - step) }) {
-                        Icon(Icons.Rounded.Remove, "weniger", tint = MM.Muted)
+                        Icon(Icons.Rounded.Remove, stringResource(R.string.settings_less), tint = MM.Muted)
                     }
                     Text(
                         format(value), style = MaterialTheme.typography.headlineSmall, color = MM.Sage,
                         modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
                     )
                     IconButton(onClick = { value = TimeSettings.clamp(name, value + step) }) {
-                        Icon(Icons.Rounded.Add, "mehr", tint = MM.Muted)
+                        Icon(Icons.Rounded.Add, stringResource(R.string.settings_more), tint = MM.Muted)
                     }
                 }
-                Text("Gilt sofort. Nur für heute oder ab jetzt immer?", style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+                Text(stringResource(R.string.settings_dialog_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             }
         },
         confirmButton = {
             Row {
-                DialogButton("Nur heute", MM.Sage) { save(true) }
-                DialogButton("Immer", MM.Sage) { save(false) }
+                DialogButton(stringResource(R.string.settings_today_only), MM.Sage) { save(true) }
+                DialogButton(stringResource(R.string.settings_always), MM.Sage) { save(false) }
             }
         },
-        dismissButton = { DialogButton("Abbrechen", MM.Muted, onDismiss) },
+        dismissButton = { DialogButton(stringResource(R.string.settings_cancel), MM.Muted, onDismiss) },
     )
 }
 
@@ -132,42 +134,41 @@ fun QuizScreen(onBack: () -> Unit) {
 
     when (editing) {
         TimeSettings.BASE_QUESTIONS -> TimeSettingDialog(
-            "Fragen pro Quiz", "Innerhalb deiner Limits. Darüber: doppelt so viele, plus noch einmal so viele je 2 Stunden.",
-            TimeSettings.BASE_QUESTIONS, s.baseQuestions, 1, { "$it Fragen" }, onDismiss = { editing = null },
+            stringResource(R.string.settings_questions_per_quiz), stringResource(R.string.settings_questions_per_quiz_dialog),
+            TimeSettings.BASE_QUESTIONS, s.baseQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
         )
         TimeSettings.MIN_PER_QUESTION -> TimeSettingDialog(
-            "Minuten pro Frage", "Jede beantwortete Frage gibt dir so viel freie Zeit.",
-            TimeSettings.MIN_PER_QUESTION, s.minutesPerQuestion, 1, { "$it Min." }, onDismiss = { editing = null },
+            stringResource(R.string.settings_min_per_question), stringResource(R.string.settings_min_per_question_dialog),
+            TimeSettings.MIN_PER_QUESTION, s.minutesPerQuestion, 1, { ctx.getString(R.string.settings_min, it) }, onDismiss = { editing = null },
         )
     }
 
-    ScreenScaffold("Quiz", onBack) {
+    ScreenScaffold(stringResource(R.string.settings_quiz_title), onBack) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ValueRow(
-                "Fragen pro Quiz",
-                "Über dem Limit: ${2 * s.baseQuestions}, dann +${s.baseQuestions} je 2 Stunden.",
+                stringResource(R.string.settings_questions_per_quiz),
+                stringResource(R.string.settings_questions_per_quiz_sub, 2 * s.baseQuestions, s.baseQuestions),
                 "${s.baseQuestions}", today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
             ) { editing = TimeSettings.BASE_QUESTIONS }
 
             SwitchRow(
-                "Minuten pro Frage",
-                if (s.perQuestion) "Jede Antwort gibt ${s.minutesPerQuestion} Min. frei – ${s.baseQuestions} Fragen = ${s.baseQuestions * s.minutesPerQuestion} Min. " +
-                    "Mit „5 weitere Karten“ verdienst du mehr (max. ${TimeSettings.MAX_EARNED_MIN} Min.)."
-                else "Aus: nach dem Quiz gilt die feste freie Zeit je App (Apps & Websites).",
+                stringResource(R.string.settings_min_per_question),
+                if (s.perQuestion) stringResource(R.string.settings_min_per_question_on, s.minutesPerQuestion, s.baseQuestions, s.baseQuestions * s.minutesPerQuestion, TimeSettings.MAX_EARNED_MIN)
+                else stringResource(R.string.settings_min_per_question_off),
                 s.perQuestion,
             ) { on -> scope.launch { prefs.setPerQuestion(on) } }
             if (s.perQuestion) ValueRow(
-                "Zeit pro Frage", "Tippen zum Ändern",
-                "${s.minutesPerQuestion} Min.", today = TimeSettings.MIN_PER_QUESTION in s.todayOnly,
+                stringResource(R.string.settings_time_per_question), stringResource(R.string.settings_tap_to_change),
+                stringResource(R.string.settings_min, s.minutesPerQuestion), today = TimeSettings.MIN_PER_QUESTION in s.todayOnly,
             ) { editing = TimeSettings.MIN_PER_QUESTION }
 
             SwitchRow(
-                "Alle Apps freigeben",
-                if (s.unlockAll) "Ein Quiz gibt alle blockierten Apps und Websites gleichzeitig frei."
-                else "Aus: ein Quiz gibt nur die App frei, die du geöffnet hast.",
+                stringResource(R.string.settings_unlock_all),
+                if (s.unlockAll) stringResource(R.string.settings_unlock_all_on)
+                else stringResource(R.string.settings_unlock_all_off),
                 s.unlockAll,
             ) { on -> scope.launch { prefs.setUnlockAll(on) } }
             Spacer(Modifier.height(24.dp))
@@ -190,7 +191,7 @@ fun ValueRow(title: String, sub: String, value: String, today: Boolean = false, 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = MM.Text)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MM.Muted)
-            if (today) Text("Nur heute geändert", style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
+            if (today) Text(stringResource(R.string.settings_today_only_changed), style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
         }
         Spacer(Modifier.width(12.dp))
         Text(value, style = MaterialTheme.typography.titleMedium, color = MM.Sage)
@@ -229,18 +230,18 @@ fun switchColors() = SwitchDefaults.colors(
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
-    ScreenScaffold("Darstellung", onBack) {
+    ScreenScaffold(stringResource(R.string.settings_appearance_title), onBack) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Label("MODUS")
+            Label(stringResource(R.string.settings_mode_header))
             Choices(
-                listOf(ThemeMode.SYSTEM to "System", ThemeMode.DARK to "Dunkel", ThemeMode.LIGHT to "Hell"),
+                listOf(ThemeMode.SYSTEM to stringResource(R.string.settings_mode_system), ThemeMode.DARK to stringResource(R.string.settings_mode_dark), ThemeMode.LIGHT to stringResource(R.string.settings_mode_light)),
                 UiSettings.mode,
             ) { UiSettings.setMode(ctx, it) }
 
-            Label("FARBE")
+            Label(stringResource(R.string.settings_colour_header))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 4.dp)) {
                 Accent.entries.forEach { a ->
                     val c = if (UiSettings.isDark) a.dark else a.light
@@ -261,14 +262,14 @@ fun AppearanceScreen(onBack: () -> Unit) {
             Text(accentName(UiSettings.accent), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
 
             if (Build.VERSION.SDK_INT >= 33) {
-                Label("SPRACHE")
+                Label(stringResource(R.string.settings_language_header))
                 var lang by remember { mutableStateOf(AppLanguage.current(ctx)) }
                 Choices(
-                    listOf(null to "System", "de" to "Deutsch", "es" to "Español", "en" to "English"),
+                    listOf(null to stringResource(R.string.settings_mode_system), "de" to "Deutsch", "es" to "Español", "en" to "English"),
                     lang,
                 ) { lang = it; AppLanguage.set(ctx, it) }
                 Text(
-                    "„System“ folgt der Sprache des Handys. Die Karten selbst bleiben, wie sie sind.",
+                    stringResource(R.string.settings_language_hint),
                     style = MaterialTheme.typography.bodySmall, color = MM.Muted,
                 )
             }
@@ -277,13 +278,16 @@ fun AppearanceScreen(onBack: () -> Unit) {
     }
 }
 
-private fun accentName(a: Accent) = when (a) {
-    Accent.SALBEI -> "Salbei"
-    Accent.OZEAN -> "Ozean"
-    Accent.LAVENDEL -> "Lavendel"
-    Accent.KORALLE -> "Koralle"
-    Accent.SAND -> "Sand"
-}
+@Composable
+private fun accentName(a: Accent) = stringResource(
+    when (a) {
+        Accent.SALBEI -> R.string.settings_accent_sage
+        Accent.OZEAN -> R.string.settings_accent_ocean
+        Accent.LAVENDEL -> R.string.settings_accent_lavender
+        Accent.KORALLE -> R.string.settings_accent_coral
+        Accent.SAND -> R.string.settings_accent_sand
+    },
+)
 
 @Composable
 private fun Label(text: String) {

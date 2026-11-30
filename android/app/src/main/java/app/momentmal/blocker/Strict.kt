@@ -28,8 +28,7 @@ object Strict {
         .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin(context))
         .putExtra(
             DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-            "Schutz vor dem schnellen Deinstallieren: Um Moment mal zu entfernen, musst du das erst hier ausschalten – " +
-                "und das kostet im strengen Modus 30 Fragen.",
+            context.getString(R.string.challenge_admin_explanation, StrictRules.CONFIRM_QUESTIONS),
         )
 
     /** Applies relaxations whose day has come; when strict mode ends, drop the device admin too. */
@@ -67,15 +66,15 @@ object Strict {
     fun checkProtection(context: Context, enabled: Boolean) {
         val nm = context.getSystemService(NotificationManager::class.java)
         if (enabled) { nm.cancel(NOTIF_ID); return }
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Schutz", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.challenge_protection_channel), NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Moment mal ist aus")
-            .setContentText("Die Bedienungshilfe ist deaktiviert – Instagram & Co. sind gerade frei.")
+            .setContentTitle(context.getString(R.string.challenge_protection_off_title))
+            .setContentText(context.getString(R.string.challenge_protection_off_text))
             .setOngoing(true)
             .setContentIntent(open)
             .build()

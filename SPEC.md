@@ -2,7 +2,7 @@
 
 > App personal de Android (Samsung A55 5G) que intercepta apps y sitios distractores y exige completar retos de estudio (flashcards + opción múltiple) con repetición espaciada a largo plazo.
 >
-> Interfaz en alemán · fondo oscuro · uso exclusivo personal · instalación por APK (sin Play Store).
+> Interfaz en alemán, español o inglés (sigue al teléfono) · tema oscuro o claro con 5 colores · uso exclusivo personal · instalación por APK (sin Play Store).
 
 ---
 
@@ -78,9 +78,16 @@ Ambas listas se editan **desde la app** (Einstellungen → Apps & Websites): un 
 
 ## 4. Botón de salto y días de pausa
 
-### Salto (3 al día)
+### Saltar una pregunta
+- Arriba a la derecha de cada tarjeta: „Überspringen ⏭“. Pasa a otra tarjeta sin calificar: **no cuenta** para las N preguntas ni toca FSRS; la tarjeta vuelve en otra sesión.
+- Desaparece en cuanto se respondió un quiz de opción múltiple.
+
+### Pregunta abierta
+- La pregunta en pantalla se guarda (SharedPreferences, sobrevive al cierre del proceso). Si se apaga la pantalla o sales de la app/del reto, la próxima sesión (reto o estudio directo) empieza **con esa misma pregunta** hasta que la respondas o la saltes. En estudio por tema solo se retoma si es de ese tema.
+
+### Salto del reto completo (3 al día)
 - Aparece **1 segundo después** de mostrarse la primera pregunta.
-- Es un texto pequeño en la esquina inferior, opacidad ~35%, sin borde: `Überspringen · 2 übrig`.
+- Es un texto pequeño en la esquina inferior, opacidad ~35%, sin borde: `Quiz überspringen · 2 übrig`.
 - Abre la app directamente y otorga la gracia normal de 20 min. El tiempo de uso sigue contando para los límites.
 - Contador que se reinicia a las 00:00. Con 0 restantes el botón no aparece.
 
@@ -97,13 +104,14 @@ Ambas listas se editan **desde la app** (Einstellungen → Apps & Websites): un 
 - Número de preguntas al entrar (fuera de la gracia):
 
 ```
-dentro del límite:        10
-límite superado:          20 + 10 × floor(tiempo_excedido / 2 h)
+dentro del límite:        B                      (B = „Fragen pro Quiz“, 10 por defecto, 1–50)
+límite superado:          2B + B × floor(tiempo_excedido / 2 h)
 ```
 
-  Ejemplo: con 4h 30min por encima del límite → 20 + 10×2 = **40 preguntas**.
+  Ejemplo con B = 10: con 4h 30min por encima del límite → 20 + 10×2 = **40 preguntas**.
 - Se usa el mayor exceso entre el límite de esa app y el total.
-- **Anti-trampa en límites:** subir un límite o quitar una app de la lista entra en vigor **al día siguiente** y además exige 30 preguntas. Bajar límites o añadir apps se aplica al instante.
+- **Ajustes de tiempo sin reto:** límites, „Fragen pro Quiz“, „Minuten pro Frage“ y tiempo libre por app se cambian en un diálogo con **„Nur heute“** (vale hasta las 00:00) o **„Immer“**. Se aplican al instante, sin preguntas. Un valor „solo hoy“ se marca en amarillo („Nur heute geändert“).
+- **Anti-trampa:** quitar una app/sitio de la lista o apagar el modo estricto sigue costando 30 preguntas y entra en vigor al día siguiente.
 
 ---
 
@@ -317,7 +325,7 @@ Ejemplos:
 
 ### Implementación (fase 5)
 - **Protección de ajustes:** en Ajustes / Samsung Accessibility / instalador de paquetes, el servicio lee el texto visible. Si la pantalla trata de Moment mal **y** ofrece apagarlo (desinstalar, forzar detención, desactivar; ES/EN/DE) o es nuestra página de accesibilidad (se reconoce por su descripción), aparece un reto de **30 preguntas** sin botón de salto; después hay 5 min libres. Funciona también en días de pausa. Las pantallas de otras apps no se tocan.
-- **Lockerungen** (subir límites, desbloquear app/sitio, apagar el modo estricto): 30 preguntas → quedan *pendientes* y se aplican desde el día siguiente (se ven en amarillo: „ab morgen frei“). Endurecer (bloquear, bajar límites, encender el modo) es inmediato y cancela lo pendiente que choque.
+- **Lockerungen** (desbloquear app/sitio, apagar el modo estricto): 30 preguntas → quedan *pendientes* y se aplican desde el día siguiente (se ven en amarillo: „ab morgen frei“). Endurecer (bloquear, bajar límites, encender el modo) es inmediato y cancela lo pendiente que choque.
 - **Deinstallationsschutz:** Geräteadministrator sin políticas; `adb uninstall` / desinstalar falla hasta desactivarlo, y esa pantalla está protegida. Al apagarse el modo estricto (al día siguiente) el administrador se quita solo.
 - **Watchdog:** WorkManager cada 15 min: si la Bedienungshilfe está apagada → notificación fija „Moment mal ist aus“ y el día queda registrado (Statistik). También aplica los cambios pendientes que ya vencieron.
 - Abrir Ajustes desde la propia configuración de Moment mal da 3 min sin reto (para la puesta en marcha).
@@ -335,7 +343,7 @@ Ejemplos:
 
 - Tras completar el reto (o saltarlo), cada app/sitio queda libre un tiempo propio: **YouTube 45 min** (app y youtube.com), todo lo demás **15 min** (TikTok, Instagram, X, …). Reemplaza la gracia fija de 20 min.
 - Se cambia en Einstellungen → Apps & Websites (chip „15 Min.“ junto a cada app/sitio bloqueado), en pasos de 5 min, entre 5 y 45.
-- **Bajar:** inmediato y gratis. **Subir:** 30 preguntas para esa app (siempre, también sin modo estricto) y aplica en cuanto se terminan. Máximo 45 min.
+- Diálogo „Nur heute“ / „Immer“, sin preguntas (sección 5). Máximo 45 min.
 
 ## 12d. Botones al final del reto
 
@@ -345,10 +353,18 @@ Al terminar las tarjetas de un reto siempre aparecen:
 - **„5 weitere Karten“**: 5 tarjetas más (contador 21 / 25…) y luego otra vez estos botones.
 Una confirmación (`protect:change`) se guarda en cuanto se terminan las preguntas, aunque después se repasen más tarjetas.
 
+## 12e. Minuten pro Frage y „Alle Apps freigeben“
+
+- **Minuten pro Frage** (Einstellungen → Quiz, apagado por defecto): el tiempo libre = preguntas respondidas × X min (1–15, por defecto 2; máx. 180 min). Las preguntas mínimas siguen siendo las de la sección 5; con „5 weitere Karten (+10 Min.)“ ganas más. Las respuestas que traes de un reto abandonado también cuentan. El salto diario da el tiempo libre normal de la app.
+- **Alle Apps freigeben** (interruptor, apagado por defecto): un reto terminado libera **todas** las apps y sitios bloqueados durante ese tiempo (gracia global `all`), no solo la que abriste. Nunca libera la protección de ajustes.
+- Se eligió un interruptor en ajustes en vez de un botón en la pantalla final: es una decisión que tomas con calma una vez, en lugar de una tentación en cada reto.
+
 ## 13. UI / diseño
 
 - **Tono:** calma, poco contraste agresivo, mucho espacio, sin animaciones bruscas (fades de 200 ms) y háptica suave al responder.
-- **Paleta (oscura):**
+- **Temas:** Einstellungen → Design & Sprache: modo System / Dunkel / Hell y color de acento Salbei (por defecto), Ozean, Lavendel, Koralle, Sand. Se guarda en SharedPreferences y se aplica sin reiniciar.
+- **Idioma de la interfaz:** sigue al teléfono (inglés por defecto, alemán, español) y se puede fijar en la app (Android 13+, idioma por app). Las tarjetas no se traducen.
+- **Paleta (oscura, Salbei):**
   - Fondo `#111418` · superficie `#1A1F25` · borde `#262C33`
   - Texto `#E7E3DA` (blanco cálido) · texto secundario `#8C939C`
   - Acento salvia `#8FB3A3`

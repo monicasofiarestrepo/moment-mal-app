@@ -54,6 +54,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import app.momentmal.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -84,7 +86,7 @@ import kotlinx.coroutines.withContext
 fun ScreenScaffold(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().background(MM.Bg).systemBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Zurück", tint = MM.Muted) }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.settings_back), tint = MM.Muted) }
             Text(title, style = MaterialTheme.typography.titleLarge, color = MM.Text)
         }
         content()
@@ -122,16 +124,16 @@ fun SettingsScreen(
     val admin = onResumeValue { Strict.isAdminActive(ctx) }
     val scope = rememberCoroutineScope()
 
-    ScreenScaffold("Einstellungen", onBack) {
+    ScreenScaffold(stringResource(R.string.settings_title), onBack) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Section("SCHUTZ EINRICHTEN")
+            Section(stringResource(R.string.settings_section_setup))
             Step(
-                n = 1, done = a11y, title = "Eingeschränkte Einstellungen zulassen",
-                text = "Nur einmal nötig, weil die App nicht aus dem Play Store kommt: App-Info öffnen → ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“.",
-                action = "App-Info öffnen",
+                n = 1, done = a11y, title = stringResource(R.string.settings_step1_title),
+                text = stringResource(R.string.settings_step1_text),
+                action = stringResource(R.string.settings_step1_action),
             ) {
                 scope.launch {
                     Strict.allowSettingsBriefly(ctx)
@@ -139,14 +141,14 @@ fun SettingsScreen(
                 }
             }
             Step(
-                n = 2, done = a11y, title = "Bedienungshilfe aktivieren",
-                text = "Bedienungshilfen → Installierte Apps → Moment mal → Ein. Damit erkennt Moment mal, wenn du Instagram & Co. öffnest.",
-                action = "Bedienungshilfen öffnen",
+                n = 2, done = a11y, title = stringResource(R.string.settings_step2_title),
+                text = stringResource(R.string.settings_step2_text),
+                action = stringResource(R.string.settings_step2_action),
             ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } }
             Step(
-                n = 3, done = notif, title = "Benachrichtigungen erlauben",
-                text = "Für deine Notizen: Was du in der App machen wolltest, erscheint nach dem Quiz als Benachrichtigung.",
-                action = if (notifAsked && !notif) "In den Einstellungen erlauben" else "Erlauben",
+                n = 3, done = notif, title = stringResource(R.string.settings_step3_title),
+                text = stringResource(R.string.settings_step3_text),
+                action = if (notifAsked && !notif) stringResource(R.string.settings_step3_action_settings) else stringResource(R.string.settings_allow),
             ) {
                 if (Build.VERSION.SDK_INT >= 33 && !notifAsked) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 else scope.launch {
@@ -155,19 +157,19 @@ fun SettingsScreen(
                 }
             }
             Step(
-                n = 4, done = battery, title = "Akku nicht einschränken",
-                text = "Sonst beendet Samsung den Dienst im Hintergrund. Zusätzlich: Einstellungen → Akku → Hintergrundnutzungslimits → „Nie im Standby“ → Moment mal hinzufügen.",
-                action = "Erlauben",
+                n = 4, done = battery, title = stringResource(R.string.settings_step4_title),
+                text = stringResource(R.string.settings_step4_text),
+                action = stringResource(R.string.settings_allow),
             ) {
                 ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")))
             }
             if (snap?.strict == true) Step(
-                n = 5, done = admin, title = "Deinstallationsschutz",
-                text = "Moment mal wird Geräteadministrator (ohne Rechte). Deinstallieren geht dann erst, wenn du das ausschaltest – und das kostet 30 Fragen.",
-                action = "Aktivieren",
+                n = 5, done = admin, title = stringResource(R.string.settings_step5_title),
+                text = stringResource(R.string.settings_step5_text, StrictRules.CONFIRM_QUESTIONS),
+                action = stringResource(R.string.settings_step5_action),
             ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Strict.requestAdminIntent(ctx)) } }
 
-            Section("STRENGER MODUS")
+            Section(stringResource(R.string.settings_section_strict))
             snap?.let { StrictCard(it, onToggle = { on ->
                 scope.launch {
                     if (on) { ctx.container.blockerPrefs.setStrict(true); if (!admin) { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Strict.requestAdminIntent(ctx)) } }
@@ -175,50 +177,52 @@ fun SettingsScreen(
                 }
             }) }
 
-            Section("BLOCKIEREN")
+            Section(stringResource(R.string.settings_section_block))
             NavRow(
-                "Apps & Websites",
-                "${snap?.blocked?.count { isInstalled(ctx, it) } ?: "–"} Apps · ${snap?.domains?.size ?: "–"} Websites · ${FreeTime.MIN}–${FreeTime.MAX} Min. frei je App",
+                stringResource(R.string.settings_apps_title),
+                stringResource(R.string.settings_apps_sub, "${snap?.blocked?.count { isInstalled(ctx, it) } ?: "–"}", "${snap?.domains?.size ?: "–"}", FreeTime.MIN, FreeTime.MAX),
                 onApps,
             )
             NavRow(
-                "Limits",
-                snap?.let { "${it.appLimitMin} Min. pro App · ${LimitRules.formatDuration(it.totalLimitMs)} insgesamt" } ?: "",
+                stringResource(R.string.settings_limits_title),
+                snap?.let { stringResource(R.string.settings_min_per_app, it.appLimitMin) + " · " + stringResource(R.string.settings_total_value, LimitRules.formatDuration(it.totalLimitMs)) } ?: "",
                 onLimits,
             )
             NavRow(
-                "Quiz",
+                stringResource(R.string.settings_quiz_title),
                 snap?.let {
-                    "${it.baseQuestions} Fragen" +
-                        (if (it.perQuestion) " · ${it.minutesPerQuestion} Min. pro Frage" else "") +
-                        (if (it.unlockAll) " · alle Apps frei" else " · nur die geöffnete App")
+                    listOfNotNull(
+                        stringResource(R.string.settings_questions, it.baseQuestions),
+                        if (it.perQuestion) stringResource(R.string.settings_min_per_question_value, it.minutesPerQuestion) else null,
+                        if (it.unlockAll) stringResource(R.string.settings_unlock_all_short) else stringResource(R.string.settings_unlock_one_short),
+                    ).joinToString(" · ")
                 } ?: "",
                 onQuiz,
             )
             NavRow(
-                "Pausetag",
-                snap?.let { if (it.pausedToday) "Heute ist Pause" else "Noch ${it.pausesLeft} von ${BlockerPrefs.PAUSES_PER_MONTH} diesen Monat" } ?: "",
+                stringResource(R.string.settings_pause_title),
+                snap?.let { if (it.pausedToday) stringResource(R.string.settings_pause_sub_today) else stringResource(R.string.settings_pause_sub_left, it.pausesLeft, BlockerPrefs.PAUSES_PER_MONTH) } ?: "",
                 onPause,
             )
             Text(
-                "Überspringen: noch ${snap?.skipsLeft ?: "–"} von ${BlockerPrefs.SKIPS_PER_DAY} heute.",
+                stringResource(R.string.settings_skips_left, "${snap?.skipsLeft ?: "–"}", BlockerPrefs.SKIPS_PER_DAY),
                 style = MaterialTheme.typography.bodySmall, color = MM.Muted, modifier = Modifier.padding(start = 4.dp),
             )
 
             snap?.pending?.takeIf { !it.isEmpty }?.let { p ->
+                val tomorrow = stringResource(R.string.settings_tomorrow)
                 Text(
-                    "Ab ${p.day?.let { d -> java.time.LocalDate.parse(d).let { if (it == java.time.LocalDate.now().plusDays(1)) "morgen" else it.toString() } }}: " +
-                        pendingSummary(ctx, p),
+                    stringResource(R.string.settings_pending_from, p.day?.let { d -> java.time.LocalDate.parse(d).let { if (it == java.time.LocalDate.now().plusDays(1)) tomorrow else it.toString() } }.orEmpty(), pendingSummary(ctx, p)),
                     style = MaterialTheme.typography.bodySmall, color = MM.Yellow, modifier = Modifier.padding(start = 4.dp),
                 )
             }
 
-            Section("DARSTELLUNG")
-            NavRow("Design & Sprache", "Hell oder dunkel, Farbe, Sprache der App", onAppearance)
+            Section(stringResource(R.string.settings_section_appearance))
+            NavRow(stringResource(R.string.settings_appearance_row_title), stringResource(R.string.settings_appearance_row_sub), onAppearance)
 
-            Section("DATEN")
-            NavRow("Inhalte", "Karten aus GitHub synchronisieren", onContent)
-            NavRow("Backup", "Exportieren, importieren, wöchentlich automatisch", onBackup)
+            Section(stringResource(R.string.settings_section_data))
+            NavRow(stringResource(R.string.settings_content_title), stringResource(R.string.settings_content_sub), onContent)
+            NavRow(stringResource(R.string.settings_backup_title), stringResource(R.string.settings_backup_sub), onBackup)
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -233,12 +237,12 @@ private fun StrictCard(s: app.momentmal.blocker.BlockerSnapshot, onToggle: (Bool
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Strenger Modus", style = MaterialTheme.typography.titleMedium, color = MM.Text)
+            Text(stringResource(R.string.settings_strict_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
             Text(
                 when {
-                    !s.strict -> "Aus. Lockerungen gelten sofort."
-                    offPending -> "Wird ab morgen ausgeschaltet."
-                    else -> "App oder Website freigeben und den Modus ausschalten kosten ${StrictRules.CONFIRM_QUESTIONS} Fragen und gelten erst ab morgen. Zeiten (Limits, Fragen, freie Zeit) änderst du direkt. Einstellungen von Moment mal in Android sind geschützt."
+                    !s.strict -> stringResource(R.string.settings_strict_off)
+                    offPending -> stringResource(R.string.settings_strict_off_pending)
+                    else -> stringResource(R.string.settings_strict_on, StrictRules.CONFIRM_QUESTIONS)
                 },
                 style = MaterialTheme.typography.bodySmall, color = MM.Muted,
             )
@@ -256,18 +260,18 @@ private fun StrictCard(s: app.momentmal.blocker.BlockerSnapshot, onToggle: (Bool
 }
 
 private fun pendingSummary(ctx: Context, p: app.momentmal.blocker.PendingChanges): String = buildList {
-    p.unblock.forEach { add("${labelFor(ctx, it)} frei") }
-    p.undomain.forEach { add("$it frei") }
-    p.appLimitMin?.let { add("$it Min. pro App") }
-    p.totalLimitMin?.let { add("${LimitRules.formatDuration(it * 60_000L)} insgesamt") }
-    if (p.strictOff) add("strenger Modus aus")
+    p.unblock.forEach { add(ctx.getString(R.string.settings_pending_free, labelFor(ctx, it))) }
+    p.undomain.forEach { add(ctx.getString(R.string.settings_pending_free, it)) }
+    p.appLimitMin?.let { add(ctx.getString(R.string.settings_min_per_app, it)) }
+    p.totalLimitMin?.let { add(ctx.getString(R.string.settings_total_value, LimitRules.formatDuration(it * 60_000L))) }
+    if (p.strictOff) add(ctx.getString(R.string.settings_pending_strict_off))
 }.joinToString(" · ")
 
 /** "15 Min." chip: free time after the quiz for this app/site. */
 @Composable
 fun FreeTimeChip(minutes: Int, onClick: () -> Unit) {
     Text(
-        "$minutes Min.",
+        stringResource(R.string.settings_min, minutes),
         style = MaterialTheme.typography.labelMedium, color = MM.Sage,
         modifier = Modifier
             .padding(end = 8.dp)
@@ -281,10 +285,11 @@ fun FreeTimeChip(minutes: Int, onClick: () -> Unit) {
 /** Free time after the quiz for one app/site: "nur heute" or "immer", no questions. */
 @Composable
 fun FreeTimeDialog(key: String, label: String, current: Int, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
     TimeSettingDialog(
-        title = label, subtitle = "Freie Zeit nach dem Quiz (${FreeTime.MIN}–${FreeTime.MAX} Min.)",
+        title = label, subtitle = stringResource(R.string.settings_free_time_subtitle, FreeTime.MIN, FreeTime.MAX),
         name = app.momentmal.blocker.TimeSettings.freeTime(key), current = current, step = FreeTime.STEP,
-        format = { "$it Min." }, onDismiss = onDismiss,
+        format = { ctx.getString(R.string.settings_min, it) }, onDismiss = onDismiss,
     )
 }
 
@@ -375,7 +380,7 @@ fun AppsScreen(onBack: () -> Unit) {
         }
     }
 
-    ScreenScaffold("Apps & Websites", onBack) {
+    ScreenScaffold(stringResource(R.string.settings_apps_title), onBack) {
         val blocked = snap?.blocked.orEmpty()
         // blocked first, then alphabetical; order frozen at load so rows don't jump while toggling
         val sorted = remember(apps, snap != null) {
@@ -385,7 +390,7 @@ fun AppsScreen(onBack: () -> Unit) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
             item {
                 Text(
-                    "Beim Öffnen kommt zuerst das Quiz.",
+                    stringResource(R.string.settings_apps_intro),
                     style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.padding(bottom = 12.dp),
                 )
                 WebsitesSection(onEditFreeTime = { key, label -> editing = key to label })
@@ -411,7 +416,7 @@ fun AppsScreen(onBack: () -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(app.label, style = MaterialTheme.typography.bodyLarge, color = MM.Text)
-                        if (pendingFree) Text("ab morgen frei", style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
+                        if (pendingFree) Text(stringResource(R.string.settings_free_from_tomorrow), style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
                     }
                     if (on) snap?.let { FreeTimeChip(it.freeMinutesFor(app.pkg)) { editing = app.pkg to app.label } }
                     Switch(

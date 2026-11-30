@@ -60,6 +60,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import app.momentmal.R
+import androidx.compose.ui.res.stringResource
 import app.momentmal.container
 import app.momentmal.session.SessionMode
 import app.momentmal.ui.study.Finished
@@ -139,11 +140,11 @@ class ChallengeActivity : ComponentActivity() {
     private val protect get() = StrictRules.isProtectKey(targetKey)
 
     private val appLabel: String
-        get() = if (targetKey == StrictRules.KEY_SETTINGS) "die Einstellungen"
-        else if (targetKey == StrictRules.KEY_CHANGE) "die Änderung"
+        get() = if (targetKey == StrictRules.KEY_SETTINGS) getString(R.string.challenge_target_settings)
+        else if (targetKey == StrictRules.KEY_CHANGE) getString(R.string.challenge_target_change)
         else if (targetKey.startsWith(WebRules.WEB_PREFIX)) targetKey.removePrefix(WebRules.WEB_PREFIX) else runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(targetPkg, 0)).toString()
-        }.getOrDefault("die App")
+        }.getOrDefault(getString(R.string.challenge_target_app))
 
     @Composable
     private fun ChallengeScreen(vm: StudyViewModel) {
@@ -178,7 +179,7 @@ class ChallengeActivity : ComponentActivity() {
                     ) {
                         Icon(Icons.Rounded.EditNote, null, tint = MM.Muted, modifier = Modifier.size(20.dp))
                         Text(
-                            if (note.isBlank()) " Notiz" else " ${note.take(24)}${if (note.length > 24) "…" else ""}",
+                            if (note.isBlank()) " " + stringResource(R.string.challenge_note) else " ${note.take(24)}${if (note.length > 24) "…" else ""}",
                             style = MaterialTheme.typography.labelMedium, color = MM.Muted,
                         )
                     }
@@ -187,12 +188,12 @@ class ChallengeActivity : ComponentActivity() {
             header = {
                 Column {
                     Text(
-                        if (carried > 0) "Moment mal. Noch $required Fragen, dann $label." else "Moment mal. Erst $required Fragen, dann $label.",
+                        stringResource(if (carried > 0) R.string.challenge_intro_rest else R.string.challenge_intro, required, label),
                         style = MaterialTheme.typography.bodyMedium, color = MM.Muted,
                         modifier = Modifier.padding(top = 10.dp),
                     )
                     if (overMs > 0) Text(
-                        "Du bist heute ${LimitRules.formatDuration(overMs)} über deinem Limit.",
+                        stringResource(R.string.challenge_over_limit, LimitRules.formatDuration(overMs)),
                         style = MaterialTheme.typography.bodySmall, color = MM.Yellow.copy(alpha = 0.8f),
                         modifier = Modifier.padding(top = 2.dp),
                     )
@@ -205,7 +206,7 @@ class ChallengeActivity : ComponentActivity() {
                 val left = snap?.skipsLeft ?: 0
                 if (showSkip && left > 0 && !protect) {
                     Text(
-                        "Quiz überspringen · $left übrig",
+                        stringResource(R.string.challenge_skip_quiz, left),
                         style = MaterialTheme.typography.labelMedium,
                         color = MM.Muted,
                         modifier = Modifier
@@ -225,27 +226,30 @@ class ChallengeActivity : ComponentActivity() {
             },
             finished = { m ->
                 Finished(
-                    title = if (targetKey == StrictRules.KEY_CHANGE) "Bestätigt." else "Geschafft.",
+                    title = stringResource(if (targetKey == StrictRules.KEY_CHANGE) R.string.challenge_confirmed else R.string.challenge_done),
                     text = when (targetKey) {
-                        StrictRules.KEY_CHANGE -> if (immediate) "Die Änderung gilt ab sofort." else "Die Änderung gilt ab morgen."
-                        StrictRules.KEY_SETTINGS -> "${StrictRules.SETTINGS_GRACE_MIN} Minuten für die Einstellungen."
+                        StrictRules.KEY_CHANGE -> stringResource(if (immediate) R.string.challenge_change_now else R.string.challenge_change_tomorrow)
+                        StrictRules.KEY_SETTINGS -> stringResource(R.string.challenge_settings_minutes, StrictRules.SETTINGS_GRACE_MIN)
                         else -> snap?.let { s ->
                             val min = freeMinutes(s, ui.counted)
-                            if (s.unlockAll) "$min Minuten für alle Apps." else "$min Minuten gehören dir."
+                            stringResource(if (s.unlockAll) R.string.challenge_minutes_all else R.string.challenge_minutes_yours, min)
                         } ?: ""
                     },
                     modifier = m,
-                    button = if (targetKey == StrictRules.KEY_CHANGE) "Fertig" else "Weiter zu $label",
+                    button = if (targetKey == StrictRules.KEY_CHANGE) stringResource(R.string.challenge_finish) else stringResource(R.string.challenge_continue_to, label),
                     onDone = { scope.launch { proceed(note) } },
                     extra = { if (note.isNotBlank()) NoteCard(note) },
                     secondary = {
                         if (targetKey != StrictRules.KEY_CHANGE) {
-                            SecondaryButton(if (targetKey == StrictRules.KEY_SETTINGS) "Schließen" else "Beide schließen") {
+                            SecondaryButton(stringResource(if (targetKey == StrictRules.KEY_SETTINGS) R.string.challenge_close else R.string.challenge_close_both)) {
                                 closeBoth(note)
                             }
                         }
-                        val earn = snap?.takeIf { it.perQuestion && !protect }?.let { " (+${EXTRA_CARDS * it.minutesPerQuestion} Min.)" } ?: ""
-                        SecondaryButton("${EXTRA_CARDS} weitere Karten$earn") { vm.extend(EXTRA_CARDS) }
+                        val perQ = snap?.takeIf { it.perQuestion && !protect }
+                        SecondaryButton(
+                            if (perQ != null) stringResource(R.string.challenge_more_cards_earn, EXTRA_CARDS, EXTRA_CARDS * perQ.minutesPerQuestion)
+                            else stringResource(R.string.challenge_more_cards, EXTRA_CARDS),
+                        ) { vm.extend(EXTRA_CARDS) }
                     },
                 )
             },
@@ -264,7 +268,7 @@ class ChallengeActivity : ComponentActivity() {
                 if ('\n' in it) { onChange(it.replace('\n', ' ').trim()); fm.clearFocus(); onDone() } else onChange(it)
             },
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp).focusRequester(focus),
-            placeholder = { Text("Was wolltest du dort machen?", color = MM.Muted) },
+            placeholder = { Text(stringResource(R.string.challenge_note_hint), color = MM.Muted) },
             textStyle = CardText.body,
             maxLines = 3,
             shape = RoundedCornerShape(16.dp),
@@ -290,7 +294,7 @@ class ChallengeActivity : ComponentActivity() {
         ) {
             var copied by remember { mutableStateOf(false) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("DEINE NOTIZ", style = MaterialTheme.typography.labelSmall, color = MM.Sage, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.challenge_your_note), style = MaterialTheme.typography.labelSmall, color = MM.Sage, modifier = Modifier.weight(1f))
                 // copy only on purpose, never automatically
                 Row(
                     Modifier
@@ -301,13 +305,13 @@ class ChallengeActivity : ComponentActivity() {
                 ) {
                     Icon(
                         if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                        "Kopieren", tint = if (copied) MM.Sage else MM.Muted, modifier = Modifier.size(18.dp),
+                        stringResource(R.string.challenge_copy), tint = if (copied) MM.Sage else MM.Muted, modifier = Modifier.size(18.dp),
                     )
-                    Text(if (copied) " Kopiert" else " Kopieren", style = MaterialTheme.typography.labelMedium, color = if (copied) MM.Sage else MM.Muted)
+                    Text(" " + stringResource(if (copied) R.string.challenge_copied else R.string.challenge_copy), style = MaterialTheme.typography.labelMedium, color = if (copied) MM.Sage else MM.Muted)
                 }
             }
             Text(note, style = CardText.body)
-            Text("Steht auch in deinen Benachrichtigungen.", style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+            Text(stringResource(R.string.challenge_note_in_notifications), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         }
     }
 
@@ -351,13 +355,13 @@ class ChallengeActivity : ComponentActivity() {
 
     private fun deliverNote(note: String) {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL_NOTE, "Notizen", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_NOTE, getString(R.string.challenge_notes_channel), NotificationManager.IMPORTANCE_DEFAULT))
         val n = NotificationCompat.Builder(this, CHANNEL_NOTE)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Du wolltest:")
+            .setContentTitle(getString(R.string.challenge_note_title))
             .setContentText(note)
             .setStyle(NotificationCompat.BigTextStyle().bigText(note))
-            .addAction(0, "Kopieren", NoteCopyReceiver.pending(this, note))
+            .addAction(0, getString(R.string.challenge_copy), NoteCopyReceiver.pending(this, note))
             .setAutoCancel(true)
             .setTimeoutAfter(60 * 60_000L)
             .build()

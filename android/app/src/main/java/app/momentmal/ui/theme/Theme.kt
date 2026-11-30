@@ -115,7 +115,7 @@ object MM {
 
     /** Ordinal levels → a single accent ramp, fainter = less learned. */
     fun mastery(m: Mastery) = when (m) {
-        Mastery.NEU -> lerp(Border, Surface, 0.0f)
+        Mastery.NEU -> Border
         Mastery.LERNEN -> lerp(Border, Sage, 0.3f)
         Mastery.JUNG -> lerp(Border, Sage, 0.6f)
         Mastery.GEFESTIGT -> Sage
