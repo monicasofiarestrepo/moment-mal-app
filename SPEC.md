@@ -357,7 +357,7 @@ Una confirmación (`protect:change`) se guarda en cuanto se terminan las pregunt
 
 - **Minuten pro Frage** (Einstellungen → Quiz, apagado por defecto): el tiempo libre = preguntas respondidas × X min (1–15, por defecto 2; máx. 180 min). Las preguntas mínimas siguen siendo las de la sección 5; con „5 weitere Karten (+10 Min.)“ ganas más. Las respuestas que traes de un reto abandonado también cuentan. El salto diario da el tiempo libre normal de la app.
 - **Alle Apps freigeben** (interruptor, apagado por defecto): un reto terminado libera **todas** las apps y sitios bloqueados durante ese tiempo (gracia global `all`), no solo la que abriste. Nunca libera la protección de ajustes.
-- Se eligió un interruptor en ajustes en vez de un botón en la pantalla final: es una decisión que tomas con calma una vez, en lugar de una tentación en cada reto.
+- El interruptor define el comportamiento normal. Además, al final del reto hay un texto discreto „Mehr Optionen ▾“ (último elemento, opacidad 50 %) que despliega la opción contraria solo por esta vez: „Alle Apps freigeben · 15 Min.“ (o „Nur Instagram · 15 Min.“ si el interruptor está encendido). Escondido a propósito para que no sea una tentación en cada reto.
 
 ## 13. UI / diseño
 

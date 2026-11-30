@@ -250,6 +250,8 @@ class ChallengeActivity : ComponentActivity() {
                             if (perQ != null) stringResource(R.string.challenge_more_cards_earn, EXTRA_CARDS, EXTRA_CARDS * perQ.minutesPerQuestion)
                             else stringResource(R.string.challenge_more_cards, EXTRA_CARDS),
                         ) { vm.extend(EXTRA_CARDS) }
+                        // tucked away: unlock the other scope (all apps ↔ only this one) just this time
+                        if (!protect) snap?.let { s -> MoreActions(s, ui.counted, label, note) }
                     },
                 )
             },
@@ -328,7 +330,39 @@ class ChallengeActivity : ComponentActivity() {
     }
 
     /** Grants the grace period and reveals the blocked app where it was. */
-    private suspend fun proceed(note: String, skipped: Boolean = false) {
+    /** Discreet text toggle at the very end of the finish screen. */
+    @Composable
+    private fun MoreActions(s: BlockerSnapshot, answered: Int, label: String, note: String) {
+        var open by remember { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+        val min = freeMinutes(s, answered)
+        Column(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                stringResource(R.string.challenge_more_actions) + if (open) " ▴" else " ▾",
+                style = MaterialTheme.typography.labelMedium, color = MM.Muted,
+                modifier = Modifier
+                    .alpha(0.5f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { open = !open }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            )
+            AnimatedVisibility(open, enter = fadeIn(tween(200))) {
+                Text(
+                    if (s.unlockAll) stringResource(R.string.challenge_unlock_only, label, min)
+                    else stringResource(R.string.challenge_unlock_all, min),
+                    style = MaterialTheme.typography.labelLarge, color = MM.Muted,
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { scope.launch { proceed(note, all = !s.unlockAll) } }
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                )
+            }
+        }
+    }
+
+    /** [all]: unlock every blocked app/site; null = as set in Einstellungen → Quiz. */
+    private suspend fun proceed(note: String, skipped: Boolean = false, all: Boolean? = null) {
         ChallengeProgress.clear(targetKey)
         when (targetKey) {
             StrictRules.KEY_CHANGE -> container.blockerPrefs.confirmStaged()
@@ -338,7 +372,7 @@ class ChallengeActivity : ComponentActivity() {
                 val answered = vmRef?.ui?.value?.counted ?: 0
                 // the daily skip gives the app's normal free time; answers can earn per question
                 val min = if (skipped) s.freeMinutesFor(targetKey) else freeMinutes(s, answered)
-                container.blockerPrefs.grantGrace(if (s.unlockAll) BlockerPrefs.GRACE_ALL else targetKey, min)
+                container.blockerPrefs.grantGrace(if (all ?: s.unlockAll) BlockerPrefs.GRACE_ALL else targetKey, min)
             }
         }
         if (note.isNotBlank()) deliverNote(note)

@@ -54,4 +54,7 @@
     <string name="study_delay_d">%1$d d</string>
     <string name="study_delay_mo">%1$d mo</string>
     <string name="study_delay_y">%1$s y</string>
+    <string name="challenge_more_actions">More options</string>
+    <string name="challenge_unlock_all">Unlock all apps · %1$d min</string>
+    <string name="challenge_unlock_only">Only %1$s · %2$d min</string>
 </resources>
