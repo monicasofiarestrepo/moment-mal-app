@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Window content is only read in browsers, and only the address bar (to recognise blocked sites). -->
+<!--
+    Window content is only read in browsers (address bar) and guarded settings screens.
+    Only window changes are requested here: "content changed" events are switched on at runtime
+    (BlockerService.watchContent) while a browser or Settings is in front. Requesting them for
+    every app makes every app (Instagram feeds, launcher, keyboard…) send a constant stream of
+    events, which costs touch/scroll smoothness system-wide.
+-->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
+    android:accessibilityFlags="flagReportViewIds"
     android:canRetrieveWindowContent="true"
     android:description="@string/a11y_description"
-    android:notificationTimeout="100" />
+    android:notificationTimeout="250" />

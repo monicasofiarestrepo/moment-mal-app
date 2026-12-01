@@ -92,6 +92,7 @@ class BlockerService : AccessibilityService() {
 
         val isBrowser = pkg in WebRules.URL_BARS
         val isGuarded = pkg in StrictRules.GUARDED_PACKAGES
+        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) watchContent(isBrowser || isGuarded)
         if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             // content changes only matter for browsers (address bar) and guarded settings screens, throttled
             if (!(isBrowser || isGuarded) || pkg != lastPkg) return
@@ -100,6 +101,22 @@ class BlockerService : AccessibilityService() {
             lastUrlCheck = now
         }
         handleForeground(pkg)
+    }
+
+    private var watchingContent = false
+
+    /**
+     * "Content changed" events are only needed to read a browser's address bar or a settings
+     * screen. Subscribing to them all the time makes *every* app emit them constantly, so they
+     * are requested only while a browser or a guarded settings app is in front.
+     */
+    private fun watchContent(on: Boolean) {
+        if (on == watchingContent) return
+        watchingContent = on
+        val info = serviceInfo ?: return
+        info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
+            (if (on) AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED else 0)
+        serviceInfo = info
     }
 
     private fun handleForeground(pkg: String) {
