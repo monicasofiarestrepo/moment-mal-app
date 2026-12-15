@@ -31,6 +31,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.foundation.layout.heightIn
+import app.momentmal.content.UserDeck
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,13 +56,16 @@ import app.momentmal.srs.Mastery
 import app.momentmal.ui.theme.MM
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-data class DeckSummary(val id: String, val name: String, val due: Int, val unseen: Int, val mastery: Map<Mastery, Int>, val total: Int)
+data class DeckSummary(
+    val id: String, val name: String, val due: Int, val unseen: Int, val mastery: Map<Mastery, Int>, val total: Int,
+    /** A topic of the user's own cards. */
+    val own: Boolean = false,
+)
 data class StartUi(val loading: Boolean = true, val decks: List<DeckSummary> = emptyList(), val answeredToday: Int = 0)
 
 fun startOfToday(): Long = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -68,7 +74,7 @@ class StartViewModel(app: Application) : AndroidViewModel(app) {
     private val c = app.container
 
     val ui = combine(
-        flow { emit(c.content().first) },
+        c.catalogUpdates,
         c.db.cardStates().observeAll(),
         c.db.reviews().observeCountSince(startOfToday()),
     ) { catalog, states, today ->
@@ -86,6 +92,7 @@ class StartViewModel(app: Application) : AndroidViewModel(app) {
                     unseen = st.count { it == null || it.reps == 0 },
                     mastery = st.groupingBy { Mastery.of(it?.toSrs()) }.eachCount(),
                     total = cards.size,
+                    own = d.format == UserDeck.FORMAT,
                 )
             },
         )
@@ -99,6 +106,8 @@ fun StartScreen(
     onStats: () -> Unit,
     /** Opens the mixed-study hub (start button, current deal, topic frequency). Default until wired: start right away. */
     onMixed: () -> Unit = { onStudy(null) },
+    /** Opens "My cards" (topics overview, editor, imports). */
+    onMyCards: () -> Unit = {},
     vm: StartViewModel = viewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -185,10 +194,63 @@ fun StartScreen(
             }
         }
 
+        if (!ui.loading) OwnCardsEntry(ui.decks.filter { it.own }, onMyCards)
+
         Text(stringResource(R.string.main_topics), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 8.dp))
         for (d in ui.decks) DeckCard(d) { onStudy(d.id) }
 
         if (ui.decks.isNotEmpty()) Legend()
+    }
+}
+
+/**
+ * "Create your own cards": a pitch with a call to action while the user has no cards yet,
+ * afterwards a compact row with their topic/card count. Their topics are listed among the decks.
+ */
+@Composable
+private fun OwnCardsEntry(own: List<DeckSummary>, onClick: () -> Unit) {
+    if (own.isEmpty()) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MM.Sage.copy(alpha = 0.10f))
+                .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Edit, null, tint = MM.Sage, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.topics_pitch_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
+            }
+            Text(stringResource(R.string.topics_pitch_text), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+            Text(stringResource(R.string.topics_pitch_cta) + "  →", style = MaterialTheme.typography.labelLarge, color = MM.Sage)
+        }
+    } else {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(MM.Sage.copy(alpha = 0.10f))
+                .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Edit, null, tint = MM.Sage, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.cards_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
+                Text(
+                    stringResource(R.string.topics_start_summary, own.size, own.sumOf { it.total }),
+                    style = MaterialTheme.typography.bodySmall, color = MM.Muted,
+                )
+            }
+            Text(stringResource(R.string.topics_manage), style = MaterialTheme.typography.labelLarge, color = MM.Sage)
+        }
     }
 }
 

@@ -66,7 +66,6 @@ import app.momentmal.ui.settings.formatMinutes
 import app.momentmal.ui.theme.MM
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -89,7 +88,7 @@ class MixedHubViewModel(app: Application) : AndroidViewModel(app) {
     val weights = TopicWeights(app)
 
     val ui = combine(
-        flow { emit(c.content().first) },
+        c.catalogUpdates,
         weights.levels,
         c.blockerPrefs.snapshot,
     ) { catalog, levels, snap ->
