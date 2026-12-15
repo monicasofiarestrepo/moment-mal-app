@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Topic colours -->
+    <string name="topic_color">Colour</string>
+    <!-- %1$s = topic name -->
+    <string name="topic_color_title">Colour of “%1$s”</string>
+    <string name="topic_color_n">Colour %1$d</string>
+    <string name="topic_color_auto">Automatic (from the theme)</string>
+    <string name="topic_color_done">Done</string>
+    <!-- Stats -->
+    <string name="stats_section_answers">ANSWERS PER DAY</string>
+    <plurals name="stats_n_answers">
+        <item quantity="one">%d answer</item>
+        <item quantity="other">%d answers</item>
+    </plurals>
+</resources>

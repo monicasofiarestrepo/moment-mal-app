@@ -44,8 +44,16 @@ import app.momentmal.ui.settings.protectionReady
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
@@ -123,6 +131,11 @@ fun StartScreen(
         Modifier
             .fillMaxSize()
             .background(MM.Bg)
+            .drawBehind {
+                // two soft glows in the theme's colours behind the greeting: warm, not loud
+                drawCircle(Brush.radialGradient(listOf(MM.Sage.copy(alpha = 0.22f), Color.Transparent), center = Offset(size.width * 0.15f, 120.dp.toPx()), radius = 260.dp.toPx()), radius = 260.dp.toPx(), center = Offset(size.width * 0.15f, 120.dp.toPx()))
+                drawCircle(Brush.radialGradient(listOf(MM.Accent2.copy(alpha = 0.16f), Color.Transparent), center = Offset(size.width * 0.95f, 40.dp.toPx()), radius = 220.dp.toPx()), radius = 220.dp.toPx(), center = Offset(size.width * 0.95f, 40.dp.toPx()))
+            }
             .systemBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 24.dp),
@@ -131,7 +144,7 @@ fun StartScreen(
         val ctx = LocalContext.current
         val protectedNow = onResumeValue { protectionReady(ctx) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("MOMENT MAL", style = MaterialTheme.typography.labelSmall, color = MM.Sage, modifier = Modifier.weight(1f))
+            Text("MOMENT MAL", style = MaterialTheme.typography.labelSmall.copy(brush = MM.gradient, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
             IconButton(onClick = onStats) { Icon(Icons.Rounded.BarChart, stringResource(R.string.main_stats), tint = MM.Muted) }
             IconButton(onClick = onSettings) { Icon(Icons.Rounded.Tune, stringResource(R.string.main_settings), tint = MM.Muted) }
         }
@@ -168,7 +181,11 @@ fun StartScreen(
                         .weight(1.3f)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(MM.Sage)
+                        .background(MM.gradient)
+                        .drawBehind {
+                            drawCircle(Color.White.copy(alpha = 0.12f), radius = size.minDimension * 0.55f, center = Offset(size.width * 1.02f, size.height * 0.05f))
+                            drawCircle(Color.White.copy(alpha = 0.08f), radius = size.minDimension * 0.35f, center = Offset(size.width * 0.9f, size.height * 1.05f))
+                        }
                         .clickable(role = Role.Button) { onStudy(null) }
                         .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -182,14 +199,14 @@ fun StartScreen(
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(20.dp))
-                        .background(MM.Sage.copy(alpha = 0.12f))
-                        .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+                        .background(MM.Accent4.copy(alpha = 0.12f))
+                        .border(1.dp, MM.Accent4.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
                         .clickable(role = Role.Button, onClick = onMixed)
                         .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(Icons.Rounded.Tune, null, tint = MM.Sage, modifier = Modifier.size(26.dp))
-                    Text(stringResource(R.string.main_mixed_settings), style = MaterialTheme.typography.titleMedium, color = MM.Sage)
+                    Icon(Icons.Rounded.Tune, null, tint = MM.Accent4, modifier = Modifier.size(26.dp))
+                    Text(stringResource(R.string.main_mixed_settings), style = MaterialTheme.typography.titleMedium, color = MM.Accent4)
                     Text(stringResource(R.string.main_mixed_settings_sub), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
                 }
             }
@@ -198,7 +215,7 @@ fun StartScreen(
         if (!ui.loading) OwnCardsEntry(ui.decks.filter { it.own }, onMyCards)
 
         Text(stringResource(R.string.main_topics), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 8.dp))
-        for (d in ui.decks) DeckCard(d) { onStudy(d.id) }
+        ui.decks.forEach { d -> DeckCard(d, app.momentmal.ui.theme.TopicColors.color(d.id)) { onStudy(d.id) } }
 
         if (ui.decks.isNotEmpty()) Legend()
     }
@@ -210,24 +227,25 @@ fun StartScreen(
  */
 @Composable
 private fun OwnCardsEntry(own: List<DeckSummary>, onClick: () -> Unit) {
+    val c = MM.Accent3
     if (own.isEmpty()) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .background(MM.Sage.copy(alpha = 0.10f))
-                .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+                .background(c.copy(alpha = 0.10f))
+                .border(1.dp, c.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Edit, null, tint = MM.Sage, modifier = Modifier.size(24.dp))
+                Icon(Icons.Rounded.Edit, null, tint = c, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.topics_pitch_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
             }
             Text(stringResource(R.string.topics_pitch_text), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
-            Text(stringResource(R.string.topics_pitch_cta) + "  →", style = MaterialTheme.typography.labelLarge, color = MM.Sage)
+            Text(stringResource(R.string.topics_pitch_cta) + "  →", style = MaterialTheme.typography.labelLarge, color = c)
         }
     } else {
         Row(
@@ -235,13 +253,13 @@ private fun OwnCardsEntry(own: List<DeckSummary>, onClick: () -> Unit) {
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(MM.Sage.copy(alpha = 0.10f))
-                .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                .background(c.copy(alpha = 0.10f))
+                .border(1.dp, c.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.Edit, null, tint = MM.Sage, modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Edit, null, tint = c, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.cards_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
@@ -250,28 +268,47 @@ private fun OwnCardsEntry(own: List<DeckSummary>, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall, color = MM.Muted,
                 )
             }
-            Text(stringResource(R.string.topics_manage), style = MaterialTheme.typography.labelLarge, color = MM.Sage)
+            Text(stringResource(R.string.topics_manage), style = MaterialTheme.typography.labelLarge, color = c)
         }
     }
 }
 
+/**
+ * A topic in its own colour (from the theme family by default; tap the badge to choose another):
+ * coloured border, a badge with its initial and a tinted due chip.
+ */
 @Composable
-private fun DeckCard(d: DeckSummary, onClick: () -> Unit) {
+private fun DeckCard(d: DeckSummary, color: Color, onClick: () -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    if (picking) app.momentmal.ui.theme.TopicColorDialog(d.id, d.name) { picking = false }
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(MM.Surface)
-            .border(1.dp, MM.Border, RoundedCornerShape(20.dp))
+            .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.10f), MM.Surface, MM.Surface)))
+            .border(1.5.dp, color.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
-            .padding(20.dp),
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(d.name, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f))
-            if (d.due > 0) Text(stringResource(R.string.main_due, d.due), style = MaterialTheme.typography.labelLarge, color = MM.Yellow)
+            Box(
+                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.18f))
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.topic_color)) { picking = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(d.name.trim().firstOrNull()?.uppercase() ?: "·", style = MaterialTheme.typography.titleMedium, color = color)
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(d.name, style = MaterialTheme.typography.titleMedium, color = MM.Text)
+                Text(stringResource(R.string.main_deck_counts, d.total, d.unseen), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+            }
+            if (d.due > 0) Text(
+                pluralStringResource(R.plurals.main_due, d.due, d.due), style = MaterialTheme.typography.labelMedium, color = color,
+                modifier = Modifier.clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 5.dp),
+            )
         }
-        Text(stringResource(R.string.main_deck_counts, d.total, d.unseen), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         MasteryBar(d.mastery, d.total)
     }
 }

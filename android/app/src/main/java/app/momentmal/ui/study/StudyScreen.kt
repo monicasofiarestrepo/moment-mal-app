@@ -142,11 +142,11 @@ fun StudyScreen(
             Spacer(Modifier.width(16.dp))
         }
         ui.required?.let { req ->
-            LinearProgressIndicator(
-                progress = { ui.counted / req.toFloat() },
-                modifier = Modifier.fillMaxWidth().height(3.dp).clip(CircleShape),
-                color = MM.Sage, trackColor = MM.Border, drawStopIndicator = {},
-            )
+            // progress in the theme gradient
+            val frac = (ui.counted / req.toFloat()).coerceIn(0f, 1f)
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(MM.Border)) {
+                Box(Modifier.fillMaxWidth(frac).fillMaxSize().clip(CircleShape).background(MM.gradient))
+            }
         }
         header()
 
@@ -197,7 +197,8 @@ private fun CardBody(item: SessionItem, revealed: Boolean, chosen: Int?, speaker
             .padding(top = 16.dp, bottom = 12.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(MM.Surface)
-            .border(1.dp, MM.Border, RoundedCornerShape(24.dp))
+            // the card wears its topic's colour
+            .border(2.dp, app.momentmal.ui.theme.TopicColors.color(item.card.deckId).copy(alpha = 0.75f), RoundedCornerShape(24.dp))
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -330,12 +331,12 @@ fun PrimaryButton(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(MM.Sage.copy(alpha = 0.16f))
-            .border(1.dp, MM.Sage.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
+            .background(MM.gradient(0.16f))
+            .border(1.dp, MM.gradient(0.5f), RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.titleMedium, color = MM.Sage)
+        Text(text, style = MaterialTheme.typography.titleMedium.copy(brush = MM.gradient))
     }
 }
 

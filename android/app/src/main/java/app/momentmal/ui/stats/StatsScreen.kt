@@ -71,7 +71,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
 
-data class DeckStats(val name: String, val mastery: Map<Mastery, Int>, val total: Int, val accuracy30: Int?)
+data class DeckStats(val id: String, val name: String, val mastery: Map<Mastery, Int>, val total: Int, val accuracy30: Int?)
 data class Bar(val label: String, val value: Long)
 
 data class StatsUi(
@@ -88,6 +88,7 @@ data class StatsUi(
     val protectionOff7: Int = 0,
     val decks: List<DeckStats> = emptyList(),
     val forecast: List<Bar> = emptyList(),
+    val answers14: List<Bar> = emptyList(),
 )
 
 class StatsViewModel(app: Application) : AndroidViewModel(app) {
@@ -135,6 +136,11 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
             Bar(if (back == 0) todayLabel else d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).take(2), usage[d] ?: 0)
         }
 
+        val answers14 = (13 downTo 0).map { back ->
+            val d = today.minusDays(back.toLong())
+            Bar(if (back == 0) todayLabel else d.dayOfMonth.toString(), (perDay[d] ?: 0).toLong())
+        }
+
         val weekAgo = now - 7 * 86_400_000L
         val challenges = c.db.sessions().since(weekAgo).filter { it.origin != "direct" && !it.origin.startsWith("protect:") }
 
@@ -145,7 +151,7 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
             val cards = catalog.byDeck[d.id].orEmpty()
             val r = recent[d.id].orEmpty()
             DeckStats(
-                d.name,
+                d.id, d.name,
                 cards.groupingBy { Mastery.of(states[it.id]?.toSrs()) }.eachCount(),
                 cards.size,
                 if (r.isEmpty()) null else r.count { it.rating >= 3 } * 100 / r.size,
@@ -166,7 +172,7 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
             challenges7 = challenges.size, skipped7 = challenges.count { it.skipped },
             abandoned7 = challenges.count { !it.completed && !it.skipped },
             protectionOff7 = snap.protectionOffDays.map(LocalDate::parse).count { !it.isBefore(today.minusDays(6)) },
-            decks = decks, forecast = forecast,
+            decks = decks, forecast = forecast, answers14 = answers14,
         )
     }
 }
@@ -186,18 +192,18 @@ fun StatsScreen(onBack: () -> Unit, vm: StatsViewModel = viewModel()) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Tile(Modifier.weight(1f), stringResource(R.string.main_streak), "${ui.streak}", ctx.resources.getQuantityString(R.plurals.main_days, ui.streak),
+                Tile(Modifier.weight(1f), MM.Accent3, stringResource(R.string.main_streak), "${ui.streak}", ctx.resources.getQuantityString(R.plurals.main_days, ui.streak),
                     if (ui.answeredToday >= StatsCalc.STREAK_MIN_ANSWERS) stringResource(R.string.main_today_done)
                     else stringResource(R.string.main_today_progress, ui.answeredToday, StatsCalc.STREAK_MIN_ANSWERS))
                 val savedMin = ui.savedTotalMs / 60_000
-                Tile(Modifier.weight(1f), stringResource(R.string.main_time_saved),
+                Tile(Modifier.weight(1f), MM.Accent4, stringResource(R.string.main_time_saved),
                     when { ui.baselineMin == null -> "–"; savedMin < 60 -> "$savedMin"; else -> "${savedMin / 60}" },
                     when { ui.baselineMin == null -> ""; savedMin < 60 -> "min"; else -> "h ${savedMin % 60} min" },
                     if (ui.baselineMin == null) stringResource(R.string.main_baseline_missing) else stringResource(R.string.main_since_install))
             }
 
             Section(stringResource(R.string.main_section_usage))
-            BarChart(ui.usage7, reference = ui.baselineMin?.let { it * 60_000L }, format = { LimitRules.formatDuration(it) })
+            LineChart(ui.usage7, MM.Sage, reference = ui.baselineMin?.let { it * 60_000L }, format = { LimitRules.formatDuration(it) })
             ui.baselineMin?.let {
                 Text(stringResource(R.string.main_dashed_before, LimitRules.formatDuration(it * 60_000L)), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             }
@@ -209,6 +215,9 @@ fun StatsScreen(onBack: () -> Unit, vm: StatsViewModel = viewModel()) {
                 },
                 onSet = vm::setBaseline,
             )
+
+            Section(stringResource(R.string.stats_section_answers))
+            LineChart(ui.answers14, MM.Accent2, format = { ctx.resources.getQuantityString(R.plurals.stats_n_answers, it.toInt(), it.toInt()) }, labelEvery = 3)
 
             Section(stringResource(R.string.main_section_quiz))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -226,7 +235,7 @@ fun StatsScreen(onBack: () -> Unit, vm: StatsViewModel = viewModel()) {
             MasteryLegend()
 
             Section(stringResource(R.string.main_section_due))
-            BarChart(ui.forecast, reference = null, format = { ctx.getString(R.string.main_n_cards, it.toInt()) })
+            LineChart(ui.forecast, MM.Accent4, format = { ctx.getString(R.string.main_n_cards, it.toInt()) })
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -237,9 +246,11 @@ private fun Section(t: String) =
     Text(t, style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 10.dp))
 
 @Composable
-private fun Tile(modifier: Modifier, label: String, value: String, unit: String, sub: String) {
+private fun Tile(modifier: Modifier, color: androidx.compose.ui.graphics.Color, label: String, value: String, unit: String, sub: String) {
     Column(
-        modifier.clip(RoundedCornerShape(20.dp)).background(MM.Surface).border(1.dp, MM.Border, RoundedCornerShape(20.dp)).padding(18.dp),
+        modifier.clip(RoundedCornerShape(20.dp))
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(color.copy(alpha = 0.16f), MM.Surface)))
+            .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(20.dp)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MM.Muted)
@@ -261,60 +272,12 @@ private fun Mini(modifier: Modifier, n: Int, label: String) {
     }
 }
 
-/**
- * Single-series bar chart: thin sage bars with rounded tops anchored to the baseline,
- * optional dashed reference line, tap a bar to read its value (selected bar stays highlighted).
- */
-@Composable
-private fun BarChart(bars: List<Bar>, reference: Long?, format: (Long) -> String) {
-    var selected by remember(bars) { mutableStateOf(bars.lastIndex) }
-    val max = maxOf(bars.maxOfOrNull { it.value } ?: 0, reference ?: 0, 1)
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MM.Surface)
-            .border(1.dp, MM.Border, RoundedCornerShape(20.dp)).padding(16.dp),
-    ) {
-        bars.getOrNull(selected)?.let {
-            Text("${it.label}: ${format(it.value)}", style = MaterialTheme.typography.bodyMedium, color = MM.Text)
-        }
-        Spacer(Modifier.height(10.dp))
-        Canvas(
-            Modifier.fillMaxWidth().height(120.dp).pointerInput(bars) {
-                detectTapGestures { o -> selected = (o.x / (size.width / bars.size)).toInt().coerceIn(0, bars.lastIndex) }
-            },
-        ) {
-            val slot = size.width / bars.size
-            val w = minOf(slot * 0.5f, 28.dp.toPx())
-            // baseline
-            drawLine(MM.Border, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-            bars.forEachIndexed { i, b ->
-                val h = size.height * b.value / max
-                if (h > 0) drawRoundRect(
-                    color = if (i == selected) MM.Sage else MM.Sage.copy(alpha = 0.45f),
-                    topLeft = Offset(i * slot + (slot - w) / 2, size.height - h),
-                    size = Size(w, h),
-                    cornerRadius = CornerRadius(4.dp.toPx()),
-                )
-            }
-            reference?.let {
-                val y = size.height - size.height * it / max
-                drawLine(MM.Muted, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())))
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth()) {
-            bars.forEachIndexed { i, b ->
-                Text(b.label, style = MaterialTheme.typography.labelMedium, color = if (i == selected) MM.Text else MM.Muted,
-                    modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            }
-        }
-    }
-}
-
 @Composable
 private fun DeckRow(d: DeckStats) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // the topic's own colour, as on the start screen
+            Box(Modifier.padding(end = 10.dp).size(10.dp).clip(CircleShape).background(app.momentmal.ui.theme.TopicColors.color(d.id)))
             Text(d.name, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f))
             Text(d.accuracy30?.let { stringResource(R.string.main_accuracy, it) } ?: stringResource(R.string.main_no_answers), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         }

@@ -16,7 +16,10 @@
     <string name="main_mixed_settings">Frequency &amp; progress</string>
     <string name="main_mixed_settings_sub">Topics, retiring, your deal</string>
     <string name="main_topics">TOPICS</string>
-    <string name="main_due">%1$d due</string>
+    <plurals name="main_due">
+        <item quantity="one">%1$d due</item>
+        <item quantity="other">%1$d due</item>
+    </plurals>
     <string name="main_deck_counts">%1$d cards · %2$d new</string>
     <string name="main_mastery_neu">New</string>
     <string name="main_mastery_lernen">Learning</string>

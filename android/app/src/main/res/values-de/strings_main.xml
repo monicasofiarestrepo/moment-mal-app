@@ -16,7 +16,10 @@
     <string name="main_mixed_settings">Häufigkeit &amp; Fortschritt</string>
     <string name="main_mixed_settings_sub">Themen, Ausmustern, dein Deal</string>
     <string name="main_topics">THEMEN</string>
-    <string name="main_due">%1$d fällig</string>
+    <plurals name="main_due">
+        <item quantity="one">%1$d fällig</item>
+        <item quantity="other">%1$d fällig</item>
+    </plurals>
     <string name="main_deck_counts">%1$d Karten · %2$d neu</string>
     <string name="main_mastery_neu">Neu</string>
     <string name="main_mastery_lernen">Lernen</string>

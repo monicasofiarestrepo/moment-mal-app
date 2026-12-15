@@ -16,7 +16,11 @@
     <string name="main_mixed_settings">Frecuencia y avance</string>
     <string name="main_mixed_settings_sub">Temas, retiro y tu trato</string>
     <string name="main_topics">TEMAS</string>
-    <string name="main_due">%1$d pendientes</string>
+    <plurals name="main_due">
+        <item quantity="one">%1$d pendiente</item>
+        <item quantity="many">%1$d pendientes</item>
+        <item quantity="other">%1$d pendientes</item>
+    </plurals>
     <string name="main_deck_counts">%1$d tarjetas · %2$d nuevas</string>
     <string name="main_mastery_neu">Nueva</string>
     <string name="main_mastery_lernen">Aprendiendo</string>

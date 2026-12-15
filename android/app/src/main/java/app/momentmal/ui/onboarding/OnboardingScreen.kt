@@ -211,7 +211,7 @@ private fun Header(index: Int, count: Int, title: String, firstRun: Boolean, onC
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             for (i in 0 until count) Box(
-                Modifier.weight(1f).fillMaxSize().clip(CircleShape).background(if (i <= index) MM.Sage else MM.Border),
+                Modifier.weight(1f).fillMaxSize().clip(CircleShape).then(if (i <= index) Modifier.background(MM.gradient) else Modifier.background(MM.Border)),
             )
         }
     }

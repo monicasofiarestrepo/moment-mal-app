@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topic_color">Farbe</string>
+    <string name="topic_color_title">Farbe von „%1$s“</string>
+    <string name="topic_color_n">Farbe %1$d</string>
+    <string name="topic_color_auto">Automatisch (vom Design)</string>
+    <string name="topic_color_done">Fertig</string>
+    <string name="stats_section_answers">ANTWORTEN PRO TAG</string>
+    <plurals name="stats_n_answers">
+        <item quantity="one">%d Antwort</item>
+        <item quantity="other">%d Antworten</item>
+    </plurals>
+</resources>

@@ -57,7 +57,7 @@ class AppContainer(private val context: Context) {
     private var cached: Pair<Catalog, Presenter>? = null
 
     suspend fun content(): Pair<Catalog, Presenter> = lock.withLock {
-        cached ?: withContext(Dispatchers.IO) {
+        (cached ?: withContext(Dispatchers.IO) {
             val read = reader()
             val base = runCatching { Catalog.load(read) }.getOrElse { Catalog.load(::readAsset) }
             val own = runCatching { db.userCards().active().map(UserCardRepository::toCardDef) }.getOrDefault(emptyList())
@@ -65,7 +65,7 @@ class AppContainer(private val context: Context) {
             // one deck per topic: "mine" (default topic) and "mine-<topicId>"
             val catalog = UserDeck.extend(base, topics, own, context.getString(R.string.cards_deck_name))
             (catalog to Presenter(catalog)).also { cached = it }
-        }
+        }).also { app.momentmal.ui.theme.TopicColors.register(it.first.decks.map { d -> d.id }) }
     }
 
     suspend fun invalidateContent() {

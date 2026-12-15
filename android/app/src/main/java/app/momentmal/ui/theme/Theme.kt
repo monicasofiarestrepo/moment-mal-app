@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -30,33 +31,73 @@ import app.momentmal.srs.Mastery
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
-/** Accent colour families; [dark]/[light] are tuned for the respective background. */
-enum class Accent(val dark: Color, val light: Color) {
-    SALBEI(Color(0xFF8FB3A3), Color(0xFF4E7D6A)),
-    OZEAN(Color(0xFF8BB0D6), Color(0xFF3F6E9E)),
-    LAVENDEL(Color(0xFFB4A4D8), Color(0xFF6B5A9E)),
-    KORALLE(Color(0xFFE09A88), Color(0xFFB05A45)),
-    SAND(Color(0xFFD4B87E), Color(0xFF8C6D2C)),
+/**
+ * Colour themes. Each one is a small family, not a single colour: a lead hue plus three companions
+ * that go well with it (e.g. purple → pink, peach, teal), and backgrounds faintly tinted with the
+ * lead hue. Generated in OKLCH at one lightness/chroma per mode (dark L 0.685 / C 0.125, light
+ * L 0.55 / C 0.15) so they feel lively but never neon, and checked for contrast against the surfaces.
+ * [dark]/[light] = the lead colour.
+ */
+enum class Accent(
+    private val darkFamily: List<Long>, private val lightFamily: List<Long>,
+    /** bg, surface, surfaceHigh, border */
+    private val darkBase: List<Long>, private val lightBase: List<Long>,
+) {
+    SALBEI(
+        listOf(0xFF50B077, 0xFFBD932D, 0xFFDC7A6B, 0xFF44A3DF), listOf(0xFF008A48, 0xFF996700, 0xFFB94739, 0xFF0079BF),
+        listOf(0xFF09100B, 0xFF101B14, 0xFF16241B, 0xFF223227), listOf(0xFFF3F8F4, 0xFFFFFFFF, 0xFFE7F2EA, 0xFFD3E3D8),
+    ),
+    OZEAN(
+        listOf(0xFF629CE6, 0xFF00B1B2, 0xFFDC7972, 0xFFB8962C), listOf(0xFF2971C6, 0xFF008A8D, 0xFFB94642, 0xFF936B00),
+        listOf(0xFF0A0F15, 0xFF111922, 0xFF18212D, 0xFF242F3D), listOf(0xFFF3F7FC, 0xFFFFFFFF, 0xFFE7EFF9, 0xFFD5DFED),
+    ),
+    LAVENDEL(
+        listOf(0xFFA089DF, 0xFFD378A5, 0xFFD7814E, 0xFF00B29D), listOf(0xFF795BBF, 0xFFAF467E, 0xFFB45000, 0xFF008C75),
+        listOf(0xFF0F0D15, 0xFF191621, 0xFF211E2C, 0xFF2F2B3B), listOf(0xFFF7F6FC, 0xFFFFFFFF, 0xFFEFEDF8, 0xFFDFDBEC),
+    ),
+    KORALLE(
+        listOf(0xFFDB7B63, 0xFFD378A5, 0xFFBD932D, 0xFF00B2A4), listOf(0xFFB8492E, 0xFFAF467E, 0xFF996700, 0xFF008C7D),
+        listOf(0xFF150C0A, 0xFF211511, 0xFF2C1C18, 0xFF3B2824), listOf(0xFFFCF5F3, 0xFFFFFFFF, 0xFFF9EBE7, 0xFFECD9D4),
+    ),
+    SAND(
+        listOf(0xFFC2902F, 0xFFD97F55, 0xFFD9778F, 0xFF5BAF70), listOf(0xFF9E6400, 0xFFB64E10, 0xFFB64466, 0xFF05893E),
+        listOf(0xFF120E07, 0xFF1E170C, 0xFF271F12, 0xFF362C1C), listOf(0xFFFAF6F1, 0xFFFFFFFF, 0xFFF4EEE3, 0xFFE6DDCE),
+    );
+
+    fun family(dark: Boolean): List<Color> = (if (dark) darkFamily else lightFamily).map { Color(it) }
+    fun base(dark: Boolean): List<Color> = (if (dark) darkBase else lightBase).map { Color(it) }
+    val dark: Color get() = Color(darkFamily[0])
+    val light: Color get() = Color(lightFamily[0])
 }
 
 data class Palette(
     val isDark: Boolean,
     val bg: Color, val surface: Color, val surfaceHigh: Color, val border: Color,
-    val text: Color, val muted: Color, val accent: Color,
+    val text: Color, val muted: Color,
+    /** Lead colour of the theme, then its three companions. */
+    val accent: Color, val accent2: Color, val accent3: Color, val accent4: Color,
     val red: Color, val yellow: Color, val green: Color, val blue: Color,
 ) {
+    val family get() = listOf(accent, accent2, accent3, accent4)
+
     companion object {
-        fun of(accent: Accent, dark: Boolean) = if (dark) Palette(
-            isDark = true,
-            bg = Color(0xFF111418), surface = Color(0xFF1A1F25), surfaceHigh = Color(0xFF20262D), border = Color(0xFF262C33),
-            text = Color(0xFFE7E3DA), muted = Color(0xFF8C939C), accent = accent.dark,
-            red = Color(0xFFC88080), yellow = Color(0xFFD4B26E), green = Color(0xFF8DB895), blue = Color(0xFF8BA6C6),
-        ) else Palette(
-            isDark = false,
-            bg = Color(0xFFF6F4EF), surface = Color(0xFFFFFFFF), surfaceHigh = Color(0xFFF0EDE6), border = Color(0xFFE2DDD3),
-            text = Color(0xFF1F2328), muted = Color(0xFF6B7178), accent = accent.light,
-            red = Color(0xFFB85C5C), yellow = Color(0xFF9C7A28), green = Color(0xFF4F8A5B), blue = Color(0xFF4F72A0),
-        )
+        fun of(accent: Accent, dark: Boolean): Palette {
+            val f = accent.family(dark)
+            val b = accent.base(dark)
+            return if (dark) Palette(
+                isDark = true,
+                bg = b[0], surface = b[1], surfaceHigh = b[2], border = b[3],
+                text = Color(0xFFECE8F0), muted = Color(0xFF9A96A6),
+                accent = f[0], accent2 = f[1], accent3 = f[2], accent4 = f[3],
+                red = Color(0xFFC88080), yellow = Color(0xFFD4B26E), green = Color(0xFF8DB895), blue = Color(0xFF8BA6C6),
+            ) else Palette(
+                isDark = false,
+                bg = b[0], surface = b[1], surfaceHigh = b[2], border = b[3],
+                text = Color(0xFF1F1D26), muted = Color(0xFF6B6878),
+                accent = f[0], accent2 = f[1], accent3 = f[2], accent4 = f[3],
+                red = Color(0xFFB85C5C), yellow = Color(0xFF9C7A28), green = Color(0xFF4F8A5B), blue = Color(0xFF4F72A0),
+            )
+        }
     }
 }
 
@@ -81,6 +122,7 @@ object UiSettings {
         systemDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_NO
         // keep the launcher icon in the chosen colour (e.g. after an update, or a colour chosen before icons followed it)
         AppIcon.apply(ctx, accent)
+        TopicColors.load(ctx)
     }
 
     fun setMode(ctx: Context, m: ThemeMode) { mode = m; prefs(ctx).edit().putString("mode", m.name).apply() }
@@ -101,6 +143,17 @@ object MM {
     val Text get() = p.text
     val Muted get() = p.muted
     val Sage get() = p.accent
+    /** Companions of the theme colour (e.g. purple → pink, peach, teal). */
+    val Accent2 get() = p.accent2
+    val Accent3 get() = p.accent3
+    val Accent4 get() = p.accent4
+
+    /** The theme's signature gradient: lead colour → first companion. */
+    val gradient: Brush get() = Brush.linearGradient(listOf(p.accent, p.accent2))
+    fun gradient(alpha: Float): Brush = Brush.linearGradient(listOf(p.accent.copy(alpha = alpha), p.accent2.copy(alpha = alpha)))
+
+    /** A stable colour from the theme family for item [i] (topics, tiles…), so lists aren't all one colour. */
+    fun family(i: Int): Color = p.family[((i % 4) + 4) % 4]
 
     val Red get() = p.red
     val Yellow get() = p.yellow

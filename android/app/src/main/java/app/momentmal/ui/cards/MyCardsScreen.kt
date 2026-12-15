@@ -58,6 +58,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.momentmal.ui.study.SecondaryButton
@@ -354,6 +355,13 @@ private fun TopicCardsScreen(
                         s.label, style = MaterialTheme.typography.headlineSmall, color = MM.Text,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
+                    var picking by remember { mutableStateOf(false) }
+                    val deck = app.momentmal.content.UserDeck.deckId(s.topic.id)
+                    if (picking) app.momentmal.ui.theme.TopicColorDialog(deck, s.label) { picking = false }
+                    val colorLabel = stringResource(R.string.topic_color)
+                    IconButton(onClick = { picking = true }, modifier = Modifier.semantics { contentDescription = colorLabel }) {
+                        androidx.compose.foundation.layout.Box(Modifier.size(22.dp).clip(androidx.compose.foundation.shape.CircleShape).background(app.momentmal.ui.theme.TopicColors.color(deck)))
+                    }
                     IconButton(onClick = onRename) { Icon(Icons.Rounded.Edit, stringResource(R.string.topics_edit), tint = MM.Muted) }
                     IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, stringResource(R.string.topics_delete), tint = MM.Muted) }
                 }
