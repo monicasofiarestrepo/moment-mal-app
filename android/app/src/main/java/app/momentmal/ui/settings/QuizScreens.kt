@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.momentmal.blocker.BlockerSnapshot
 import app.momentmal.blocker.LimitRules
 import app.momentmal.blocker.TimeSettings
 import app.momentmal.container
@@ -132,24 +133,7 @@ fun QuizScreen(onBack: () -> Unit) {
     var editing by remember { mutableStateOf<String?>(null) }
     val s = snap ?: return
 
-    when (editing) {
-        TimeSettings.BASE_QUESTIONS -> TimeSettingDialog(
-            stringResource(R.string.settings_questions_per_quiz), stringResource(R.string.settings_questions_per_quiz_dialog),
-            TimeSettings.BASE_QUESTIONS, s.baseQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
-        )
-        TimeSettings.OVER_QUESTIONS -> TimeSettingDialog(
-            stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_dialog),
-            TimeSettings.OVER_QUESTIONS, s.overQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
-        )
-        TimeSettings.EXTRA_QUESTIONS -> TimeSettingDialog(
-            stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_dialog, formatMinutes(s.appLimitMin), formatMinutes(2 * s.appLimitMin), formatMinutes(3 * s.appLimitMin)),
-            TimeSettings.EXTRA_QUESTIONS, s.extraQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
-        )
-        TimeSettings.MIN_PER_QUESTION -> TimeSettingDialog(
-            stringResource(R.string.settings_min_per_question), stringResource(R.string.settings_min_per_question_dialog),
-            TimeSettings.MIN_PER_QUESTION, s.minutesPerQuestion, 1, { ctx.getString(R.string.settings_min, it) }, onDismiss = { editing = null },
-        )
-    }
+    TimeSettingEditor(editing, s, onDismiss = { editing = null })
 
     ScreenScaffold(stringResource(R.string.settings_quiz_title), onBack) {
         Column(
@@ -189,6 +173,41 @@ fun QuizScreen(onBack: () -> Unit) {
             ) { on -> scope.launch { prefs.setUnlockAll(on) } }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/**
+ * The "nur heute / dauerhaft" dialog for the time setting [name] (a [TimeSettings] name; null = closed),
+ * with its title, explanation and step. Shared by Settings, the mixed-study hub and the onboarding.
+ */
+@Composable
+fun TimeSettingEditor(name: String?, s: BlockerSnapshot, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    when (name) {
+        TimeSettings.BASE_QUESTIONS -> TimeSettingDialog(
+            stringResource(R.string.settings_questions_per_quiz), stringResource(R.string.settings_questions_per_quiz_dialog),
+            TimeSettings.BASE_QUESTIONS, s.baseQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = onDismiss,
+        )
+        TimeSettings.OVER_QUESTIONS -> TimeSettingDialog(
+            stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_dialog),
+            TimeSettings.OVER_QUESTIONS, s.overQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = onDismiss,
+        )
+        TimeSettings.EXTRA_QUESTIONS -> TimeSettingDialog(
+            stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_dialog, formatMinutes(s.appLimitMin), formatMinutes(2 * s.appLimitMin), formatMinutes(3 * s.appLimitMin)),
+            TimeSettings.EXTRA_QUESTIONS, s.extraQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = onDismiss,
+        )
+        TimeSettings.MIN_PER_QUESTION -> TimeSettingDialog(
+            stringResource(R.string.settings_min_per_question), stringResource(R.string.settings_min_per_question_dialog),
+            TimeSettings.MIN_PER_QUESTION, s.minutesPerQuestion, 1, { ctx.getString(R.string.settings_min, it) }, onDismiss = onDismiss,
+        )
+        TimeSettings.APP_LIMIT -> TimeSettingDialog(
+            stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub),
+            TimeSettings.APP_LIMIT, s.appLimitMin, 5, ::formatMinutes, onDismiss = onDismiss,
+        )
+        TimeSettings.TOTAL_LIMIT -> TimeSettingDialog(
+            stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub),
+            TimeSettings.TOTAL_LIMIT, s.totalLimitMin, 5, ::formatMinutes, onDismiss = onDismiss,
+        )
     }
 }
 

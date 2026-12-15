@@ -300,6 +300,9 @@ class BlockerPrefs(private val context: Context) {
 
     suspend fun current() = snapshot.first()
 
+    /** Names of the settings actually stored (absent = default). Lets the onboarding recognise existing users. */
+    suspend fun storedKeys(): Set<String> = store.data.first().asMap().keys.map { it.name }.toSet()
+
     /** Used by backup import. */
     suspend fun restore(blocked: Set<String>, domains: Set<String>, appMin: Int, totalMin: Int, pauseDays: Set<String>) = store.edit {
         it[BLOCKED] = blocked

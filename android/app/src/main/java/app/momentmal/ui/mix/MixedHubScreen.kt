@@ -60,7 +60,7 @@ import app.momentmal.study.TopicWeightRules
 import app.momentmal.study.TopicWeights
 import app.momentmal.ui.settings.ScreenScaffold
 import app.momentmal.ui.settings.SwitchRow
-import app.momentmal.ui.settings.TimeSettingDialog
+import app.momentmal.ui.settings.TimeSettingEditor
 import app.momentmal.ui.settings.ValueRow
 import app.momentmal.ui.settings.formatMinutes
 import app.momentmal.ui.theme.MM
@@ -124,33 +124,8 @@ fun MixedHubScreen(
     var editing by remember { mutableStateOf<String?>(null) }
     val s = ui.snap
 
-    if (s != null) when (editing) {
-        // Same dialogs (and the same "only today / always" choice) as in Settings.
-        TimeSettings.BASE_QUESTIONS -> TimeSettingDialog(
-            stringResource(R.string.settings_questions_per_quiz), stringResource(R.string.settings_questions_per_quiz_dialog),
-            TimeSettings.BASE_QUESTIONS, s.baseQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
-        )
-        TimeSettings.OVER_QUESTIONS -> TimeSettingDialog(
-            stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_dialog),
-            TimeSettings.OVER_QUESTIONS, s.overQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
-        )
-        TimeSettings.EXTRA_QUESTIONS -> TimeSettingDialog(
-            stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_dialog, formatMinutes(s.appLimitMin), formatMinutes(2 * s.appLimitMin), formatMinutes(3 * s.appLimitMin)),
-            TimeSettings.EXTRA_QUESTIONS, s.extraQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
-        )
-        TimeSettings.MIN_PER_QUESTION -> TimeSettingDialog(
-            stringResource(R.string.settings_min_per_question), stringResource(R.string.settings_min_per_question_dialog),
-            TimeSettings.MIN_PER_QUESTION, s.minutesPerQuestion, 1, { ctx.getString(R.string.settings_min, it) }, onDismiss = { editing = null },
-        )
-        TimeSettings.APP_LIMIT -> TimeSettingDialog(
-            stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub),
-            TimeSettings.APP_LIMIT, s.appLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
-        )
-        TimeSettings.TOTAL_LIMIT -> TimeSettingDialog(
-            stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub),
-            TimeSettings.TOTAL_LIMIT, s.totalLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
-        )
-    }
+    // Same dialogs (and the same "only today / always" choice) as in Settings.
+    if (s != null) TimeSettingEditor(editing, s, onDismiss = { editing = null })
 
     ScreenScaffold(stringResource(R.string.mix_title), onBack) {
         Column(
@@ -251,7 +226,7 @@ private fun StartButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun DealCard(d: Deal) {
+internal fun DealCard(d: Deal) {
     val ctx = LocalContext.current
     val words = DealWords(
         questions = { n -> ctx.resources.getQuantityString(R.plurals.mix_questions, n, n) },
@@ -282,7 +257,7 @@ private fun DealCard(d: Deal) {
 }
 
 @Composable
-private fun TopicList(ui: HubUi, onSet: (String, TopicLevel) -> Unit) {
+internal fun TopicList(ui: HubUi, onSet: (String, TopicLevel) -> Unit) {
     val pct = ui.percentages
     val base = ui.base
     val onlyOneLeft = ui.topics.count { it.hasCards && ui.level(it.id) != TopicLevel.OFF } <= 1

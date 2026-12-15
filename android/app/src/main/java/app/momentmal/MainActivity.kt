@@ -22,6 +22,10 @@ import app.momentmal.ui.start.StartScreen
 import app.momentmal.ui.study.StudyScreen
 import app.momentmal.ui.study.studyViewModel
 import app.momentmal.ui.theme.setThemedContent
+import app.momentmal.onboarding.Onboarding
+import app.momentmal.ui.onboarding.OnboardingScreen
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 
 /** Launcher entry: direct study. Never redirects to a blocked app afterwards. */
 class MainActivity : ComponentActivity() {
@@ -32,8 +36,19 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { app.momentmal.blocker.Strict.commitDue(this@MainActivity) }
         setThemedContent {
             run {
+                // First install: the onboarding; existing users are marked done silently. Blank for the few ms it takes to decide.
+                val firstRun by produceState<Boolean?>(null) { value = Onboarding.shouldShow(this@MainActivity) }
+                val showOnboarding = firstRun ?: return@run
                 val nav = rememberNavController()
-                NavHost(nav, startDestination = "start") {
+                NavHost(nav, startDestination = if (showOnboarding) "onboarding" else "start") {
+                    composable("onboarding") {
+                        OnboardingScreen(
+                            firstRun = true,
+                            onFinish = { nav.navigate("start") { popUpTo("onboarding") { inclusive = true } } },
+                            onClose = { finish() },
+                        )
+                    }
+                    composable("setup") { OnboardingScreen(firstRun = false, onFinish = { nav.popBackStack() }, onClose = { nav.popBackStack() }) }
                     composable("start") {
                         StartScreen(
                             onStudy = { deck -> nav.navigate("study/${deck ?: MIXED}") },
@@ -66,6 +81,7 @@ class MainActivity : ComponentActivity() {
                             onBackup = { nav.navigate("backup") },
                             onQuiz = { nav.navigate("quiz") },
                             onAppearance = { nav.navigate("appearance") },
+                            onSetupAgain = { nav.navigate("setup") },
                         )
                     }
                     composable("apps") { AppsScreen(onBack = { nav.popBackStack() }) }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run onboarding (ui/onboarding/OnboardingScreen.kt) and its entry in Settings -->
+    <string name="onb_progress">Step %1$d of %2$d</string>
+    <string name="onb_skip">Skip</string>
+    <string name="onb_close">Close the setup</string>
+    <string name="onb_back">Back</string>
+    <string name="onb_next">Next</string>
+    <string name="onb_start">Let’s go</string>
+    <string name="onb_finish">Done</string>
+
+    <string name="onb_settings_row_title">Repeat the initial setup</string>
+    <string name="onb_settings_row_sub">Walk through permissions, apps, times and learning again, starting from your current settings</string>
+
+    <string name="onb_welcome_title">Welcome to Moment mal</string>
+    <string name="onb_welcome_text">Moment mal puts a short flashcard quiz in front of the apps and websites that eat your time. Answer a few questions and the app opens as usual, for a while. You learn something instead of scrolling on autopilot.</string>
+    <string name="onb_welcome_point1_title">A pause, not a wall</string>
+    <string name="onb_welcome_point1_text">You can always get in. You just stop for a moment first and decide if you really want to.</string>
+    <string name="onb_welcome_point2_title">Learning in small bites</string>
+    <string name="onb_welcome_point2_text">The questions come from your topics, and the ones you find hard come back more often.</string>
+    <string name="onb_welcome_point3_title">You set the rules</string>
+    <string name="onb_welcome_point3_text">Which apps, how many questions, how long they stay open: you’ll choose all of it in the next few steps.</string>
+    <string name="onb_welcome_skip_hint">Every step has sensible defaults, so you can skip whatever you like and change it later in Settings.</string>
+
+    <string name="onb_perm_title">Let Moment mal do its job</string>
+    <string name="onb_perm_intro">To notice when you open a blocked app, Moment mal needs a few permissions from Android. Each item shows whether it’s already done; the button takes you straight to the right page.</string>
+    <string name="onb_perm_ready">Protection is on. Moment mal will notice when you open a blocked app.</string>
+    <string name="onb_perm_needed">Without the accessibility service nothing gets blocked.</string>
+    <string name="onb_perm_usage_title">Usage access (optional)</string>
+    <string name="onb_perm_usage_text">Only used for your statistics: it lets Moment mal compare your screen time with the two weeks before you installed it. Blocking works without it.</string>
+    <string name="onb_perm_usage_action">Open usage access</string>
+    <string name="onb_perm_later">You can find all of this later under Settings → Set up protection.</string>
+
+    <string name="onb_apps_title">What should make you pause?</string>
+    <string name="onb_apps_intro">Switch on the apps that cost you the most time. Popular ones are already selected; turn off whatever you don’t want blocked.</string>
+    <string name="onb_apps_web_title">Also block their websites</string>
+    <string name="onb_apps_web_on">Blocking Instagram also blocks instagram.com in the browser, and so on for every well-known app, so there’s no easy way around.</string>
+    <string name="onb_apps_web_off">Only the apps are blocked. You can still add websites by hand below.</string>
+    <string name="onb_apps_strict_note">Strict mode is on: unblocking an app or website costs %1$d questions and only applies from tomorrow.</string>
+
+    <string name="onb_free_title">Free time after the quiz</string>
+    <string name="onb_free_intro">Once you’ve answered the questions, the app stays open for a while. When that time is up, Moment mal asks again.</string>
+    <string name="onb_free_per_question">You’re using “minutes per question” right now: each answer earns %1$d min, so these times only apply if you switch that off in the next step.</string>
+    <string name="onb_free_all_header">THE SAME FOR EVERYTHING</string>
+    <string name="onb_free_all_value">%1$s free</string>
+    <string name="onb_free_all_apply">Use for all blocked apps and websites</string>
+    <string name="onb_free_all_applied">Done: all apps and websites use this time</string>
+    <string name="onb_free_each_header">PER APP OR WEBSITE</string>
+    <string name="onb_free_each_hint">Tap a time to give one app its own value, e.g. more for long videos, less for endless feeds.</string>
+    <string name="onb_free_none">Nothing is blocked yet. Go back one step to pick apps.</string>
+
+    <string name="onb_session_title">How the quiz works</string>
+    <string name="onb_session_intro">Here you decide how many questions an app costs. It stays cheap while you’re within your daily time and gets more expensive once you go over it.</string>
+    <string name="onb_session_unlock_header">EVERY TIME YOU OPEN A BLOCKED APP</string>
+    <string name="onb_session_unlock_hint">A short round of questions. Instead of a fixed free time you can also earn minutes for every answer.</string>
+    <string name="onb_session_limits_header">YOUR DAILY TIME</string>
+    <string name="onb_session_limits_hint">How long you’d like to spend in these apps per day: for each app, and all together.</string>
+    <string name="onb_session_over_header">WHEN YOU GO OVER IT</string>
+    <string name="onb_session_over_hint">Past your daily time the quiz gets longer, and it grows a bit more each time you use up the limit again.</string>
+    <string name="onb_session_strict_header">HOW STRICT</string>
+
+    <string name="onb_learn_title">What you’ll learn</string>
+    <string name="onb_learn_intro">Choose how often each topic shows up, and when a card you know well should stop coming back.</string>
+    <string name="onb_learn_retire_default">“Never” is a good start: cards you know come back less and less often anyway.</string>
+
+    <string name="onb_done_title">You’re all set</string>
+    <string name="onb_done_intro">This is your deal from now on:</string>
+    <string name="onb_done_blocking">Blocked: %1$s and %2$s.</string>
+    <string name="onb_done_later">You can change everything later in Settings, or repeat this setup from there.</string>
+</resources>

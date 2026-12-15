@@ -87,16 +87,7 @@ fun LimitsScreen(onBack: () -> Unit) {
 stringResource(R.string.settings_limits_intro, s.overQuestions, s.baseQuestions, s.extraQuestions),
                 style = MaterialTheme.typography.bodyMedium, color = MM.Muted,
             )
-            when (editing) {
-                TimeSettings.APP_LIMIT -> TimeSettingDialog(
-                    stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub),
-                    TimeSettings.APP_LIMIT, s.appLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
-                )
-                TimeSettings.TOTAL_LIMIT -> TimeSettingDialog(
-                    stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub),
-                    TimeSettings.TOTAL_LIMIT, s.totalLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
-                )
-            }
+            TimeSettingEditor(editing, s, onDismiss = { editing = null })
             ValueRow(stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub), formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly) {
                 editing = TimeSettings.APP_LIMIT
             }
@@ -197,8 +188,16 @@ fun PauseScreen(onBack: () -> Unit) {
 
 // ------------------------------------------------------------------ websites (used inside AppsScreen)
 
+/**
+ * [relaxFree]: removing a site never costs a challenge (the first-run onboarding, before anything is set up).
+ * [appsHeader]: ends with the "Apps" label of the list that follows in AppsScreen.
+ */
 @Composable
-fun WebsitesSection(onEditFreeTime: (key: String, label: String) -> Unit = { _, _ -> }) {
+fun WebsitesSection(
+    onEditFreeTime: (key: String, label: String) -> Unit = { _, _ -> },
+    relaxFree: Boolean = false,
+    appsHeader: Boolean = true,
+) {
     val ctx = LocalContext.current
     val prefs = ctx.container.blockerPrefs
     val snap by prefs.snapshot.collectAsState(initial = null)
@@ -219,7 +218,7 @@ fun WebsitesSection(onEditFreeTime: (key: String, label: String) -> Unit = { _, 
                 if (pendingFree) Text(stringResource(R.string.settings_free_from_tomorrow), style = MaterialTheme.typography.bodySmall, color = MM.Yellow, modifier = Modifier.padding(end = 4.dp))
                 else IconButton(onClick = {
                     scope.launch {
-                        if (snap?.strict == true) Strict.requestRelax(ctx, StagedChange.Undomain(d)) else prefs.setDomain(d, false)
+                        if (snap?.strict == true && !relaxFree) Strict.requestRelax(ctx, StagedChange.Undomain(d)) else prefs.setDomain(d, false)
                     }
                 }) {
                     Icon(Icons.Rounded.Close, stringResource(R.string.settings_remove), tint = MM.Muted, modifier = Modifier.size(18.dp))
@@ -239,6 +238,6 @@ fun WebsitesSection(onEditFreeTime: (key: String, label: String) -> Unit = { _, 
             trailingIcon = { IconButton(onClick = { add() }) { Icon(Icons.Rounded.Add, stringResource(R.string.settings_add), tint = MM.Sage) } },
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MM.Sage.copy(alpha = 0.5f), unfocusedBorderColor = MM.Border, cursorColor = MM.Sage),
         )
-        Text(stringResource(R.string.settings_apps_header), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
+        if (appsHeader) Text(stringResource(R.string.settings_apps_header), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp))
     }
 }

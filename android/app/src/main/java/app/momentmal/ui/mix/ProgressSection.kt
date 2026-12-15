@@ -124,18 +124,7 @@ fun ProgressSection(onMyCards: () -> Unit, vm: CardProgressViewModel = viewModel
     SectionLabel(stringResource(R.string.progress_header))
     OverviewCard(ui)
 
-    SectionLabel(stringResource(R.string.progress_retire_header))
-    Text(stringResource(R.string.progress_retire_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
-    RetireStepper(
-        title = stringResource(R.string.progress_retire_quiz),
-        value = ui.retire.quizAfter,
-        onChange = { vm.setRetire(it, ui.retire.cardAfter) },
-    )
-    RetireStepper(
-        title = stringResource(R.string.progress_retire_card),
-        value = ui.retire.cardAfter,
-        onChange = { vm.setRetire(ui.retire.quizAfter, it) },
-    )
+    RetireSettings(ui.retire, vm::setRetire)
     if (ui.retire.quizAfter > 0 || ui.retire.cardAfter > 0) Text(
         stringResource(R.string.progress_retired_counts, ui.retiredFully, ui.retiredQuizOnly, ui.retiredCardOnly),
         style = MaterialTheme.typography.bodySmall, color = MM.Muted,
@@ -169,6 +158,23 @@ private fun OverviewCard(ui: ProgressUi) {
             }
         }
     }
+}
+
+/** "Retire a card after N correct answers", for quiz and flashcard. Shared with the onboarding. */
+@Composable
+internal fun RetireSettings(retire: RetirePolicy, onChange: (quizAfter: Int, cardAfter: Int) -> Unit) {
+    SectionLabel(stringResource(R.string.progress_retire_header))
+    Text(stringResource(R.string.progress_retire_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+    RetireStepper(
+        title = stringResource(R.string.progress_retire_quiz),
+        value = retire.quizAfter,
+        onChange = { onChange(it, retire.cardAfter) },
+    )
+    RetireStepper(
+        title = stringResource(R.string.progress_retire_card),
+        value = retire.cardAfter,
+        onChange = { onChange(retire.quizAfter, it) },
+    )
 }
 
 @Composable

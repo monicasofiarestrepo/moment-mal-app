@@ -114,21 +114,14 @@ fun protectionReady(ctx: Context) = BlockerService.isEnabled(ctx)
 
 // ------------------------------------------------------------------ settings + setup
 
-@SuppressLint("BatteryLife")
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit, onApps: () -> Unit, onLimits: () -> Unit, onPause: () -> Unit, onContent: () -> Unit, onBackup: () -> Unit,
     onQuiz: () -> Unit, onAppearance: () -> Unit,
+    /** Opens the first-run onboarding again (values prefilled with the current settings). */
+    onSetupAgain: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
-    val a11y = onResumeValue { BlockerService.isEnabled(ctx) }
-    val notif = onResumeValue {
-        Build.VERSION.SDK_INT < 33 ||
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    }
-    var notifAsked by remember { mutableStateOf(false) }
-    val battery = onResumeValue { ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
-    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifAsked = true }
     val snap by ctx.container.blockerPrefs.snapshot.collectAsState(initial = null)
     val admin = onResumeValue { Strict.isAdminActive(ctx) }
     val scope = rememberCoroutineScope()
@@ -139,44 +132,8 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Section(stringResource(R.string.settings_section_setup))
-            Step(
-                n = 1, done = a11y, title = stringResource(R.string.settings_step1_title),
-                text = stringResource(R.string.settings_step1_text),
-                action = stringResource(R.string.settings_step1_action),
-            ) {
-                scope.launch {
-                    Strict.allowSettingsBriefly(ctx)
-                    ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
-                }
-            }
-            Step(
-                n = 2, done = a11y, title = stringResource(R.string.settings_step2_title),
-                text = stringResource(R.string.settings_step2_text),
-                action = stringResource(R.string.settings_step2_action),
-            ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } }
-            Step(
-                n = 3, done = notif, title = stringResource(R.string.settings_step3_title),
-                text = stringResource(R.string.settings_step3_text),
-                action = if (notifAsked && !notif) stringResource(R.string.settings_step3_action_settings) else stringResource(R.string.settings_allow),
-            ) {
-                if (Build.VERSION.SDK_INT >= 33 && !notifAsked) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else scope.launch {
-                    Strict.allowSettingsBriefly(ctx)
-                    ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
-                }
-            }
-            Step(
-                n = 4, done = battery, title = stringResource(R.string.settings_step4_title),
-                text = stringResource(R.string.settings_step4_text),
-                action = stringResource(R.string.settings_allow),
-            ) {
-                ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")))
-            }
-            if (snap?.strict == true) Step(
-                n = 5, done = admin, title = stringResource(R.string.settings_step5_title),
-                text = stringResource(R.string.settings_step5_text, StrictRules.CONFIRM_QUESTIONS),
-                action = stringResource(R.string.settings_step5_action),
-            ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Strict.requestAdminIntent(ctx)) } }
+            SetupSteps(showAdmin = snap?.strict == true)
+            NavRow(stringResource(R.string.onb_settings_row_title), stringResource(R.string.onb_settings_row_sub), onSetupAgain)
 
             Section(stringResource(R.string.settings_section_strict))
             snap?.let { StrictCard(it, onToggle = { on ->
@@ -235,6 +192,64 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+/**
+ * Everything Moment mal needs from Android, each with its live status (re-checked on resume)
+ * and a button to the right system page. Used by Settings and by the onboarding.
+ */
+@SuppressLint("BatteryLife")
+@Composable
+fun SetupSteps(showAdmin: Boolean) {
+    val ctx = LocalContext.current
+    val a11y = onResumeValue { BlockerService.isEnabled(ctx) }
+    val notif = onResumeValue {
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    }
+    var notifAsked by remember { mutableStateOf(false) }
+    val battery = onResumeValue { ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName) }
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifAsked = true }
+    val admin = onResumeValue { Strict.isAdminActive(ctx) }
+    val scope = rememberCoroutineScope()
+    Step(
+        n = 1, done = a11y, title = stringResource(R.string.settings_step1_title),
+        text = stringResource(R.string.settings_step1_text),
+        action = stringResource(R.string.settings_step1_action),
+    ) {
+        scope.launch {
+            Strict.allowSettingsBriefly(ctx)
+            ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+        }
+    }
+    Step(
+        n = 2, done = a11y, title = stringResource(R.string.settings_step2_title),
+        text = stringResource(R.string.settings_step2_text),
+        action = stringResource(R.string.settings_step2_action),
+    ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } }
+    Step(
+        n = 3, done = notif, title = stringResource(R.string.settings_step3_title),
+        text = stringResource(R.string.settings_step3_text),
+        action = if (notifAsked && !notif) stringResource(R.string.settings_step3_action_settings) else stringResource(R.string.settings_allow),
+    ) {
+        if (Build.VERSION.SDK_INT >= 33 && !notifAsked) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else scope.launch {
+            Strict.allowSettingsBriefly(ctx)
+            ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+        }
+    }
+    Step(
+        n = 4, done = battery, title = stringResource(R.string.settings_step4_title),
+        text = stringResource(R.string.settings_step4_text),
+        action = stringResource(R.string.settings_allow),
+    ) {
+        ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")))
+    }
+    if (showAdmin) Step(
+        n = 5, done = admin, title = stringResource(R.string.settings_step5_title),
+        text = stringResource(R.string.settings_step5_text, StrictRules.CONFIRM_QUESTIONS),
+        action = stringResource(R.string.settings_step5_action),
+    ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Strict.requestAdminIntent(ctx)) } }
 }
 
 @Composable
@@ -311,7 +326,7 @@ private fun Section(text: String) {
 }
 
 @Composable
-private fun Step(n: Int, done: Boolean, title: String, text: String, action: String, onAction: () -> Unit) {
+internal fun Step(n: Int, done: Boolean, title: String, text: String, action: String, onAction: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -364,13 +379,13 @@ private fun NavRow(title: String, sub: String, onClick: () -> Unit) {
 
 // ------------------------------------------------------------------ blocked apps
 
-private data class AppEntry(val pkg: String, val label: String)
+internal data class AppEntry(val pkg: String, val label: String)
 
 /**
  * Icons are decoded per row, off the main thread, and kept for the screen's lifetime:
  * turning every launcher icon into a bitmap up front was what kept the list blank for seconds.
  */
-private class IconCache(private val pm: android.content.pm.PackageManager) {
+internal class IconCache(private val pm: android.content.pm.PackageManager) {
     private val map = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
     fun cached(pkg: String) = map[pkg]
     suspend fun load(pkg: String): ImageBitmap? = map[pkg] ?: withContext(Dispatchers.IO) {
@@ -391,16 +406,7 @@ fun AppsScreen(onBack: () -> Unit) {
         snap?.let { FreeTimeDialog(key, label, it.freeMinutesFor(key), onDismiss = { editing = null }) }
     }
 
-    LaunchedEffect(Unit) {
-        apps = withContext(Dispatchers.IO) {
-            val pm = ctx.packageManager
-            pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-                .map { it.activityInfo.applicationInfo }
-                .distinctBy { it.packageName }
-                .filter { it.packageName != ctx.packageName }
-                .map { AppEntry(it.packageName, pm.getApplicationLabel(it).toString()) }
-        }
-    }
+    LaunchedEffect(Unit) { apps = loadLaunchableApps(ctx) }
 
     ScreenScaffold(stringResource(R.string.settings_apps_title), onBack) {
         val blocked = snap?.blocked.orEmpty()
@@ -430,43 +436,64 @@ fun AppsScreen(onBack: () -> Unit) {
                         else prefs.setBlocked(app.pkg, want)
                     }
                 }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { toggle(!on) }
-                        .padding(vertical = 10.dp, horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val icon by produceState(icons.cached(app.pkg), app.pkg) { value = icons.load(app.pkg) }
-                    Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(if (icon == null) MM.SurfaceHigh else Color.Transparent)) {
-                        icon?.let { Image(it, null, Modifier.fillMaxSize()) }
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(app.label, style = MaterialTheme.typography.bodyLarge, color = MM.Text)
-                        if (pendingFree) Text(stringResource(R.string.settings_free_from_tomorrow), style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
-                    }
+                AppToggleRow(app, icons, on, toggle, note = if (pendingFree) stringResource(R.string.settings_free_from_tomorrow) else null) {
                     if (on) snap?.let { FreeTimeChip(it.freeMinutesFor(app.pkg)) { editing = app.pkg to app.label } }
-                    Switch(
-                        checked = on,
-                        onCheckedChange = toggle,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MM.Bg, checkedTrackColor = MM.Sage,
-                            uncheckedThumbColor = MM.Muted, uncheckedTrackColor = MM.SurfaceHigh, uncheckedBorderColor = MM.Border,
-                        ),
-                    )
                 }
             }
         }
     }
 }
 
-private const val SKELETON_ROWS = 8
+/** Launchable apps except Moment mal itself (unsorted); runs on the IO dispatcher (slow with many apps). */
+internal suspend fun loadLaunchableApps(ctx: Context): List<AppEntry> = withContext(Dispatchers.IO) {
+    val pm = ctx.packageManager
+    pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+        .map { it.activityInfo.applicationInfo }
+        .distinctBy { it.packageName }
+        .filter { it.packageName != ctx.packageName }
+        .map { AppEntry(it.packageName, pm.getApplicationLabel(it).toString()) }
+}
+
+/** One app with its icon (loaded lazily via [icons]), an optional [note] and [trailing] content before the switch. */
+@Composable
+internal fun AppToggleRow(
+    app: AppEntry, icons: IconCache, on: Boolean, onToggle: (Boolean) -> Unit,
+    note: String? = null, trailing: @Composable () -> Unit = {},
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable { onToggle(!on) }
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val icon by produceState(icons.cached(app.pkg), app.pkg) { value = icons.load(app.pkg) }
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(if (icon == null) MM.SurfaceHigh else Color.Transparent)) {
+            icon?.let { Image(it, null, Modifier.fillMaxSize()) }
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(app.label, style = MaterialTheme.typography.bodyLarge, color = MM.Text)
+            if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
+        }
+        trailing()
+        Switch(
+            checked = on,
+            onCheckedChange = onToggle,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = MM.Bg, checkedTrackColor = MM.Sage,
+                uncheckedThumbColor = MM.Muted, uncheckedTrackColor = MM.SurfaceHigh, uncheckedBorderColor = MM.Border,
+            ),
+        )
+    }
+}
+
+internal const val SKELETON_ROWS = 8
 
 /** Says why the list takes a moment, so the empty space doesn't look broken. */
 @Composable
-private fun AppsLoadingNote() {
+internal fun AppsLoadingNote() {
     Row(
         Modifier
             .fillMaxWidth()
@@ -488,7 +515,7 @@ private fun AppsLoadingNote() {
 
 /** Placeholder with the same shape as an app row (icon, name, switch), gently pulsing. */
 @Composable
-private fun AppRowSkeleton() {
+internal fun AppRowSkeleton() {
     val pulse by rememberInfiniteTransition(label = "skeleton").animateFloat(
         initialValue = 0.35f, targetValue = 0.8f,
         animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "skeletonAlpha",
