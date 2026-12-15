@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
  * Screen readers get the same two actions as custom accessibility actions.
  */
 @Composable
-fun CardWithMenu(onMute: () -> Unit, onInfo: () -> Unit, content: @Composable () -> Unit) {
+fun CardWithMenu(onMute: () -> Unit, onInfo: () -> Unit, onTap: (() -> Unit)? = null, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val muteLabel = stringResource(R.string.cardmenu_mute)
@@ -65,11 +65,14 @@ fun CardWithMenu(onMute: () -> Unit, onInfo: () -> Unit, content: @Composable ()
         Box(
             Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectTapGestures(onLongPress = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        open = true
-                    })
+                .pointerInput(onTap) {
+                    detectTapGestures(
+                        onTap = onTap?.let { tap -> { _ -> tap() } },
+                        onLongPress = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            open = true
+                        },
+                    )
                 }
                 .semantics {
                     customActions = listOf(

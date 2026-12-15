@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -155,16 +156,29 @@ fun StudyScreen(
             else -> ui.item?.let { item ->
                 AnimatedContent(
                     targetState = item,
-                    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) },
+                    // the next card comes up from the deck underneath
+                    transitionSpec = { (fadeIn(tween(220)) + scaleIn(tween(260), initialScale = 0.94f)) togetherWith fadeOut(tween(120)) },
                     modifier = Modifier.weight(1f),
                     label = "card",
                 ) { current ->
-                    CardWithMenu(
-                        onMute = { vm.muteCurrent(); muted = true },
-                        onInfo = { info = vm.infoForCurrent() },
+                    val flip = current.kind != ItemKind.MCQ
+                    SwipeCard(
+                        canReveal = flip && !ui.revealed,
+                        canRate = flip && ui.revealed,
+                        goodLabel = stringResource(R.string.study_good),
+                        hardLabel = stringResource(R.string.study_hard),
+                        releaseLabel = stringResource(R.string.study_pull_release),
+                        onReveal = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.reveal() },
+                        onRate = { r -> vm.rate(r) },
                     ) {
-                        CardBody(current, ui.revealed, ui.chosen, speaker) { i ->
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.choose(i)
+                        CardWithMenu(
+                            onMute = { vm.muteCurrent(); muted = true },
+                            onInfo = { info = vm.infoForCurrent() },
+                            onTap = if (flip && !ui.revealed) ({ vm.reveal() }) else null,
+                        ) {
+                            CardBody(current, ui.revealed, ui.chosen, speaker) { i ->
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.choose(i)
+                            }
                         }
                     }
                 }
@@ -289,12 +303,24 @@ private fun Controls(item: SessionItem, ui: StudyUi, vm: StudyViewModel) {
                 Text(stringResource(R.string.study_choose_answer), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.align(Alignment.Center).padding(vertical = 18.dp))
             }
             item.kind == ItemKind.MCQ -> PrimaryButton(stringResource(R.string.study_next)) { vm.next() }
-            !ui.revealed -> PrimaryButton(stringResource(R.string.study_show_answer)) { vm.reveal() }
-            else -> TrafficLight(item.intervals) { r ->
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.rate(r)
+            !ui.revealed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                PrimaryButton(stringResource(R.string.study_show_answer)) { vm.reveal() }
+                GestureHint(stringResource(R.string.study_reveal_hint))
+            }
+            else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                TrafficLight(item.intervals) { r ->
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.rate(r)
+                }
+                GestureHint(stringResource(R.string.study_swipe_hint, stringResource(R.string.study_hard), stringResource(R.string.study_good)))
             }
         }
     }
+}
+
+/** One quiet line under the buttons that teaches the card gestures. */
+@Composable
+private fun GestureHint(text: String) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 8.dp))
 }
 
 @Composable

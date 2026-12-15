@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card gestures (study screen) -->
+    <string name="study_reveal_hint">Tipp auf die Karte oder zieh sie runter</string>
+    <string name="study_pull_release">Loslassen für die Antwort</string>
+    <!-- %1$s = "hard" label (swipe left), %2$s = "good" label (swipe right) -->
+    <string name="study_swipe_hint">← %1$s · %2$s →</string>
+</resources>
