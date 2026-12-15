@@ -54,6 +54,12 @@ object Strict {
         )
     }
 
+    /** Strict mode off right away (confirmed with the turn-off dialogs); the device admin goes too. */
+    suspend fun strictOffNow(context: Context) {
+        context.container.blockerPrefs.setStrict(false)
+        runCatching { context.getSystemService(DevicePolicyManager::class.java).removeActiveAdmin(admin(context)) }
+    }
+
     /** Opening Android settings from our own setup screen shouldn't trigger the guard. */
     suspend fun allowSettingsBriefly(context: Context) =
         context.container.blockerPrefs.grantGrace(StrictRules.KEY_SETTINGS, minutes = 3)

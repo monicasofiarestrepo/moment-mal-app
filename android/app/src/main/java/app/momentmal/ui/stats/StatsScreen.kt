@@ -146,7 +146,8 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
 
         val states = c.db.cardStates().all().associateBy { it.cardId }
         val since30 = now - 30 * 86_400_000L
-        val recent = reviews.filter { it.timestamp >= since30 }.groupBy { it.deckId }
+        // by the card's current topic (a topic split moves cards; old reviews keep the old deck id)
+        val recent = reviews.filter { it.timestamp >= since30 }.groupBy { catalog.byId[it.cardId]?.deckId ?: it.deckId }
         val decks = catalog.decks.map { d ->
             val cards = catalog.byDeck[d.id].orEmpty()
             val r = recent[d.id].orEmpty()

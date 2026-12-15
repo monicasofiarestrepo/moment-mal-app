@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -121,6 +122,19 @@ fun StudyScreen(
             }
             topBarStart()
             Spacer(Modifier.weight(1f))
+            // back to the previous card (its answer is taken back)
+            if (!ui.loading && !ui.finished && ui.canGoBack && ui.chosen == null) {
+                Row(
+                    Modifier
+                        .clip(CircleShape)
+                        .clickable { vm.back() }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.SkipPrevious, null, tint = MM.Muted, modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.study_previous), style = MaterialTheme.typography.labelMedium, color = MM.Muted)
+                }
+            }
             // skip this one question: no rating, doesn't count, the card comes again later
             if (!ui.loading && !ui.finished && ui.item != null && ui.chosen == null) {
                 Row(
@@ -164,7 +178,7 @@ fun StudyScreen(
                     val flip = current.kind != ItemKind.MCQ
                     SwipeCard(
                         canReveal = flip && !ui.revealed,
-                        canRate = flip && ui.revealed,
+                        canRate = flip,
                         goodLabel = stringResource(R.string.study_good),
                         hardLabel = stringResource(R.string.study_hard),
                         releaseLabel = stringResource(R.string.study_pull_release),

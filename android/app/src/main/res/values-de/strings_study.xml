@@ -28,7 +28,7 @@
     <string name="challenge_note_in_notifications">Steht auch in deinen Benachrichtigungen.</string>
     <string name="challenge_notes_channel">Notizen</string>
     <string name="challenge_note_title">Du wolltest:</string>
-    <string name="challenge_admin_explanation">Zum Deinstallieren musst du das erst hier ausschalten – im strengen Modus kostet das %1$d Fragen.</string>
+    <string name="challenge_admin_explanation">Zum Deinstallieren musst du das erst hier ausschalten.</string>
     <string name="challenge_protection_channel">Schutz</string>
     <string name="challenge_protection_off_title">Moment mal ist aus</string>
     <string name="challenge_protection_off_text">Bedienungshilfe aus – Instagram &amp; Co. sind frei.</string>

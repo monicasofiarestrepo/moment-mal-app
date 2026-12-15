@@ -29,9 +29,15 @@ class CoreTest {
     private val day = Fsrs.DAY
 
     @Test fun parsesAllDecks() {
-        assertEquals(listOf("deutsch", "systemdesign", "interview", "dev", "pm"), catalog.decks.map { it.id })
-        assertEquals(400, catalog.byDeck["deutsch"]!!.map { it.noteId }.distinct().size)
+        assertEquals(
+            listOf("deutsch", "deutsch-grammatik", "deutsch-redewendungen", "deutsch-sprichwoerter", "deutsch-geschichten",
+                "deutsch-wissen", "systemdesign", "interview", "dev", "pm", "backend"),
+            catalog.decks.map { it.id })
+        // the old Deutsch deck was split by note type; its 400 notes keep their ids, so progress carries over
+        val german = catalog.decks.filter { it.id.startsWith("deutsch") }.sumOf { d -> catalog.byDeck[d.id]!!.map { it.noteId }.distinct().size }
+        assertEquals(520, german)
         for (d in listOf("systemdesign", "interview", "dev", "pm")) assertEquals(d, 100, catalog.byDeck[d]!!.size)
+        assertEquals(120, catalog.byDeck["backend"]!!.size)
         // every noun has an #artikel card
         val nouns = catalog.cards.filterIsInstance<DeCard>().filter { it.note is app.momentmal.content.Nomen }.map { it.noteId }.distinct().size
         assertEquals(nouns, catalog.cards.count { it is DeCard && it.direction == "artikel" })
@@ -167,14 +173,14 @@ class CoreTest {
         assertTrue("again card returns in direct mode", later.any { it.isRepeat && it.card.id == first.card.id })
     }
 
-    @Test fun topicWeightsApproximately70Percent() {
+    @Test fun topicWeightsApproximately60PercentGerman() {
         var de = 0; var total = 0
         repeat(200) { seed ->
             val e = engine(SessionMode.Challenge(10), seed = seed)
-            repeat(10) { e.next()?.let { total++; if (it.card.deckId == "deutsch") de++ } }
+            repeat(10) { e.next()?.let { total++; if (it.card.deckId.startsWith("deutsch")) de++ } }
         }
         val share = de.toDouble() / total
-        assertTrue("deutsch share $share", share in 0.64..0.76)
+        assertTrue("deutsch share $share", share in 0.54..0.66)
     }
 
     @Test fun mcqOnlyForWellLearnedCards() {
@@ -201,5 +207,28 @@ class CoreTest {
         val st = e.stateOf(first.card.id)
         assertNotNull(st)
         assertEquals(first.lang.name, st!!.lastLang)
+    }
+
+    @Test fun undoTakesBackAnAnswer() {
+        val e = SessionEngine(catalog, presenter, fsrs, emptyMap(), SessionMode.Challenge(5), 0, rnd = Random(3))
+        val item = e.next()!!
+        val before = e.before(item.card.id)
+        e.answer(item, Rating.AGAIN, 1000, 1)
+        assertEquals(1, e.counted)
+        assertNotNull(e.stateOf(item.card.id))
+        e.undo(item, before)
+        assertEquals(0, e.counted)
+        assertEquals(null, e.stateOf(item.card.id))
+        // answering again after the undo counts once
+        e.answer(item, Rating.GOOD, 1000, 1)
+        assertEquals(1, e.counted)
+
+        // direct study: an "again" repeat queued by the answer is removed by the undo
+        val d = SessionEngine(catalog, presenter, fsrs, emptyMap(), SessionMode.Direct("deutsch"), 0, rnd = Random(4))
+        val it1 = d.next()!!
+        val b1 = d.before(it1.card.id)
+        d.answer(it1, Rating.AGAIN, 1000, 1)
+        d.undo(it1, b1)
+        assertEquals(b1, d.before(it1.card.id))
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,6 +105,28 @@ class ChallengeActivity : ComponentActivity() {
         required = full - carried
         overMs = intent.getLongExtra(EXTRA_OVER_MS, 0)
         immediate = intent.getBooleanExtra(EXTRA_IMMEDIATE, false)
+        if (targetKey == StrictRules.KEY_SETTINGS) {
+            // uninstall / switch-off screen in Android settings: two short dialogs instead of a quiz
+            setThemedContent {
+                BackHandler { goHome() }
+                val scope = rememberCoroutineScope()
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(MM.Bg))
+                TurnOffDialogs(
+                    TurnOffKind.UNINSTALL,
+                    onOffToday = { scope.launch { container.blockerPrefs.offToday(); goHome() } },
+                    onProceed = {
+                        scope.launch {
+                            container.blockerPrefs.grantGrace(targetKey, StrictRules.SETTINGS_GRACE_MIN)
+                            leaving = true
+                            finishAndRemoveTask()
+                            overrideTransitionCompat()
+                        }
+                    },
+                    onCancel = { goHome() },
+                )
+            }
+            return
+        }
         setThemedContent {
             run {
                 BackHandler { goHome() }

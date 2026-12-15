@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Card gestures (study screen) -->
-    <string name="study_reveal_hint">Tap the card or pull it down</string>
+    <string name="study_reveal_hint">Tap or pull down to see · swipe ← → to rate</string>
     <string name="study_pull_release">Release to see the answer</string>
     <!-- %1$s = "hard" label (swipe left), %2$s = "good" label (swipe right) -->
     <string name="study_swipe_hint">← %1$s · %2$s →</string>
+    <string name="study_previous">Previous</string>
 </resources>

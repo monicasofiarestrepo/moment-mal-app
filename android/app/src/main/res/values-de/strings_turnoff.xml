@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dialogs instead of a quiz before uninstalling / switching strict mode off -->
+    <string name="turnoff_uninstall_title">Schon weg?</string>
+    <string name="turnoff_uninstall_text">Wenn du eine Pause brauchst, schalte Moment mal nur für heute aus. Morgen ist sie wieder da und alles bleibt erhalten.</string>
+    <string name="turnoff_strict_title">Strengen Modus ausschalten?</string>
+    <string name="turnoff_strict_text">Wenn heute alles zu viel ist, schalte Moment mal lieber nur für heute aus. Morgen ist alles wie vorher.</string>
+    <string name="turnoff_sure_title">Bist du sicher?</string>
+    <string name="turnoff_sure_uninstall">Beim Deinstallieren werden deine Antworten, deine Serie und eigenen Karten gelöscht, außer du hast eine Sicherung (Einstellungen → Sicherung).</string>
+    <string name="turnoff_sure_strict">Ohne strengen Modus fragen Freigeben und Deinstallieren nichts mehr.</string>
+    <string name="turnoff_today">Nur heute ausschalten</string>
+    <string name="turnoff_go_on">Nein, ich will weiter</string>
+    <string name="turnoff_yes_uninstall">Ja, weiter zum Deinstallieren</string>
+    <string name="turnoff_yes_strict">Ja, strengen Modus aus</string>
+    <string name="turnoff_cancel">Abbrechen</string>
+</resources>

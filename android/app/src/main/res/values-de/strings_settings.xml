@@ -23,7 +23,7 @@
     <string name="settings_step4_title">Akku nicht einschränken</string>
     <string name="settings_step4_text">Sonst beendet Samsung den Dienst. Zusätzlich: Einstellungen → Akku → Hintergrundnutzungslimits → „Nie im Standby“ → Moment mal hinzufügen.</string>
     <string name="settings_step5_title">Deinstallationsschutz</string>
-    <string name="settings_step5_text">Moment mal wird Geräteadministrator (ohne Rechte). Zum Deinstallieren erst ausschalten – kostet %1$d Fragen.</string>
+    <string name="settings_step5_text">Moment mal wird Geräteadministrator (ohne Rechte). Zum Deinstallieren erst ausschalten – vorher bieten wir dir einen freien Tag an.</string>
     <string name="settings_step5_action">Aktivieren</string>
     <string name="settings_section_strict">STRENGER MODUS</string>
     <string name="settings_section_block">BLOCKIEREN</string>
@@ -53,7 +53,7 @@
     <string name="settings_strict_title">Strenger Modus</string>
     <string name="settings_strict_off">Aus. Änderungen gelten sofort.</string>
     <string name="settings_strict_off_pending">Wird ab morgen ausgeschaltet.</string>
-    <string name="settings_strict_on">Freigeben oder den Modus ausschalten kostet %1$d Fragen und gilt ab morgen. Zeiten änderst du sofort. Die Android-Einstellungen von Moment mal sind geschützt.</string>
+    <string name="settings_strict_on">Apps freigeben kostet Fragen und gilt ab morgen. Bevor du deinstallierst oder den Modus ausschaltest, bietet dir Moment mal einen freien Tag an.</string>
     <string name="settings_pending_free">%1$s frei</string>
     <string name="settings_pending_strict_off">strenger Modus aus</string>
     <string name="settings_free_time_subtitle">Freie Zeit nach dem Quiz (%1$d–%2$d Min.)</string>

@@ -59,9 +59,9 @@ class ContentSyncTest {
     @Test fun downloadsValidatesAndInstalls() {
         val r = sync()
         assertTrue(r.updated)
-        assertEquals(800, r.notes)
+        assertEquals(1040, r.notes)
         val installed = Catalog.load { File(dir, it).readText() }
-        assertEquals(5, installed.decks.size)
+        assertEquals(11, installed.decks.size)
     }
 
     @Test fun skipsWhenVersionNotNewer() {

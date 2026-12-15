@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dialogs instead of a quiz before uninstalling / switching strict mode off -->
+    <string name="turnoff_uninstall_title">¿Ya te vas?</string>
+    <string name="turnoff_uninstall_text">Si necesitas un respiro, apaga Moment mal solo por hoy. Mañana vuelve sola y conservas todo.</string>
+    <string name="turnoff_strict_title">¿Quitar el modo estricto?</string>
+    <string name="turnoff_strict_text">Si hoy es demasiado, mejor apaga Moment mal solo por hoy. Mañana todo vuelve a ser como antes.</string>
+    <string name="turnoff_sure_title">¿De verdad?</string>
+    <string name="turnoff_sure_uninstall">Al desinstalar se borran tus respuestas, tu racha y tus tarjetas, salvo que tengas una copia (Ajustes → Copia de seguridad).</string>
+    <string name="turnoff_sure_strict">Sin el modo estricto, desbloquear apps y desinstalar ya no piden nada.</string>
+    <string name="turnoff_today">Apagar solo por hoy</string>
+    <string name="turnoff_go_on">No, quiero seguir</string>
+    <string name="turnoff_yes_uninstall">Sí, seguir a desinstalar</string>
+    <string name="turnoff_yes_strict">Sí, quitar el modo estricto</string>
+    <string name="turnoff_cancel">Cancelar</string>
+</resources>

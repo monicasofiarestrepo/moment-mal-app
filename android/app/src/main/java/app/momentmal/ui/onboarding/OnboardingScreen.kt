@@ -537,6 +537,13 @@ private fun Session(s: BlockerSnapshot, relaxFree: Boolean) {
         ) { editing = TimeSettings.EXTRA_QUESTIONS }
 
         SectionLabel(stringResource(R.string.onb_session_strict_header))
+        var turnOff by remember { mutableStateOf(false) }
+        if (turnOff) app.momentmal.blocker.TurnOffDialogs(
+            app.momentmal.blocker.TurnOffKind.STRICT_OFF,
+            onOffToday = { turnOff = false; scope.launch { prefs.offToday() } },
+            onProceed = { turnOff = false; scope.launch { Strict.strictOffNow(ctx) } },
+            onCancel = { turnOff = false },
+        )
         val offPending = s.pending.strictOff
         SwitchRow(
             stringResource(R.string.settings_strict_title),
@@ -547,13 +554,11 @@ private fun Session(s: BlockerSnapshot, relaxFree: Boolean) {
             },
             s.strict && !offPending,
         ) { on ->
-            scope.launch {
-                when {
-                    on -> prefs.setStrict(true)
-                    // first run: nothing to protect yet, switching off is free
-                    relaxFree -> prefs.setStrict(false)
-                    else -> Strict.requestRelax(ctx, StagedChange.StrictOff)
-                }
+            when {
+                on -> scope.launch { prefs.setStrict(true) }
+                // first run: nothing to protect yet, switching off is free
+                relaxFree -> scope.launch { prefs.setStrict(false) }
+                else -> turnOff = true
             }
         }
         Text(stringResource(R.string.mix_deal_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)

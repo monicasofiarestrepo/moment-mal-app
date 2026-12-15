@@ -190,7 +190,7 @@ class BlockerService : AccessibilityService() {
         lastLaunchKey = key
         lastLaunchAt = now
 
-        val demand = if (protect) LimitRules.Demand(StrictRules.CONFIRM_QUESTIONS, 0)
+        val demand = if (protect) LimitRules.Demand(0, 0) // the settings guard shows dialogs, not a quiz
         else snap.demand(tracker.usedMs(key, now), tracker.totalMs(now))
         startActivity(
             Intent(this, ChallengeActivity::class.java)

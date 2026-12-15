@@ -23,7 +23,7 @@
     <string name="settings_step4_title">Don’t restrict the battery</string>
     <string name="settings_step4_text">Otherwise Samsung stops the service. Also: Settings → Battery → Background usage limits → “Never sleeping apps” → add Moment mal.</string>
     <string name="settings_step5_title">Uninstall protection</string>
-    <string name="settings_step5_text">Moment mal becomes device admin (no permissions). To uninstall, switch that off first – it costs %1$d questions.</string>
+    <string name="settings_step5_text">Moment mal becomes device admin (no permissions). To uninstall, switch that off first – we’ll offer you a day off instead.</string>
     <string name="settings_step5_action">Activate</string>
     <string name="settings_section_strict">STRICT MODE</string>
     <string name="settings_section_block">BLOCKING</string>
@@ -53,7 +53,7 @@
     <string name="settings_strict_title">Strict mode</string>
     <string name="settings_strict_off">Off. Changes apply right away.</string>
     <string name="settings_strict_off_pending">Turns off from tomorrow.</string>
-    <string name="settings_strict_on">Unblocking or turning this off costs %1$d questions and applies from tomorrow. Times change right away. Moment mal’s Android settings are protected.</string>
+    <string name="settings_strict_on">Unblocking apps costs questions and applies from tomorrow. Before uninstalling or switching this off, Moment mal offers you a day off instead.</string>
     <string name="settings_pending_free">%1$s free</string>
     <string name="settings_pending_strict_off">strict mode off</string>
     <string name="settings_free_time_subtitle">Free time after the quiz (%1$d–%2$d min)</string>

@@ -33,6 +33,8 @@ data class BlockerSnapshot(
     /** ISO date of the current pause, if any. Compared to the clock on every read, so it ends at midnight. */
     val pauseDay: String? = null,
     val pausesLeft: Int = BlockerPrefs.PAUSES_PER_MONTH,
+    /** ISO date on which the user switched Moment mal off "just for today" (instead of uninstalling). */
+    val offDay: String? = null,
     /** ISO dates of all pause days (they don't break the streak). */
     val pauseDays: Set<String> = emptySet(),
     /** Strict mode (effective value: a pending switch-off only counts from its day on). */
@@ -65,7 +67,7 @@ data class BlockerSnapshot(
     val extraQuestions: Int get() = extraQuestionsSet ?: baseQuestions
     fun demand(appUsedMs: Long, totalUsedMs: Long) =
         LimitRules.demand(appUsedMs, totalUsedMs, appLimitMs, totalLimitMs, baseQuestions, overQuestions, extraQuestions)
-    val pausedToday: Boolean get() = pauseDay == LocalDate.now().toString()
+    val pausedToday: Boolean get() = LocalDate.now().toString().let { pauseDay == it || offDay == it }
     val appLimitMs get() = appLimitMin * 60_000L
     val totalLimitMs get() = totalLimitMin * 60_000L
 }
@@ -103,6 +105,7 @@ class BlockerPrefs(private val context: Context) {
             appLimitMin = this[APP_LIMIT] ?: DEFAULT_APP_LIMIT,
             totalLimitMin = this[TOTAL_LIMIT] ?: DEFAULT_TOTAL_LIMIT,
             pauseDay = this[PAUSE_DAY],
+            offDay = this[OFF_DAY],
             pausesLeft = (PAUSES_PER_MONTH - pausesUsed).coerceAtLeast(0),
             pauseDays = this[PAUSE_DAYS] ?: emptySet(),
             strict = this[STRICT] ?: true,
@@ -279,6 +282,9 @@ class BlockerPrefs(private val context: Context) {
         return ok
     }
 
+    /** "Desactivar por hoy": no quizzes until midnight; offered instead of uninstalling (no monthly limit). */
+    suspend fun offToday() = store.edit { it[OFF_DAY] = LocalDate.now().toString() }
+
     /** Turns the blocker off until midnight. Max 3 per calendar month. */
     suspend fun usePauseDay(): Boolean {
         var ok = false
@@ -336,6 +342,7 @@ class BlockerPrefs(private val context: Context) {
         private val PAUSE_MONTH = stringPreferencesKey("pause_month")
         private val PAUSE_USED = intPreferencesKey("pause_used")
         private val PAUSE_DAYS = stringSetPreferencesKey("pause_days")
+        private val OFF_DAY = stringPreferencesKey("off_day")
         private val STRICT = booleanPreferencesKey("strict")
         private val STAGED = stringPreferencesKey("staged_change")
         private val P_UNBLOCK = stringSetPreferencesKey("pending_unblock")

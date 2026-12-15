@@ -136,11 +136,16 @@ fun SettingsScreen(
             NavRow(stringResource(R.string.onb_settings_row_title), stringResource(R.string.onb_settings_row_sub), onSetupAgain)
 
             Section(stringResource(R.string.settings_section_strict))
+            var turnOff by remember { mutableStateOf(false) }
+            if (turnOff) app.momentmal.blocker.TurnOffDialogs(
+                app.momentmal.blocker.TurnOffKind.STRICT_OFF,
+                onOffToday = { turnOff = false; scope.launch { ctx.container.blockerPrefs.offToday() } },
+                onProceed = { turnOff = false; scope.launch { Strict.strictOffNow(ctx) } },
+                onCancel = { turnOff = false },
+            )
             snap?.let { StrictCard(it, onToggle = { on ->
-                scope.launch {
-                    if (on) { ctx.container.blockerPrefs.setStrict(true); if (!admin) { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Strict.requestAdminIntent(ctx)) } }
-                    else Strict.requestRelax(ctx, StagedChange.StrictOff)
-                }
+                if (on) scope.launch { ctx.container.blockerPrefs.setStrict(true); if (!admin) { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Strict.requestAdminIntent(ctx)) } }
+                else turnOff = true
             }) }
 
             Section(stringResource(R.string.settings_section_block))

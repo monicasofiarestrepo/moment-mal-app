@@ -41,6 +41,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.res.stringResource
 import app.momentmal.R
 import androidx.compose.ui.draw.clip
@@ -277,20 +280,31 @@ fun AppearanceScreen(onBack: () -> Unit) {
             ) { UiSettings.setMode(ctx, it) }
 
             Label(stringResource(R.string.settings_colour_header))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+            // each theme as a little pill: its colours stacked from lead to least, framed in the lead colour
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 4.dp)) {
                 Accent.entries.forEach { a ->
-                    val c = if (UiSettings.isDark) a.dark else a.light
+                    val family = a.family(UiSettings.isDark)
+                    val lead = family.first()
                     val selected = UiSettings.accent == a
-                    Box(
+                    val name = accentName(a)
+                    Column(
                         Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(c)
-                            .border(if (selected) 3.dp else 0.dp, MM.Text, CircleShape)
-                            .clickable { UiSettings.setAccent(ctx, a) },
-                        contentAlignment = Alignment.Center,
+                            .clip(RoundedCornerShape(30.dp))
+                            .background(if (selected) lead.copy(alpha = 0.16f) else MM.Surface)
+                            .border(if (selected) 2.5.dp else 1.5.dp, lead.copy(alpha = if (selected) 1f else 0.55f), RoundedCornerShape(30.dp))
+                            .clickable(onClickLabel = name) { UiSettings.setAccent(ctx, a) }
+                            .semantics { contentDescription = name; this.selected = selected }
+                            .padding(horizontal = 9.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (selected) Icon(Icons.Rounded.Check, accentName(a), tint = MM.Bg, modifier = Modifier.size(20.dp))
+                        family.forEachIndexed { i, c ->
+                            // the lead colour is a bit bigger
+                            Box(Modifier.size(if (i == 0) 24.dp else 18.dp).clip(CircleShape).background(c))
+                        }
+                        Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
+                            if (selected) Icon(Icons.Rounded.Check, null, tint = lead, modifier = Modifier.size(16.dp))
+                        }
                     }
                 }
             }

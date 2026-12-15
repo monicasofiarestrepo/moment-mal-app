@@ -23,7 +23,7 @@
     <string name="settings_step4_title">No restringir la batería</string>
     <string name="settings_step4_text">Si no, Samsung detiene el servicio. Además: Ajustes → Batería → Límites de uso en segundo plano → “Aplicaciones que nunca entran en suspensión” → añade Moment mal.</string>
     <string name="settings_step5_title">Protección contra desinstalación</string>
-    <string name="settings_step5_text">Moment mal se vuelve administrador del dispositivo (sin permisos). Para desinstalarla hay que quitarlo, y cuesta %1$d preguntas.</string>
+    <string name="settings_step5_text">Moment mal se vuelve administrador del dispositivo (sin permisos). Para desinstalarla hay que quitarlo; antes te ofrecemos apagarla solo por hoy.</string>
     <string name="settings_step5_action">Activar</string>
     <string name="settings_section_strict">MODO ESTRICTO</string>
     <string name="settings_section_block">BLOQUEO</string>
@@ -53,7 +53,7 @@
     <string name="settings_strict_title">Modo estricto</string>
     <string name="settings_strict_off">Desactivado: los cambios aplican al instante.</string>
     <string name="settings_strict_off_pending">Se desactiva a partir de mañana.</string>
-    <string name="settings_strict_on">Desbloquear o apagar este modo cuesta %1$d preguntas y vale desde mañana. Los tiempos cambian al instante. Los ajustes de Moment mal en Android quedan protegidos.</string>
+    <string name="settings_strict_on">Desbloquear apps cuesta preguntas y vale desde mañana. Antes de desinstalar o apagar este modo, Moment mal te ofrece apagarla solo por hoy.</string>
     <string name="settings_pending_free">%1$s libre</string>
     <string name="settings_pending_strict_off">modo estricto desactivado</string>
     <string name="settings_free_time_subtitle">Tiempo libre después del quiz (%1$d–%2$d min)</string>

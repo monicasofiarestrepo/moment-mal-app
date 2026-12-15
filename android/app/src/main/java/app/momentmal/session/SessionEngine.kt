@@ -177,6 +177,21 @@ class SessionEngine(
         }
     }
 
+    /** What [answer] changes for a card, so "Anterior" can put it back. */
+    data class Before(val state: CardStateEntity?, val correct: CorrectCounts?, val repeats: Int?, val queued: Int)
+
+    fun before(cardId: String) = Before(states[cardId], correctCounts[cardId], repeatCounts[cardId], repeatQueue.count { it.first.id == cardId })
+
+    /** Takes back the answer to [item] ("Anterior"): state, counters and the "again" repeat as before. */
+    fun undo(item: SessionItem, b: Before) {
+        val id = item.card.id
+        if (b.state == null) states.remove(id) else states[id] = b.state
+        if (b.correct == null) correctCounts.remove(id) else correctCounts[id] = b.correct
+        if (b.repeats == null) repeatCounts.remove(id) else repeatCounts[id] = b.repeats
+        while (repeatQueue.count { it.first.id == id } > b.queued) repeatQueue.removeAt(repeatQueue.indexOfLast { it.first.id == id })
+        if (!item.isRepeat && counted > 0) counted--
+    }
+
     fun answer(item: SessionItem, rating: Rating, durationMs: Long, sessionId: Long): AnswerResult {
         val now = clock()
         val prev = states[item.card.id]

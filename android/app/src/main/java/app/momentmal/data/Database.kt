@@ -104,12 +104,20 @@ interface CardStateDao {
 
     @Query("DELETE FROM card_state")
     suspend fun deleteAll()
+
+    /** Undo of a card's first answer ("Anterior"). */
+    @Query("DELETE FROM card_state WHERE cardId = :cardId")
+    suspend fun delete(cardId: String)
 }
 
 @Dao
 interface ReviewLogDao {
     @Insert
-    suspend fun insert(log: ReviewLogEntity)
+    suspend fun insert(log: ReviewLogEntity): Long
+
+    /** Undo of an answer ("Anterior"). */
+    @Query("DELETE FROM review_log WHERE id = :id")
+    suspend fun delete(id: Long)
 
     @Query("SELECT COUNT(*) FROM review_log WHERE timestamp >= :since")
     fun observeCountSince(since: Long): Flow<Int>

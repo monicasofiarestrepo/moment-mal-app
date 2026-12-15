@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dialogs instead of a quiz before uninstalling / switching strict mode off -->
+    <string name="turnoff_uninstall_title">Leaving already?</string>
+    <string name="turnoff_uninstall_text">If you need a break, switch Moment mal off just for today. It comes back tomorrow and you keep everything.</string>
+    <string name="turnoff_strict_title">Turn off strict mode?</string>
+    <string name="turnoff_strict_text">If today is just too much, switch Moment mal off for today instead. Tomorrow everything is back as it was.</string>
+    <string name="turnoff_sure_title">Are you sure?</string>
+    <string name="turnoff_sure_uninstall">Uninstalling deletes your answers, streak and own cards, unless you have a backup (Settings → Backup).</string>
+    <string name="turnoff_sure_strict">Without strict mode, unblocking apps and uninstalling no longer ask for anything.</string>
+    <string name="turnoff_today">Turn off for today</string>
+    <string name="turnoff_go_on">No, I want to continue</string>
+    <string name="turnoff_yes_uninstall">Yes, continue to uninstall</string>
+    <string name="turnoff_yes_strict">Yes, turn strict mode off</string>
+    <string name="turnoff_cancel">Cancel</string>
+</resources>

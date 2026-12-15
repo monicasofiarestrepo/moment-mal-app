@@ -91,18 +91,18 @@ class TopicWeightsTest {
     }
 
     @Test fun overridesChangeTheMix() {
-        // deutsch normally ~70 %; with the others at "a lot" and deutsch at "less" it drops well below half
+        // German normally ~60 %; with the others at "a lot" and every German deck at "less" it drops well below half
         val weights = TopicWeightRules.effective(
             catalog.decks.associate { it.id to it.weight },
-            catalog.decks.associate { it.id to if (it.id == "deutsch") TopicLevel.LESS else TopicLevel.LOTS },
+            catalog.decks.associate { it.id to if (it.id.startsWith("deutsch")) TopicLevel.LESS else TopicLevel.LOTS },
         )
         var de = 0; var total = 0
         repeat(200) { seed ->
             val e = engine(SessionMode.Challenge(10), weights, seed)
-            repeat(10) { e.next()?.let { total++; if (it.card.deckId == "deutsch") de++ } }
+            repeat(10) { e.next()?.let { total++; if (it.card.deckId.startsWith("deutsch")) de++ } }
         }
         val share = de.toDouble() / total
-        assertTrue("deutsch share $share", share in 0.15..0.40) // expected 0.35 / 1.55 ≈ 0.23
+        assertTrue("deutsch share $share", share in 0.15..0.40) // expected 0.30 / 1.10 ≈ 0.27
     }
 
     @Test fun pickedDeckStillHonoursExplicitDeckStudy() {

@@ -39,7 +39,12 @@ data class StudyUi(
     /** Mastery reached by the last answered card (shown briefly as feedback). */
     val lastMastery: Mastery? = null,
     val finished: Boolean = false,
+    /** "Anterior" is possible: there is an answered or skipped card to go back to. */
+    val canGoBack: Boolean = false,
 )
+
+/** How many answers "Anterior" can take back. */
+private const val MAX_BACK = 20
 
 class StudyViewModel(app: Application, private val mode: SessionMode, private val origin: String) : AndroidViewModel(app) {
     private val c = app.container
@@ -101,11 +106,45 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
         )
     }
 
+    /** Flashcards can be rated with or without looking at the answer (swipe right away). */
     fun rate(r: Rating) {
         val item = _ui.value.item ?: return
-        if (item.kind != ItemKind.FLIP || !_ui.value.revealed) return
+        if (item.kind != ItemKind.FLIP) return
         record(item, r)
         advance()
+    }
+
+    // ---------------------------------------------------------------- "Anterior"
+
+    /** A card that was answered ([before] = what to restore) or skipped ([before] = null). */
+    private class Step(val item: SessionItem, val before: SessionEngine.Before?) {
+        val logId = kotlinx.coroutines.CompletableDeferred<Long?>()
+    }
+    private val history = ArrayDeque<Step>()
+    /** Cards that were on screen when the user went back: they come next again. */
+    private val forward = ArrayDeque<SessionItem>()
+
+    /** Back to the previous card; its answer is taken back (state, review and progress), so it can be answered again. */
+    fun back() {
+        val s = _ui.value
+        if (s.finished || s.chosen != null) return
+        val step = history.removeLastOrNull() ?: return
+        s.item?.let { forward.addFirst(it) }
+        step.before?.let { b ->
+            engine.undo(step.item, b)
+            viewModelScope.launch {
+                step.logId.await()?.let { c.db.reviews().delete(it) }
+                b.state?.let { c.db.cardStates().upsert(it) } ?: c.db.cardStates().delete(step.item.card.id)
+            }
+        }
+        shownAt = System.currentTimeMillis()
+        _ui.update {
+            it.copy(
+                item = step.item, revealed = step.item.kind == ItemKind.FLIP && step.before != null, chosen = null,
+                counted = engine.counted, finished = false, canGoBack = history.isNotEmpty(),
+            )
+        }
+        OpenQuestionStore.save(getApplication(), step.item)
     }
 
     fun choose(index: Int) {
@@ -132,23 +171,27 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
         val s = _ui.value
         if (s.item == null || s.chosen != null || s.finished) return
         OpenQuestionStore.clear(getApplication())
+        history.addLast(Step(s.item, null).also { it.logId.complete(null) })
         advance()
     }
 
     private fun record(item: SessionItem, r: Rating) {
         OpenQuestionStore.clear(getApplication())
+        val step = Step(item, engine.before(item.card.id))
+        history.addLast(step)
+        while (history.size > MAX_BACK) history.removeFirst()
         val res = engine.answer(item, r, System.currentTimeMillis() - shownAt, sessionId)
         _ui.update { it.copy(counted = engine.counted, lastMastery = res.mastery) }
         viewModelScope.launch {
             c.db.cardStates().upsert(res.state)
-            c.db.reviews().insert(res.log)
+            step.logId.complete(c.db.reviews().insert(res.log))
         }
     }
 
     private fun advance() {
-        val item = engine.next()
+        val item = forward.removeFirstOrNull() ?: engine.next()
         shownAt = System.currentTimeMillis()
-        _ui.update { it.copy(item = item, revealed = false, chosen = null, finished = item == null) }
+        _ui.update { it.copy(item = item, revealed = false, chosen = null, finished = item == null, canGoBack = history.isNotEmpty()) }
         if (item != null) OpenQuestionStore.save(getApplication(), item) else OpenQuestionStore.clear(getApplication())
         if (item == null) finishSession()
     }
