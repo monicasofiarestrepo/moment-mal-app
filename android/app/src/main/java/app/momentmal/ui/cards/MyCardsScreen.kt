@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -207,7 +208,7 @@ fun MyCardsScreen(onBack: () -> Unit, onStudy: (deckId: String) -> Unit = {}) {
                 item { SectionLabel(stringResource(R.string.topics_header)) }
                 item {
                     Text(
-                        stringResource(R.string.topics_start_summary, topics.size, list.size),
+                        stringResource(R.string.topics_start_summary, pluralStringResource(R.plurals.topics_n_topics, topics.size, topics.size), pluralStringResource(R.plurals.topics_n_cards, list.size, list.size)),
                         style = MaterialTheme.typography.labelLarge, color = MM.Muted, modifier = Modifier.padding(start = 4.dp),
                     )
                 }
@@ -358,7 +359,7 @@ private fun TopicCardsScreen(
                 }
             }
             item {
-                Text(stringResource(R.string.topics_cards_due, s.count, s.due), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+                Text(stringResource(R.string.topics_cards_due, pluralStringResource(R.plurals.topics_n_cards, s.count, s.count), s.due), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             }
             if (s.count > 0) item { StudyTopicButton(onStudy) }
             status?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, color = MM.Sage, modifier = Modifier.padding(start = 4.dp)) } }

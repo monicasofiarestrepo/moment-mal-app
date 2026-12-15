@@ -1,6 +1,7 @@
 package app.momentmal.ui.start
 
 import app.momentmal.R
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import android.app.Application
 import androidx.compose.foundation.background
@@ -245,7 +246,7 @@ private fun OwnCardsEntry(own: List<DeckSummary>, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.cards_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
                 Text(
-                    stringResource(R.string.topics_start_summary, own.size, own.sumOf { it.total }),
+                    stringResource(R.string.topics_start_summary, pluralStringResource(R.plurals.topics_n_topics, own.size, own.size), pluralStringResource(R.plurals.topics_n_cards, own.sumOf { it.total }, own.sumOf { it.total })),
                     style = MaterialTheme.typography.bodySmall, color = MM.Muted,
                 )
             }

@@ -3,7 +3,7 @@
     <string name="topics_pitch_title">Crea tus propias tarjetas</string>
     <string name="topics_pitch_text">Aprende lo que te importa: historia del arte, química, tu próximo examen. Cada tema se convierte en su propio mazo y aparece en tus desafíos.</string>
     <string name="topics_pitch_cta">Empezar a crear</string>
-    <string name="topics_start_summary">%1$d temas · %2$d tarjetas</string>
+    <string name="topics_start_summary">%1$s · %2$s</string>
     <string name="topics_manage">Gestionar</string>
     <string name="topics_header">TUS TEMAS</string>
     <string name="topics_new">Nuevo tema</string>
@@ -18,7 +18,7 @@
     <string name="topics_edit">Editar tema</string>
     <string name="topics_delete">Eliminar tema</string>
     <string name="topics_delete_title">¿Eliminar «%1$s»?</string>
-    <string name="topics_delete_text">Tiene %1$d tarjetas. ¿Qué hacemos con ellas?</string>
+    <string name="topics_delete_text">Tiene %1$s. ¿Qué hacemos con ellas?</string>
     <string name="topics_delete_empty">Este tema no tiene tarjetas.</string>
     <string name="topics_move_to">Mover las tarjetas a «%1$s»</string>
     <string name="topics_delete_cards">Eliminar también las tarjetas</string>
@@ -26,11 +26,19 @@
     <string name="topics_saved">Tema guardado</string>
     <string name="topics_study">Estudiar este tema</string>
     <string name="topics_topic">Tema</string>
-    <string name="topics_cards_due">%1$d tarjetas · %2$d pendientes</string>
-    <string name="topics_cd_card">%1$s, %2$d tarjetas. Abrir</string>
+    <string name="topics_cards_due">%1$s · %2$d pendientes</string>
+    <string name="topics_cd_card">%1$s, %2$s. Abrir</string>
     <string name="topics_empty_title">Tus tarjetas, tus temas</string>
     <string name="topics_empty_text">Crea un tema, por ejemplo «Historia del arte» o «Química», y escribe tu primera tarjeta: la pregunta en el anverso y la respuesta en el reverso. Cada tema es su propio mazo: estúdialo por separado o mézclalo en tus desafíos. También puedes importar un mazo de Anki.</string>
     <string name="topics_empty_topic">Este tema aún no tiene tarjetas. Escribe la primera.</string>
     <string name="topics_anki_target">Importar en</string>
     <string name="topics_anki_new">Tema nuevo «%1$s»</string>
+    <plurals name="topics_n_topics">
+        <item quantity="one">%d tema</item>
+        <item quantity="other">%d temas</item>
+    </plurals>
+    <plurals name="topics_n_cards">
+        <item quantity="one">%d tarjeta</item>
+        <item quantity="other">%d tarjetas</item>
+    </plurals>
 </resources>

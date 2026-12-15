@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -57,7 +58,7 @@ data class TopicSummary(val topic: UserTopicEntity, val count: Int, val due: Int
 /** Big tappable card of one topic in the "My cards" overview. */
 @Composable
 internal fun TopicCard(s: TopicSummary, onClick: () -> Unit) {
-    val cd = stringResource(R.string.topics_cd_card, s.label, s.count)
+    val cd = stringResource(R.string.topics_cd_card, s.label, pluralStringResource(R.plurals.topics_n_cards, s.count, s.count))
     Column(
         Modifier
             .fillMaxWidth()
@@ -143,7 +144,7 @@ internal fun DeleteTopicDialog(
                 if (topic.count == 0) {
                     Text(stringResource(R.string.topics_delete_empty), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
                 } else {
-                    Text(stringResource(R.string.topics_delete_text, topic.count), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+                    Text(stringResource(R.string.topics_delete_text, pluralStringResource(R.plurals.topics_n_cards, topic.count, topic.count)), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
                     Spacer(Modifier.width(4.dp))
                     for (o in others) ChoiceRow(
                         stringResource(R.string.topics_move_to, UserDeck.displayName(o.name, o.emoji)), choice == o.id,

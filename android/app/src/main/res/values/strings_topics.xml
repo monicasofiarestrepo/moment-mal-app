@@ -4,7 +4,7 @@
     <string name="topics_pitch_title">Create your own cards</string>
     <string name="topics_pitch_text">Learn what matters to you: art history, chemistry, your next exam. Each topic becomes its own deck and shows up in your challenges.</string>
     <string name="topics_pitch_cta">Start creating</string>
-    <string name="topics_start_summary">%1$d topics · %2$d cards</string>
+    <string name="topics_start_summary">%1$s · %2$s</string>
     <string name="topics_manage">Manage</string>
     <string name="topics_header">YOUR TOPICS</string>
     <string name="topics_new">New topic</string>
@@ -19,7 +19,7 @@
     <string name="topics_edit">Edit topic</string>
     <string name="topics_delete">Delete topic</string>
     <string name="topics_delete_title">Delete “%1$s”?</string>
-    <string name="topics_delete_text">It has %1$d cards. What should happen to them?</string>
+    <string name="topics_delete_text">It has %1$s. What should happen to them?</string>
     <string name="topics_delete_empty">This topic has no cards.</string>
     <string name="topics_move_to">Move the cards to “%1$s”</string>
     <string name="topics_delete_cards">Delete the cards too</string>
@@ -27,11 +27,19 @@
     <string name="topics_saved">Topic saved</string>
     <string name="topics_study">Study this topic</string>
     <string name="topics_topic">Topic</string>
-    <string name="topics_cards_due">%1$d cards · %2$d due</string>
-    <string name="topics_cd_card">%1$s, %2$d cards. Open</string>
+    <string name="topics_cards_due">%1$s · %2$d due</string>
+    <string name="topics_cd_card">%1$s, %2$s. Open</string>
     <string name="topics_empty_title">Your own cards, your own topics</string>
     <string name="topics_empty_text">Create a topic, for example “Art history” or “Chemistry”, and write your first card: a question on the front, the answer on the back. Each topic is its own deck: study it on its own or mix it into your challenges. You can also import a deck from Anki.</string>
     <string name="topics_empty_topic">No cards in this topic yet. Write the first one.</string>
     <string name="topics_anki_target">Import into</string>
     <string name="topics_anki_new">New topic “%1$s”</string>
+    <plurals name="topics_n_topics">
+        <item quantity="one">%d topic</item>
+        <item quantity="other">%d topics</item>
+    </plurals>
+    <plurals name="topics_n_cards">
+        <item quantity="one">%d card</item>
+        <item quantity="other">%d cards</item>
+    </plurals>
 </resources>
