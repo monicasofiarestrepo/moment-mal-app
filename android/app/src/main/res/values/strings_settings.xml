@@ -11,19 +11,19 @@
     <string name="settings_title">Settings</string>
     <string name="settings_section_setup">SET UP PROTECTION</string>
     <string name="settings_step1_title">Allow restricted settings</string>
-    <string name="settings_step1_text">Only needed once, because the app isn’t from the Play Store: open App info → ⋮ top right → “Allow restricted settings”.</string>
+    <string name="settings_step1_text">Once only (the app isn’t from the Play Store): App info → ⋮ top right → “Allow restricted settings”.</string>
     <string name="settings_step1_action">Open app info</string>
     <string name="settings_step2_title">Turn on the accessibility service</string>
-    <string name="settings_step2_text">Accessibility → Installed apps → Moment mal → On. This lets Moment mal notice when you open Instagram &amp; co.</string>
+    <string name="settings_step2_text">Accessibility → Installed apps → Moment mal → On.</string>
     <string name="settings_step2_action">Open accessibility</string>
     <string name="settings_step3_title">Allow notifications</string>
-    <string name="settings_step3_text">For your notes: what you wanted to do in the app shows up as a notification after the quiz.</string>
+    <string name="settings_step3_text">For your notes: shown as a notification after the quiz.</string>
     <string name="settings_step3_action_settings">Allow in settings</string>
     <string name="settings_allow">Allow</string>
     <string name="settings_step4_title">Don’t restrict the battery</string>
-    <string name="settings_step4_text">Otherwise Samsung stops the service in the background. Also: Settings → Battery → Background usage limits → “Never sleeping apps” → add Moment mal.</string>
+    <string name="settings_step4_text">Otherwise Samsung stops the service. Also: Settings → Battery → Background usage limits → “Never sleeping apps” → add Moment mal.</string>
     <string name="settings_step5_title">Uninstall protection</string>
-    <string name="settings_step5_text">Moment mal becomes a device administrator (without any permissions). Uninstalling then only works once you switch that off – and that costs %1$d questions.</string>
+    <string name="settings_step5_text">Moment mal becomes device admin (no permissions). To uninstall, switch that off first – it costs %1$d questions.</string>
     <string name="settings_step5_action">Activate</string>
     <string name="settings_section_strict">STRICT MODE</string>
     <string name="settings_section_block">BLOCKING</string>
@@ -44,34 +44,34 @@
     <string name="settings_tomorrow">tomorrow</string>
     <string name="settings_section_appearance">APPEARANCE</string>
     <string name="settings_appearance_row_title">Theme &amp; language</string>
-    <string name="settings_appearance_row_sub">Light or dark, colour, app language</string>
+    <string name="settings_appearance_row_sub">Light or dark, colour, language</string>
     <string name="settings_section_data">DATA</string>
     <string name="settings_content_title">Content</string>
     <string name="settings_content_sub">Sync cards from GitHub</string>
     <string name="settings_backup_title">Backup</string>
-    <string name="settings_backup_sub">Export, import, automatic every week</string>
+    <string name="settings_backup_sub">Export, import, weekly auto-backup</string>
     <string name="settings_strict_title">Strict mode</string>
-    <string name="settings_strict_off">Off. Relaxing changes apply immediately.</string>
+    <string name="settings_strict_off">Off. Changes apply right away.</string>
     <string name="settings_strict_off_pending">Turns off from tomorrow.</string>
-    <string name="settings_strict_on">Unblocking an app or website and turning this mode off cost %1$d questions and only apply from tomorrow. Times (limits, questions, free time) you change directly. Moment mal’s settings in Android are protected.</string>
+    <string name="settings_strict_on">Unblocking or turning this off costs %1$d questions and applies from tomorrow. Times change right away. Moment mal’s Android settings are protected.</string>
     <string name="settings_pending_free">%1$s free</string>
     <string name="settings_pending_strict_off">strict mode off</string>
     <string name="settings_free_time_subtitle">Free time after the quiz (%1$d–%2$d min)</string>
     <string name="settings_apps_intro">When you open them, the quiz comes first.</string>
     <string name="settings_apps_loading_title">Loading your apps…</string>
-    <string name="settings_apps_loading_why">Android has no ready-made list, so Moment mal asks the system for every installed app, one by one. With many apps this takes a few seconds. Nothing leaves your phone.</string>
+    <string name="settings_apps_loading_why">Android has no ready-made list, so this takes a few seconds. Nothing leaves your phone.</string>
     <string name="settings_free_from_tomorrow">free from tomorrow</string>
-    <string name="settings_limits_intro">Past the limit every app costs %1$d questions instead of %2$d, and %3$d more are added each time you use up the same amount of time again. Once the free time (per app) is over, the quiz also appears in the middle of the app.</string>
+    <string name="settings_limits_intro">Past the limit: %1$d questions instead of %2$d, +%3$d each time you use it up again. When free time ends, the quiz also shows up inside the app.</string>
     <string name="settings_per_app">Daily time per app</string>
-    <string name="settings_per_app_sub">Minutes a day you can spend in each blocked app before the “once past your limit” questions apply</string>
+    <string name="settings_per_app_sub">Minutes a day in each app before it costs more</string>
     <string name="settings_total">Daily time in total</string>
-    <string name="settings_total_sub">Minutes a day across all blocked apps and websites. Past this, the “once past your limit” questions apply too</string>
+    <string name="settings_total_sub">Minutes a day across all apps and websites</string>
     <string name="settings_limits_pending">From tomorrow: %1$d min per app · %2$s total</string>
     <string name="settings_today_header">TODAY</string>
     <string name="settings_usage_none">Nothing yet. Nice.</string>
     <string name="settings_pause_phrase">I really need a break today.</string>
     <string name="settings_pause_active_title">Today is a pause day.</string>
-    <string name="settings_pause_active_text">No quiz until midnight. Time is still counted.</string>
+    <string name="settings_pause_active_text">No quiz until midnight. Time still counts.</string>
     <string name="settings_pause_none_title">No pause days left this month.</string>
     <string name="settings_pause_none_text">On the 1st you get %1$d again.</string>
     <string name="settings_pause_intro">A pause day switches Moment mal off until midnight. %1$d of %2$d left this month.</string>
@@ -80,7 +80,7 @@
     <string name="settings_pause_countdown">Pause starts in %1$d s … (back = cancel)</string>
     <string name="settings_pause_take">Take a pause day</string>
     <string name="settings_websites_header">WEBSITES</string>
-    <string name="settings_websites_hint">In Chrome &amp; co. – including subdomains (m., vm., …).</string>
+    <string name="settings_websites_hint">In Chrome &amp; co., incl. subdomains (m., vm., …).</string>
     <string name="settings_remove">Remove</string>
     <string name="settings_websites_placeholder">e.g. twitch.tv</string>
     <string name="settings_add">Add</string>
@@ -90,16 +90,16 @@
     <string name="settings_always">Always</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_questions_per_quiz">Questions per unlock</string>
-    <string name="settings_questions_per_quiz_dialog">How many questions you answer to open a blocked app while you are within your time limits. What it costs past them is set below.</string>
-    <string name="settings_questions_per_quiz_sub">Past your limit: %1$d, and +%2$d each time you use up that much again.</string>
+    <string name="settings_questions_per_quiz_dialog">Questions to open a blocked app within your limits. Past them is set below.</string>
+    <string name="settings_questions_per_quiz_sub">Past your limit: %1$d, +%2$d each time you use it up again.</string>
     <string name="settings_min_per_question">Earn time per question</string>
-    <string name="settings_min_per_question_dialog">Minutes of free use each answered question gives you.</string>
-    <string name="settings_min_per_question_on">On: every answer gives you %1$d min of use, so %2$d questions = %3$d min. With “5 more cards” you earn more (max. %4$d min).</string>
-    <string name="settings_min_per_question_off">Off: after unlocking, each app gives you a fixed free time, which you set in Apps &amp; websites.</string>
+    <string name="settings_min_per_question_dialog">Minutes of free use per answered question.</string>
+    <string name="settings_min_per_question_on">On: %1$d min per answer, so %2$d questions = %3$d min. “5 more cards” earns more (max. %4$d min).</string>
+    <string name="settings_min_per_question_off">Off: each app gives a fixed free time (set in Apps &amp; websites).</string>
     <string name="settings_time_per_question">Minutes per answer</string>
     <string name="settings_unlock_all">Unlock all apps</string>
-    <string name="settings_unlock_all_on">One quiz unlocks all blocked apps and websites at once.</string>
-    <string name="settings_unlock_all_off">Off: a quiz only unlocks the app you opened.</string>
+    <string name="settings_unlock_all_on">One quiz unlocks all apps and websites at once.</string>
+    <string name="settings_unlock_all_off">Off: only the app you opened is unlocked.</string>
     <string name="settings_appearance_title">Appearance</string>
     <string name="settings_mode_header">MODE</string>
     <string name="settings_mode_system">System</string>
@@ -107,18 +107,18 @@
     <string name="settings_mode_light">Light</string>
     <string name="settings_colour_header">COLOUR</string>
     <string name="settings_language_header">LANGUAGE</string>
-    <string name="settings_language_hint">“System” follows the phone’s language. The cards themselves stay as they are.</string>
+    <string name="settings_language_hint">“System” follows the phone. Cards stay as they are.</string>
     <string name="settings_accent_sage">Sage</string>
     <string name="settings_accent_ocean">Ocean</string>
     <string name="settings_accent_lavender">Lavender</string>
     <string name="settings_accent_coral">Coral</string>
     <string name="settings_accent_sand">Sand</string>
-    <string name="settings_questions_per_unlock_sub">How many you answer to open a blocked app</string>
-    <string name="settings_time_per_answer_sub">Free time each answered question earns</string>
+    <string name="settings_questions_per_unlock_sub">To open a blocked app</string>
+    <string name="settings_time_per_answer_sub">Free time per answered question</string>
     <string name="settings_over_questions">Questions once past your limit</string>
-    <string name="settings_over_questions_sub">How many you answer to open an app after your daily time is used up</string>
-    <string name="settings_over_questions_dialog">Questions to unlock an app once you have gone past your daily time per app or in total. Can be more than, equal to or fewer than usual.</string>
+    <string name="settings_over_questions_sub">To open an app once your daily time is used up</string>
+    <string name="settings_over_questions_dialog">Questions to open an app once you’re past your daily time. Can be more or fewer than usual.</string>
     <string name="settings_extra_questions">Extra questions per limit more</string>
-    <string name="settings_extra_questions_sub">Added each time you use up your limit again: every further %1$s in an app, or every further %2$s in total. 0 = none</string>
-    <string name="settings_extra_questions_dialog">If you stay past your limit, these questions are added each time you use up that whole time again. Example: with %1$s per app they are added at %2$s, at %3$s, and so on. With 0 nothing is added.</string>
+    <string name="settings_extra_questions_sub">For every further %1$s in an app or %2$s in total. 0 = none</string>
+    <string name="settings_extra_questions_dialog">Added each time you use up your limit again. E.g. with %1$s per app: at %2$s, at %3$s, and so on. 0 = none.</string>
 </resources>

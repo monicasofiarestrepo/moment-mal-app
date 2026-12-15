@@ -11,19 +11,19 @@
     <string name="settings_title">Einstellungen</string>
     <string name="settings_section_setup">SCHUTZ EINRICHTEN</string>
     <string name="settings_step1_title">Eingeschränkte Einstellungen zulassen</string>
-    <string name="settings_step1_text">Nur einmal nötig, weil die App nicht aus dem Play Store kommt: App-Info öffnen → ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“.</string>
+    <string name="settings_step1_text">Nur einmal (die App kommt nicht aus dem Play Store): App-Info → ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“.</string>
     <string name="settings_step1_action">App-Info öffnen</string>
     <string name="settings_step2_title">Bedienungshilfe aktivieren</string>
-    <string name="settings_step2_text">Bedienungshilfen → Installierte Apps → Moment mal → Ein. Damit erkennt Moment mal, wenn du Instagram &amp; Co. öffnest.</string>
+    <string name="settings_step2_text">Bedienungshilfen → Installierte Apps → Moment mal → Ein.</string>
     <string name="settings_step2_action">Bedienungshilfen öffnen</string>
     <string name="settings_step3_title">Benachrichtigungen erlauben</string>
-    <string name="settings_step3_text">Für deine Notizen: Was du in der App machen wolltest, erscheint nach dem Quiz als Benachrichtigung.</string>
+    <string name="settings_step3_text">Für deine Notizen: Sie kommen nach dem Quiz als Benachrichtigung.</string>
     <string name="settings_step3_action_settings">In den Einstellungen erlauben</string>
     <string name="settings_allow">Erlauben</string>
     <string name="settings_step4_title">Akku nicht einschränken</string>
-    <string name="settings_step4_text">Sonst beendet Samsung den Dienst im Hintergrund. Zusätzlich: Einstellungen → Akku → Hintergrundnutzungslimits → „Nie im Standby“ → Moment mal hinzufügen.</string>
+    <string name="settings_step4_text">Sonst beendet Samsung den Dienst. Zusätzlich: Einstellungen → Akku → Hintergrundnutzungslimits → „Nie im Standby“ → Moment mal hinzufügen.</string>
     <string name="settings_step5_title">Deinstallationsschutz</string>
-    <string name="settings_step5_text">Moment mal wird Geräteadministrator (ohne Rechte). Deinstallieren geht dann erst, wenn du das ausschaltest – und das kostet %1$d Fragen.</string>
+    <string name="settings_step5_text">Moment mal wird Geräteadministrator (ohne Rechte). Zum Deinstallieren erst ausschalten – kostet %1$d Fragen.</string>
     <string name="settings_step5_action">Aktivieren</string>
     <string name="settings_section_strict">STRENGER MODUS</string>
     <string name="settings_section_block">BLOCKIEREN</string>
@@ -44,34 +44,34 @@
     <string name="settings_tomorrow">morgen</string>
     <string name="settings_section_appearance">DARSTELLUNG</string>
     <string name="settings_appearance_row_title">Design &amp; Sprache</string>
-    <string name="settings_appearance_row_sub">Hell oder dunkel, Farbe, Sprache der App</string>
+    <string name="settings_appearance_row_sub">Hell oder dunkel, Farbe, Sprache</string>
     <string name="settings_section_data">DATEN</string>
     <string name="settings_content_title">Inhalte</string>
     <string name="settings_content_sub">Karten aus GitHub synchronisieren</string>
     <string name="settings_backup_title">Backup</string>
     <string name="settings_backup_sub">Exportieren, importieren, wöchentlich automatisch</string>
     <string name="settings_strict_title">Strenger Modus</string>
-    <string name="settings_strict_off">Aus. Lockerungen gelten sofort.</string>
+    <string name="settings_strict_off">Aus. Änderungen gelten sofort.</string>
     <string name="settings_strict_off_pending">Wird ab morgen ausgeschaltet.</string>
-    <string name="settings_strict_on">App oder Website freigeben und den Modus ausschalten kosten %1$d Fragen und gelten erst ab morgen. Zeiten (Limits, Fragen, freie Zeit) änderst du direkt. Einstellungen von Moment mal in Android sind geschützt.</string>
+    <string name="settings_strict_on">Freigeben oder den Modus ausschalten kostet %1$d Fragen und gilt ab morgen. Zeiten änderst du sofort. Die Android-Einstellungen von Moment mal sind geschützt.</string>
     <string name="settings_pending_free">%1$s frei</string>
     <string name="settings_pending_strict_off">strenger Modus aus</string>
     <string name="settings_free_time_subtitle">Freie Zeit nach dem Quiz (%1$d–%2$d Min.)</string>
     <string name="settings_apps_intro">Beim Öffnen kommt zuerst das Quiz.</string>
     <string name="settings_apps_loading_title">Deine Apps werden geladen…</string>
-    <string name="settings_apps_loading_why">Android liefert keine fertige Liste: Moment mal fragt das System nach jeder installierten App, eine nach der anderen. Bei vielen Apps dauert das ein paar Sekunden. Nichts verlässt dein Handy.</string>
+    <string name="settings_apps_loading_why">Android liefert keine fertige Liste, das dauert ein paar Sekunden. Nichts verlässt dein Handy.</string>
     <string name="settings_free_from_tomorrow">ab morgen frei</string>
-    <string name="settings_limits_intro">Über dem Limit kostet jede App %1$d Fragen statt %2$d, und jedes Mal, wenn du noch einmal so viel Zeit verbrauchst, kommen %3$d dazu. Nach der freien Zeit (je App) kommt das Quiz auch mitten in der App.</string>
+    <string name="settings_limits_intro">Über dem Limit: %1$d Fragen statt %2$d, +%3$d jedes Mal, wenn du es erneut aufbrauchst. Ist die freie Zeit um, kommt das Quiz auch mitten in der App.</string>
     <string name="settings_per_app">Tageszeit pro App</string>
-    <string name="settings_per_app_sub">Minuten pro Tag in jeder gesperrten App, bevor die Fragen „nach Überschreiten des Limits“ gelten</string>
+    <string name="settings_per_app_sub">Minuten pro Tag je App, bevor es mehr kostet</string>
     <string name="settings_total">Tageszeit insgesamt</string>
-    <string name="settings_total_sub">Minuten pro Tag über alle gesperrten Apps und Websites. Danach gelten ebenfalls die Fragen „nach Überschreiten des Limits“</string>
+    <string name="settings_total_sub">Minuten pro Tag über alle Apps und Websites</string>
     <string name="settings_limits_pending">Ab morgen: %1$d Min. pro App · %2$s insgesamt</string>
     <string name="settings_today_header">HEUTE</string>
     <string name="settings_usage_none">Noch nichts. Schön.</string>
     <string name="settings_pause_phrase">Ich brauche heute wirklich eine Pause.</string>
     <string name="settings_pause_active_title">Heute ist Pause.</string>
-    <string name="settings_pause_active_text">Bis Mitternacht kommt kein Quiz. Die Zeit wird trotzdem gezählt.</string>
+    <string name="settings_pause_active_text">Bis Mitternacht kein Quiz. Die Zeit zählt trotzdem.</string>
     <string name="settings_pause_none_title">Diesen Monat keine Pausetage mehr.</string>
     <string name="settings_pause_none_text">Am 1. gibt es wieder %1$d.</string>
     <string name="settings_pause_intro">Ein Pausetag schaltet Moment mal bis Mitternacht aus. Noch %1$d von %2$d diesen Monat.</string>
@@ -80,7 +80,7 @@
     <string name="settings_pause_countdown">Pause beginnt in %1$d s … (zurück = abbrechen)</string>
     <string name="settings_pause_take">Pausetag nehmen</string>
     <string name="settings_websites_header">WEBSITES</string>
-    <string name="settings_websites_hint">In Chrome &amp; Co. – inklusive Subdomains (m., vm., …).</string>
+    <string name="settings_websites_hint">In Chrome &amp; Co., inkl. Subdomains (m., vm., …).</string>
     <string name="settings_remove">entfernen</string>
     <string name="settings_websites_placeholder">z. B. twitch.tv</string>
     <string name="settings_add">hinzufügen</string>
@@ -90,16 +90,16 @@
     <string name="settings_always">Immer</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_questions_per_quiz">Fragen pro Entsperrung</string>
-    <string name="settings_questions_per_quiz_dialog">Wie viele Fragen du beantwortest, um eine gesperrte App zu öffnen, solange du in deinen Zeitlimits bist. Was es darüber kostet, legst du unten fest.</string>
-    <string name="settings_questions_per_quiz_sub">Über deinem Limit: %1$d, und +%2$d jedes Mal, wenn du noch einmal so viel verbrauchst.</string>
+    <string name="settings_questions_per_quiz_dialog">Fragen zum Öffnen einer gesperrten App innerhalb deiner Limits. Was darüber gilt, legst du unten fest.</string>
+    <string name="settings_questions_per_quiz_sub">Über dem Limit: %1$d, +%2$d bei jedem weiteren Mal.</string>
     <string name="settings_min_per_question">Zeit pro Frage verdienen</string>
-    <string name="settings_min_per_question_dialog">Minuten freie Nutzung, die dir jede beantwortete Frage gibt.</string>
-    <string name="settings_min_per_question_on">An: jede Antwort gibt dir %1$d Min. Nutzung, also %2$d Fragen = %3$d Min. Mit „5 weitere Karten“ verdienst du mehr (max. %4$d Min.).</string>
-    <string name="settings_min_per_question_off">Aus: nach dem Entsperren gibt dir jede App eine feste freie Zeit, die du unter Apps &amp; Websites festlegst.</string>
+    <string name="settings_min_per_question_dialog">Minuten freie Nutzung pro beantworteter Frage.</string>
+    <string name="settings_min_per_question_on">An: %1$d Min. pro Antwort, also %2$d Fragen = %3$d Min. Mit „5 weitere Karten“ mehr (max. %4$d Min.).</string>
+    <string name="settings_min_per_question_off">Aus: Jede App gibt eine feste freie Zeit (unter Apps &amp; Websites).</string>
     <string name="settings_time_per_question">Minuten pro Antwort</string>
     <string name="settings_unlock_all">Alle Apps freigeben</string>
-    <string name="settings_unlock_all_on">Ein Quiz gibt alle blockierten Apps und Websites gleichzeitig frei.</string>
-    <string name="settings_unlock_all_off">Aus: ein Quiz gibt nur die App frei, die du geöffnet hast.</string>
+    <string name="settings_unlock_all_on">Ein Quiz gibt alle Apps und Websites auf einmal frei.</string>
+    <string name="settings_unlock_all_off">Aus: Nur die geöffnete App wird freigegeben.</string>
     <string name="settings_appearance_title">Darstellung</string>
     <string name="settings_mode_header">MODUS</string>
     <string name="settings_mode_system">System</string>
@@ -107,18 +107,18 @@
     <string name="settings_mode_light">Hell</string>
     <string name="settings_colour_header">FARBE</string>
     <string name="settings_language_header">SPRACHE</string>
-    <string name="settings_language_hint">„System“ folgt der Sprache des Handys. Die Karten selbst bleiben, wie sie sind.</string>
+    <string name="settings_language_hint">„System“ folgt dem Handy. Die Karten bleiben, wie sie sind.</string>
     <string name="settings_accent_sage">Salbei</string>
     <string name="settings_accent_ocean">Ozean</string>
     <string name="settings_accent_lavender">Lavendel</string>
     <string name="settings_accent_coral">Koralle</string>
     <string name="settings_accent_sand">Sand</string>
-    <string name="settings_questions_per_unlock_sub">Wie viele du beantwortest, um eine gesperrte App zu öffnen</string>
-    <string name="settings_time_per_answer_sub">Freie Zeit, die jede beantwortete Frage bringt</string>
+    <string name="settings_questions_per_unlock_sub">Zum Öffnen einer gesperrten App</string>
+    <string name="settings_time_per_answer_sub">Freie Zeit pro beantworteter Frage</string>
     <string name="settings_over_questions">Fragen nach Überschreiten des Limits</string>
-    <string name="settings_over_questions_sub">Wie viele du beantwortest, um eine App zu öffnen, wenn deine Tageszeit aufgebraucht ist</string>
-    <string name="settings_over_questions_dialog">Fragen zum Entsperren einer App, wenn du deine Tageszeit pro App oder insgesamt überschritten hast. Kann mehr, gleich viel oder weniger als sonst sein.</string>
+    <string name="settings_over_questions_sub">Zum Öffnen, wenn deine Tageszeit aufgebraucht ist</string>
+    <string name="settings_over_questions_dialog">Fragen zum Öffnen einer App, wenn deine Tageszeit um ist. Können mehr oder weniger als sonst sein.</string>
     <string name="settings_extra_questions">Extrafragen pro weiteres Limit</string>
-    <string name="settings_extra_questions_sub">Kommen dazu, jedes Mal wenn du dein Limit noch einmal verbrauchst: je weitere %1$s in einer App oder je weitere %2$s insgesamt. 0 = keine</string>
-    <string name="settings_extra_questions_dialog">Wenn du über deinem Limit bleibst, kommen diese Fragen jedes Mal dazu, wenn du die ganze Zeit noch einmal verbrauchst. Beispiel: bei %1$s pro App bei %2$s, bei %3$s usw. Bei 0 kommt nichts dazu.</string>
+    <string name="settings_extra_questions_sub">Je weitere %1$s in einer App oder %2$s insgesamt. 0 = keine</string>
+    <string name="settings_extra_questions_dialog">Kommen jedes Mal dazu, wenn du dein Limit erneut aufbrauchst. Z. B. bei %1$s pro App: bei %2$s, bei %3$s usw. 0 = keine.</string>
 </resources>

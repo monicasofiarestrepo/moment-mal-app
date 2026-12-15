@@ -2,7 +2,7 @@
 <resources>
     <string name="mix_title">Mixed study</string>
     <string name="mix_start">Start mixed study</string>
-    <string name="mix_start_sub">All switched-on topics, in the mix below</string>
+    <string name="mix_start_sub">All active topics, mixed as below</string>
 
     <string name="mix_deal_header">YOUR CURRENT DEAL</string>
     <string name="mix_deal_cd">Your current deal: %1$s. %2$s</string>
@@ -12,14 +12,14 @@
     <string name="mix_free_range">Then it stays open for %1$s to %2$s, depending on the app.</string>
     <string name="mix_over">Past your daily limit (%1$s in one app or %2$s in total): %3$s.</string>
     <string name="mix_over_step">For every further %2$s in that app (or %3$s in total): +%1$s.</string>
-    <string name="mix_deal_hint">Changes apply right away. When you change a value you choose whether it holds only today or from now on.</string>
+    <string name="mix_deal_hint">Changes apply right away, for today or always.</string>
     <plurals name="mix_questions">
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
     </plurals>
 
     <string name="mix_topics_header">HOW OFTEN EACH TOPIC COMES UP</string>
-    <string name="mix_topics_hint">Applies to mixed study and to the questions before a blocked app.</string>
+    <string name="mix_topics_hint">For mixed study and the quiz before an app.</string>
     <string name="mix_level_off">Off</string>
     <string name="mix_level_less">Less</string>
     <string name="mix_level_normal">Normal</string>

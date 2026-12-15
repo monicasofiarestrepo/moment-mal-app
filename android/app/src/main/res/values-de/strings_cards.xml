@@ -6,7 +6,7 @@
     <string name="cards_count">%1$d Karten</string>
     <string name="cards_count_filtered">%1$d von %2$d Karten</string>
     <string name="cards_add">Neue Karte</string>
-    <string name="cards_empty">Noch keine Karten. Schreib deine erste oder importiere ein Deck aus Anki. Deine Karten kommen in Lernrunden und Challenges vor wie jedes andere Thema.</string>
+    <string name="cards_empty">Noch keine Karten. Schreib deine erste oder importiere ein Anki-Deck.</string>
     <string name="cards_no_match">Keine Karte passt zu deiner Suche.</string>
     <string name="cards_new_title">Neue Karte</string>
     <string name="cards_edit_title">Karte bearbeiten</string>
@@ -34,27 +34,27 @@
     <string name="cards_import_zip_done">Importiert: %1$d neu, %2$d aktualisiert, %3$d gelöscht.</string>
 
     <string name="cards_import_anki">Aus Anki importieren</string>
-    <string name="cards_import_anki_sub">Ein .apkg-/.colpkg-Paket oder ein Text-Export (.txt, .tsv, .csv). Erstes Feld = Vorderseite, zweites Feld = Rückseite.</string>
+    <string name="cards_import_anki_sub">.apkg, .colpkg oder Text (.txt, .tsv, .csv). Feld 1 = Vorderseite, Feld 2 = Rückseite.</string>
     <string name="cards_anki_preview">%1$d neue Karten aus „%2$s“.</string>
     <string name="cards_anki_preview_nodeck">%1$d neue Karten.</string>
     <string name="cards_anki_duplicates">%1$d Duplikate werden übersprungen.</string>
     <string name="cards_anki_confirm">%1$d Karten importieren</string>
     <string name="cards_anki_done">%1$d Karten importiert.</string>
     <string name="cards_anki_nothing">In dieser Datei wurden keine neuen Karten gefunden.</string>
-    <string name="cards_anki_legacy">Dieses Paket nutzt das neue Anki-Format, das hier nicht gelesen werden kann. Wähle in Anki Datei → Exportieren, Format „Anki-Stapelpaket (.apkg)“, setze den Haken bei „Ältere Anki-Versionen unterstützen“ (Support older Anki versions) und importiere diese Datei.</string>
+    <string name="cards_anki_legacy">Dieses Paket nutzt das neue Anki-Format. In Anki: Datei → Exportieren, „Anki-Stapelpaket (.apkg)“, Haken bei „Ältere Anki-Versionen unterstützen“ (Support older Anki versions), dann diese Datei importieren.</string>
     <string name="cards_anki_not_anki">Diese Datei ist weder ein Anki-Paket noch ein Anki-Text-Export.</string>
 
     <string name="cards_section_github">GITHUB</string>
     <string name="cards_sync">Mit GitHub synchronisieren</string>
-    <string name="cards_sync_sub">Speichert deine Karten in user/cards.json deines Inhalts-Repos und führt Änderungen in beide Richtungen zusammen.</string>
-    <string name="cards_sync_disabled">Speichere zuerst unter Einstellungen → Inhalte einen GitHub-Token. Für deine Karten braucht er die Berechtigung „Contents: Read and write“.</string>
+    <string name="cards_sync_sub">Speichert deine Karten in user/cards.json deines Repos, Abgleich in beide Richtungen.</string>
+    <string name="cards_sync_disabled">Speichere zuerst unter Einstellungen → Inhalte einen GitHub-Token mit „Contents: Read and write“.</string>
     <string name="cards_sync_no_token">Kein GitHub-Token gespeichert.</string>
     <string name="cards_sync_done">Aktuell · %1$d neu, %2$d aktualisiert, %3$d gelöscht · %4$d Karten.</string>
     <string name="cards_sync_done_pushed">Synchronisiert und hochgeladen · %1$d neu, %2$d aktualisiert, %3$d gelöscht · %4$d Karten.</string>
     <string name="cards_sync_err_token">Der GitHub-Token ist ungültig oder abgelaufen.</string>
-    <string name="cards_sync_err_forbidden">Kein Schreibzugriff. Der Token braucht die Berechtigung „Contents: Read and write“ für das Inhalts-Repo.</string>
+    <string name="cards_sync_err_forbidden">Kein Schreibzugriff. Der Token braucht „Contents: Read and write“.</string>
     <string name="cards_sync_err_not_found">Repo %1$s oder Branch %2$s nicht gefunden (oder der Token hat keinen Zugriff).</string>
-    <string name="cards_sync_err_conflict">Die Datei wurde gleichzeitig auf GitHub geändert. Bitte noch einmal versuchen.</string>
+    <string name="cards_sync_err_conflict">Die Datei hat sich auf GitHub geändert. Bitte noch einmal versuchen.</string>
     <string name="cards_sync_err_invalid">user/cards.json auf GitHub ist ungültig.</string>
     <string name="cards_sync_err_offline">Keine Verbindung zu GitHub.</string>
     <string name="cards_sync_err_http">GitHub antwortet mit Fehler %1$d.</string>

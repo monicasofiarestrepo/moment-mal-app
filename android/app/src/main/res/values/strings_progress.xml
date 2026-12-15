@@ -3,7 +3,7 @@
     <string name="cardmenu_mute">Mute</string>
     <string name="cardmenu_mute_sub">Don\'t show this card again</string>
     <string name="cardmenu_info">Info</string>
-    <string name="cardmenu_muted_toast">Card muted. You can bring it back in Mixed study → Progress.</string>
+    <string name="cardmenu_muted_toast">Card muted. Bring it back in Mixed study → Progress.</string>
     <string name="cardinfo_title">Card info</string>
     <string name="cardinfo_close">Close</string>
     <string name="cardinfo_topic">Topic</string>
@@ -31,7 +31,7 @@
     <string name="progress_header">PROGRESS</string>
     <string name="progress_learned">%1$d of %2$d cards consolidated or mastered</string>
     <string name="progress_retire_header">RETIRE CARDS</string>
-    <string name="progress_retire_hint">After this many correct answers a card stops appearing in that form. Retired in both forms, it stops appearing at all. In a blocked-app challenge, if nothing else is left, retired and muted cards come back so the challenge still counts.</string>
+    <string name="progress_retire_hint">After this many correct answers a card stops appearing in that form; retired in both, it stops entirely. If a challenge runs out of cards, retired and muted ones come back.</string>
     <string name="progress_retire_quiz">As a quiz</string>
     <string name="progress_retire_card">As a flashcard</string>
     <string name="progress_retire_never">Never: keeps appearing</string>
@@ -39,11 +39,11 @@
     <string name="progress_less">Fewer</string>
     <string name="progress_more">More</string>
     <string name="progress_muted_title">Muted cards (%1$d)</string>
-    <string name="progress_muted_sub">Tap to see them and bring any back</string>
+    <string name="progress_muted_sub">Tap to see and bring them back</string>
     <string name="progress_muted_empty">Long-press a card while studying to mute it</string>
     <string name="progress_unmute">Bring back</string>
     <string name="progress_my_cards">My cards</string>
-    <string name="progress_my_cards_sub">Write your own cards, import from Anki, export or sync</string>
+    <string name="progress_my_cards_sub">Write, import from Anki, export or sync</string>
     <plurals name="progress_retire_after">
         <item quantity="one">after %d correct answer</item>
         <item quantity="other">after %d correct answers</item>

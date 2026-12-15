@@ -44,7 +44,7 @@
     <string name="main_no_answers">aún sin respuestas</string>
     <string name="main_learned_of">%1$d de %2$d consolidadas</string>
     <string name="main_baseline_title">Valor de referencia «antes»</string>
-    <string name="main_baseline_text">¿Cuánto tiempo pasabas al día en estas apps antes de Moment mal? Con eso se calcula el tiempo ahorrado.</string>
+    <string name="main_baseline_text">¿Cuánto tiempo pasabas al día en estas apps antes? Con eso calculamos lo ahorrado.</string>
     <string name="main_less">menos</string>
     <string name="main_more">más</string>
     <string name="main_per_day">Ø %1$s / día</string>
@@ -52,7 +52,7 @@
     <string name="main_compute">Calcular con datos de uso</string>
     <string name="main_allow_compute">Permitir datos de uso y calcular</string>
     <string name="main_content">Contenido</string>
-    <string name="main_content_intro">Las tarjetas vienen de tu repo privado de GitHub. Los cambios se cargan a diario (y al abrir la app). Tu progreso se conserva mientras los IDs no cambien.</string>
+    <string name="main_content_intro">Las tarjetas vienen de tu repo privado de GitHub y se actualizan a diario. Tu progreso se mantiene si los IDs no cambian.</string>
     <string name="main_version">Versión %1$s</string>
     <string name="main_last_checked">Última comprobación: %1$s</string>
     <string name="main_never_synced">Nunca sincronizado</string>
@@ -65,13 +65,13 @@
     <string name="main_github_token">Token de GitHub</string>
     <string name="main_save_sync">Guardar y sincronizar</string>
     <string name="main_create_token">Crear un token</string>
-    <string name="main_token_help">GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.\nRepository access: Only select repositories → %1$s\nPermissions → Repository → Contents: Read-only. Cópialo y pégalo aquí. Se guarda cifrado.</string>
+    <string name="main_token_help">GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.\nRepository access: Only select repositories → %1$s\nPermissions → Repository → Contents: Read-only. Pégalo aquí, se guarda cifrado.</string>
     <string name="main_open_page">Abrir página</string>
     <string name="main_backup">Copia de seguridad</string>
-    <string name="main_backup_intro">Guarda todo tu progreso (tarjetas, respuestas, uso, ajustes) en un archivo JSON. Automáticamente cada semana en Download/%1$s; se conservan las últimas 4.</string>
+    <string name="main_backup_intro">Guarda todo tu progreso en un archivo JSON. Copia automática semanal en Download/%1$s (se guardan las últimas 4).</string>
     <string name="main_export">Exportar progreso</string>
     <string name="main_import">Importar</string>
-    <string name="main_import_text">Reemplaza por completo tu progreso actual con el archivo.</string>
+    <string name="main_import_text">Reemplaza todo tu progreso actual con el archivo.</string>
     <string name="main_choose_file">Elegir archivo</string>
     <string name="main_really_replace">¿Seguro que quieres reemplazarlo todo?</string>
     <string name="main_yes_restore">Sí, restaurar</string>

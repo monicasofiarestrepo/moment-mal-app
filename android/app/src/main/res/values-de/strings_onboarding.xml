@@ -10,63 +10,63 @@
     <string name="onb_finish">Fertig</string>
 
     <string name="onb_settings_row_title">Ersteinrichtung wiederholen</string>
-    <string name="onb_settings_row_sub">Berechtigungen, Apps, Zeiten und Lernen noch einmal durchgehen, ausgehend von deinen aktuellen Einstellungen</string>
+    <string name="onb_settings_row_sub">Berechtigungen, Apps, Zeiten und Themen neu</string>
 
     <string name="onb_welcome_title">Willkommen bei Moment mal</string>
-    <string name="onb_welcome_text">Moment mal stellt ein kurzes Karteikarten-Quiz vor die Apps und Websites, die dir Zeit rauben. Ein paar Fragen beantworten, und die App öffnet sich wie gewohnt, für eine Weile. So lernst du etwas, statt auf Autopilot zu scrollen.</string>
+    <string name="onb_welcome_text">Ein kurzes Quiz vor den Apps, die dir Zeit rauben. Lernen statt scrollen.</string>
     <string name="onb_welcome_point1_title">Eine Pause, keine Mauer</string>
-    <string name="onb_welcome_point1_text">Du kommst immer rein. Du hältst nur vorher kurz inne und entscheidest, ob du wirklich willst.</string>
+    <string name="onb_welcome_point1_text">Du kommst immer rein, nur mit kurzer Pause.</string>
     <string name="onb_welcome_point2_title">Lernen in kleinen Häppchen</string>
-    <string name="onb_welcome_point2_text">Die Fragen kommen aus deinen Themen, und was dir schwerfällt, kommt öfter wieder.</string>
+    <string name="onb_welcome_point2_text">Was dir schwerfällt, kommt öfter wieder.</string>
     <string name="onb_welcome_point3_title">Du machst die Regeln</string>
-    <string name="onb_welcome_point3_text">Welche Apps, wie viele Fragen, wie lange sie offen bleiben: All das wählst du in den nächsten Schritten.</string>
-    <string name="onb_welcome_skip_hint">Jeder Schritt hat sinnvolle Voreinstellungen. Du kannst also alles überspringen und später in den Einstellungen ändern.</string>
+    <string name="onb_welcome_point3_text">Apps, Fragen, Zeiten: du entscheidest.</string>
+    <string name="onb_welcome_skip_hint">Alles lässt sich später ändern.</string>
 
-    <string name="onb_perm_title">Lass Moment mal seine Arbeit machen</string>
-    <string name="onb_perm_intro">Damit Moment mal merkt, wenn du eine blockierte App öffnest, braucht es ein paar Berechtigungen von Android. Bei jedem Punkt siehst du, ob er schon erledigt ist; der Knopf bringt dich direkt zur richtigen Seite.</string>
-    <string name="onb_perm_ready">Der Schutz ist aktiv. Moment mal merkt, wenn du eine blockierte App öffnest.</string>
-    <string name="onb_perm_needed">Ohne die Bedienungshilfe wird nichts blockiert.</string>
+    <string name="onb_perm_title">Lass Moment mal arbeiten</string>
+    <string name="onb_perm_intro">Moment mal braucht ein paar Android-Berechtigungen. Jeder Knopf führt dich zur richtigen Seite.</string>
+    <string name="onb_perm_ready">Der Schutz ist aktiv.</string>
+    <string name="onb_perm_needed">Ohne Bedienungshilfe wird nichts blockiert.</string>
     <string name="onb_perm_usage_title">Nutzungszugriff (optional)</string>
-    <string name="onb_perm_usage_text">Nur für deine Statistik: Damit vergleicht Moment mal deine Bildschirmzeit mit den zwei Wochen vor der Installation. Das Blockieren funktioniert auch ohne.</string>
+    <string name="onb_perm_usage_text">Nur für die Statistik: vergleicht mit deiner Bildschirmzeit vorher. Zum Blockieren nicht nötig.</string>
     <string name="onb_perm_usage_action">Nutzungszugriff öffnen</string>
-    <string name="onb_perm_later">All das findest du später unter Einstellungen → Schutz einrichten.</string>
+    <string name="onb_perm_later">Auch unter Einstellungen → Schutz einrichten.</string>
 
     <string name="onb_apps_title">Wobei möchtest du innehalten?</string>
-    <string name="onb_apps_intro">Schalte die Apps ein, die dich am meisten Zeit kosten. Die beliebtesten sind schon ausgewählt; schalte aus, was nicht blockiert werden soll.</string>
+    <string name="onb_apps_intro">Wähle die Apps, die dich am meisten Zeit kosten. Beliebte sind schon an.</string>
     <string name="onb_apps_web_title">Auch ihre Websites blockieren</string>
-    <string name="onb_apps_web_on">Blockierst du Instagram, ist auch instagram.com im Browser blockiert, und so bei jeder bekannten App. Kein bequemer Umweg.</string>
-    <string name="onb_apps_web_off">Nur die Apps werden blockiert. Websites kannst du unten von Hand hinzufügen.</string>
-    <string name="onb_apps_strict_note">Der strenge Modus ist an: Eine App oder Website freizugeben kostet %1$d Fragen und gilt erst ab morgen.</string>
+    <string name="onb_apps_web_on">Blockierst du Instagram, ist auch instagram.com blockiert, und so weiter. Kein Umweg.</string>
+    <string name="onb_apps_web_off">Nur die Apps. Websites kannst du unten hinzufügen.</string>
+    <string name="onb_apps_strict_note">Strenger Modus: Freigeben kostet %1$d Fragen und gilt ab morgen.</string>
 
     <string name="onb_free_title">Freie Zeit nach dem Quiz</string>
-    <string name="onb_free_intro">Wenn du die Fragen beantwortet hast, bleibt die App eine Weile offen. Ist die Zeit um, fragt Moment mal wieder.</string>
-    <string name="onb_free_per_question">Gerade nutzt du „Minuten pro Frage“: Jede Antwort bringt %1$d Min. Diese Zeiten gelten also erst, wenn du das im nächsten Schritt ausschaltest.</string>
+    <string name="onb_free_intro">Nach dem Quiz bleibt die App eine Weile offen, dann fragt sie wieder.</string>
+    <string name="onb_free_per_question">Du nutzt „Minuten pro Frage“ (%1$d Min. pro Antwort). Diese Zeiten gelten nur, wenn du das im nächsten Schritt ausschaltest.</string>
     <string name="onb_free_all_header">FÜR ALLES GLEICH</string>
     <string name="onb_free_all_value">%1$s frei</string>
-    <string name="onb_free_all_apply">Für alle blockierten Apps und Websites übernehmen</string>
-    <string name="onb_free_all_applied">Erledigt: Alle Apps und Websites nutzen diese Zeit</string>
+    <string name="onb_free_all_apply">Für alle übernehmen</string>
+    <string name="onb_free_all_applied">Erledigt: Alle nutzen diese Zeit</string>
     <string name="onb_free_each_header">PRO APP ODER WEBSITE</string>
-    <string name="onb_free_each_hint">Tippe auf eine Zeit, um einer App einen eigenen Wert zu geben, z. B. mehr für lange Videos, weniger für endlose Feeds.</string>
-    <string name="onb_free_none">Noch ist nichts blockiert. Geh einen Schritt zurück, um Apps auszuwählen.</string>
+    <string name="onb_free_each_hint">Tippe auf eine Zeit, um sie nur für diese App zu ändern.</string>
+    <string name="onb_free_none">Noch nichts blockiert. Geh einen Schritt zurück und wähle Apps.</string>
 
     <string name="onb_session_title">So funktioniert das Quiz</string>
-    <string name="onb_session_intro">Hier legst du fest, wie viele Fragen eine App kostet. Innerhalb deiner Tageszeit bleibt es günstig, darüber hinaus wird es teurer.</string>
-    <string name="onb_session_unlock_header">JEDES MAL, WENN DU EINE BLOCKIERTE APP ÖFFNEST</string>
-    <string name="onb_session_unlock_hint">Eine kurze Runde Fragen. Statt einer festen freien Zeit kannst du dir auch Minuten pro Antwort verdienen.</string>
+    <string name="onb_session_intro">Wie viele Fragen eine App kostet. Mehr, wenn du über deiner Tageszeit bist.</string>
+    <string name="onb_session_unlock_header">BEIM ÖFFNEN EINER GESPERRTEN APP</string>
+    <string name="onb_session_unlock_hint">Eine kurze Runde. Oder Minuten pro Antwort verdienen.</string>
     <string name="onb_session_limits_header">DEINE TAGESZEIT</string>
-    <string name="onb_session_limits_hint">Wie lange du täglich in diesen Apps verbringen möchtest: pro App und insgesamt.</string>
+    <string name="onb_session_limits_hint">Wie lange du täglich in diesen Apps sein willst: pro App und insgesamt.</string>
     <string name="onb_session_over_header">WENN DU DARÜBER BIST</string>
-    <string name="onb_session_over_hint">Nach deiner Tageszeit wird das Quiz länger, und es wächst jedes Mal ein bisschen, wenn du das Limit erneut aufbrauchst.</string>
+    <string name="onb_session_over_hint">Das Quiz wird länger, jedes Mal etwas mehr, wenn du das Limit erneut aufbrauchst.</string>
     <string name="onb_session_strict_header">WIE STRENG</string>
 
     <string name="onb_learn_title">Was du lernst</string>
-    <string name="onb_learn_intro">Wähle, wie oft jedes Thema drankommt und wann eine Karte, die du gut kannst, nicht mehr wiederkommen soll.</string>
-    <string name="onb_learn_retire_default">„Nie“ ist ein guter Anfang: Karten, die du kannst, kommen ohnehin immer seltener.</string>
+    <string name="onb_learn_intro">Wie oft jedes Thema kommt und wann Karten, die du kannst, ausgemustert werden.</string>
+    <string name="onb_learn_retire_default">„Nie“ passt: Karten, die du kannst, kommen eh immer seltener.</string>
 
     <string name="onb_done_title">Alles bereit</string>
     <string name="onb_done_intro">Das ist ab jetzt dein Deal:</string>
     <string name="onb_done_blocking">Blockiert: %1$s und %2$s.</string>
-    <string name="onb_done_later">Du kannst später alles in den Einstellungen ändern oder diese Einrichtung von dort aus wiederholen.</string>
+    <string name="onb_done_later">Du kannst alles in den Einstellungen ändern.</string>
     <string name="onb_language">Sprache ändern</string>
     <string name="onb_language_system">Sprache des Handys</string>
 </resources>

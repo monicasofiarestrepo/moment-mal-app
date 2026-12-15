@@ -3,7 +3,7 @@
     <string name="cardmenu_mute">Stummschalten</string>
     <string name="cardmenu_mute_sub">Diese Karte nicht mehr zeigen</string>
     <string name="cardmenu_info">Info</string>
-    <string name="cardmenu_muted_toast">Karte stummgeschaltet. Du kannst sie unter Gemischt lernen → Fortschritt zurückholen.</string>
+    <string name="cardmenu_muted_toast">Karte stummgeschaltet. Zurückholen unter Gemischt lernen → Fortschritt.</string>
     <string name="cardinfo_title">Karten-Info</string>
     <string name="cardinfo_close">Schließen</string>
     <string name="cardinfo_topic">Thema</string>
@@ -31,7 +31,7 @@
     <string name="progress_header">FORTSCHRITT</string>
     <string name="progress_learned">%1$d von %2$d Karten gefestigt oder gemeistert</string>
     <string name="progress_retire_header">KARTEN AUSMUSTERN</string>
-    <string name="progress_retire_hint">Nach so vielen richtigen Antworten erscheint eine Karte in dieser Form nicht mehr. In beiden Formen ausgemustert, erscheint sie gar nicht mehr. Bei einer gesperrten App kommen ausgemusterte und stummgeschaltete Karten zurück, wenn sonst nichts übrig ist, damit die Aufgabe zählt.</string>
+    <string name="progress_retire_hint">Nach so vielen richtigen Antworten kommt eine Karte in dieser Form nicht mehr, in beiden ausgemustert gar nicht mehr. Fehlen einer Challenge Karten, kommen ausgemusterte und stumme zurück.</string>
     <string name="progress_retire_quiz">Als Quiz</string>
     <string name="progress_retire_card">Als Karteikarte</string>
     <string name="progress_retire_never">Nie: erscheint weiter</string>
@@ -39,11 +39,11 @@
     <string name="progress_less">Weniger</string>
     <string name="progress_more">Mehr</string>
     <string name="progress_muted_title">Stummgeschaltete Karten (%1$d)</string>
-    <string name="progress_muted_sub">Tippen, um sie zu sehen und zurückzuholen</string>
-    <string name="progress_muted_empty">Halte beim Lernen eine Karte gedrückt, um sie stummzuschalten</string>
+    <string name="progress_muted_sub">Tippen zum Ansehen und Zurückholen</string>
+    <string name="progress_muted_empty">Karte beim Lernen gedrückt halten, um sie stummzuschalten</string>
     <string name="progress_unmute">Zurückholen</string>
     <string name="progress_my_cards">Meine Karten</string>
-    <string name="progress_my_cards_sub">Eigene Karten schreiben, aus Anki importieren, exportieren oder synchronisieren</string>
+    <string name="progress_my_cards_sub">Schreiben, aus Anki importieren, exportieren, synchronisieren</string>
     <plurals name="progress_retire_after">
         <item quantity="one">nach %d richtigen Antwort</item>
         <item quantity="other">nach %d richtigen Antworten</item>

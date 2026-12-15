@@ -2,7 +2,7 @@
 <resources>
     <string name="mix_title">Gemischt lernen</string>
     <string name="mix_start">Gemischt lernen starten</string>
-    <string name="mix_start_sub">Alle eingeschalteten Themen, in der Mischung unten</string>
+    <string name="mix_start_sub">Alle aktiven Themen, gemischt wie unten</string>
 
     <string name="mix_deal_header">DEIN AKTUELLER DEAL</string>
     <string name="mix_deal_cd">Dein aktueller Deal: %1$s. %2$s</string>
@@ -12,14 +12,14 @@
     <string name="mix_free_range">Danach bleibt sie %1$s bis %2$s offen, je nach App.</string>
     <string name="mix_over">Über deinem Tageslimit (%1$s in einer App oder %2$s insgesamt): %3$s.</string>
     <string name="mix_over_step">Je weitere %2$s in dieser App (oder %3$s insgesamt): +%1$s.</string>
-    <string name="mix_deal_hint">Änderungen gelten sofort. Beim Ändern wählst du, ob sie nur heute oder ab jetzt gelten.</string>
+    <string name="mix_deal_hint">Änderungen gelten sofort, nur heute oder immer.</string>
     <plurals name="mix_questions">
         <item quantity="one">%d Frage</item>
         <item quantity="other">%d Fragen</item>
     </plurals>
 
     <string name="mix_topics_header">WIE OFT JEDES THEMA KOMMT</string>
-    <string name="mix_topics_hint">Gilt fürs gemischte Lernen und für die Fragen vor einer gesperrten App.</string>
+    <string name="mix_topics_hint">Fürs gemischte Lernen und das Quiz vor einer App.</string>
     <string name="mix_level_off">Aus</string>
     <string name="mix_level_less">Weniger</string>
     <string name="mix_level_normal">Normal</string>

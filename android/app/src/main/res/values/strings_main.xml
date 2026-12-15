@@ -44,7 +44,7 @@
     <string name="main_no_answers">no answers yet</string>
     <string name="main_learned_of">%1$d of %2$d solid</string>
     <string name="main_baseline_title">“Before” baseline</string>
-    <string name="main_baseline_text">How much time did you spend in these apps per day before Moment mal? Time saved is calculated from this.</string>
+    <string name="main_baseline_text">How long a day did you spend in these apps before? Time saved is based on this.</string>
     <string name="main_less">less</string>
     <string name="main_more">more</string>
     <string name="main_per_day">avg %1$s / day</string>
@@ -52,7 +52,7 @@
     <string name="main_compute">Calculate from usage data</string>
     <string name="main_allow_compute">Allow usage data &amp; calculate</string>
     <string name="main_content">Content</string>
-    <string name="main_content_intro">Cards come from your private GitHub repo. Changes there are loaded daily (and when you open the app). Your progress is kept as long as the IDs stay the same.</string>
+    <string name="main_content_intro">Cards come from your private GitHub repo and update daily. Progress is kept as long as IDs stay the same.</string>
     <string name="main_version">Version %1$s</string>
     <string name="main_last_checked">Last checked: %1$s</string>
     <string name="main_never_synced">Never synced</string>
@@ -65,13 +65,13 @@
     <string name="main_github_token">GitHub token</string>
     <string name="main_save_sync">Save &amp; sync</string>
     <string name="main_create_token">Create a token</string>
-    <string name="main_token_help">GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.\nRepository access: Only select repositories → %1$s\nPermissions → Repository → Contents: Read-only. Copy it and paste it here. It\'s stored encrypted.</string>
+    <string name="main_token_help">GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.\nRepository access: Only select repositories → %1$s\nPermissions → Repository → Contents: Read-only. Paste it here, it is stored encrypted.</string>
     <string name="main_open_page">Open page</string>
     <string name="main_backup">Backup</string>
-    <string name="main_backup_intro">Saves all your progress (cards, answers, usage, settings) as one JSON file. Automatically every week in Download/%1$s – the last 4 are kept.</string>
+    <string name="main_backup_intro">Saves all your progress as one JSON file. Automatic every week in Download/%1$s (last 4 kept).</string>
     <string name="main_export">Export progress</string>
     <string name="main_import">Import</string>
-    <string name="main_import_text">Completely replaces your current progress with the file.</string>
+    <string name="main_import_text">Replaces all your current progress with the file.</string>
     <string name="main_choose_file">Choose file</string>
     <string name="main_really_replace">Really replace everything?</string>
     <string name="main_yes_restore">Yes, restore</string>

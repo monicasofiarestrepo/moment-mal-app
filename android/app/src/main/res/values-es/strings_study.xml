@@ -28,10 +28,10 @@
     <string name="challenge_note_in_notifications">También está en tus notificaciones.</string>
     <string name="challenge_notes_channel">Notas</string>
     <string name="challenge_note_title">Querías:</string>
-    <string name="challenge_admin_explanation">Protección contra desinstalar rápido: para quitar Moment mal primero tienes que desactivar esto aquí, y en modo estricto eso cuesta %1$d preguntas.</string>
+    <string name="challenge_admin_explanation">Para desinstalar Moment mal primero hay que desactivar esto aquí, y en modo estricto cuesta %1$d preguntas.</string>
     <string name="challenge_protection_channel">Protección</string>
     <string name="challenge_protection_off_title">Moment mal está apagado</string>
-    <string name="challenge_protection_off_text">El servicio de accesibilidad está desactivado: Instagram y compañía están libres ahora.</string>
+    <string name="challenge_protection_off_text">La accesibilidad está desactivada: Instagram y compañía están libres.</string>
     <string name="study_all_done">Todo repasado.</string>
     <string name="study_nothing_due">Por ahora no hay nada pendiente.</string>
     <string name="study_finish">Listo</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="topics_pitch_title">Erstelle deine eigenen Karten</string>
-    <string name="topics_pitch_text">Lerne, was dir wichtig ist: Kunstgeschichte, Chemie, deine nächste Prüfung. Jedes Thema wird ein eigener Stapel und kommt in deinen Challenges vor.</string>
+    <string name="topics_pitch_text">Lerne, was dir wichtig ist. Jedes Thema ist ein Stapel und kommt in deinen Challenges vor.</string>
     <string name="topics_pitch_cta">Loslegen</string>
     <string name="topics_start_summary">%1$s · %2$s</string>
     <string name="topics_manage">Verwalten</string>
@@ -29,7 +29,7 @@
     <string name="topics_cards_due">%1$s · %2$d fällig</string>
     <string name="topics_cd_card">%1$s, %2$s. Öffnen</string>
     <string name="topics_empty_title">Deine Karten, deine Themen</string>
-    <string name="topics_empty_text">Lege ein Thema an, zum Beispiel „Kunstgeschichte“ oder „Chemie“, und schreib deine erste Karte: vorne die Frage, hinten die Antwort. Jedes Thema ist ein eigener Stapel: lerne es einzeln oder misch es in deine Challenges. Du kannst auch einen Anki-Stapel importieren.</string>
+    <string name="topics_empty_text">Leg ein Thema an, z. B. „Chemie“, und schreib deine erste Karte: vorne Frage, hinten Antwort. Oder importiere einen Anki-Stapel.</string>
     <string name="topics_empty_topic">Noch keine Karten in diesem Thema. Schreib die erste.</string>
     <string name="topics_anki_target">Importieren nach</string>
     <string name="topics_anki_new">Neues Thema „%1$s“</string>

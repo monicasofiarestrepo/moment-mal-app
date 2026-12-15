@@ -28,10 +28,10 @@
     <string name="challenge_note_in_notifications">It\'s also in your notifications.</string>
     <string name="challenge_notes_channel">Notes</string>
     <string name="challenge_note_title">You wanted to:</string>
-    <string name="challenge_admin_explanation">Protection against quick uninstalling: to remove Moment mal you first have to switch this off here – and in strict mode that costs %1$d questions.</string>
+    <string name="challenge_admin_explanation">To uninstall Moment mal, first switch this off here – in strict mode that costs %1$d questions.</string>
     <string name="challenge_protection_channel">Protection</string>
     <string name="challenge_protection_off_title">Moment mal is off</string>
-    <string name="challenge_protection_off_text">The accessibility service is off – Instagram &amp; co. are open right now.</string>
+    <string name="challenge_protection_off_text">Accessibility is off – Instagram &amp; co. are open.</string>
     <string name="study_all_done">All reviewed.</string>
     <string name="study_nothing_due">Nothing else is due for now.</string>
     <string name="study_finish">Done</string>

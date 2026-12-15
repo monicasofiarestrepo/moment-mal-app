@@ -2,7 +2,7 @@
 <resources>
     <string name="mix_title">Estudio mixto</string>
     <string name="mix_start">Empezar estudio mixto</string>
-    <string name="mix_start_sub">Todos los temas activos, con la mezcla de abajo</string>
+    <string name="mix_start_sub">Todos los temas activos, con esta mezcla</string>
 
     <string name="mix_deal_header">TU TRATO ACTUAL</string>
     <string name="mix_deal_cd">Tu trato actual: %1$s. %2$s</string>
@@ -12,14 +12,14 @@
     <string name="mix_free_range">Después queda abierta entre %1$s y %2$s, según la app.</string>
     <string name="mix_over">Si pasas tu límite de hoy (%1$s en una app o %2$s en total): %3$s.</string>
     <string name="mix_over_step">Por cada %2$s más en esa app (o %3$s más en total): +%1$s.</string>
-    <string name="mix_deal_hint">Los cambios se aplican al instante. Al cambiar un valor eliges si vale solo hoy o desde ahora.</string>
+    <string name="mix_deal_hint">Los cambios aplican al instante, solo hoy o siempre.</string>
     <plurals name="mix_questions">
         <item quantity="one">%d pregunta</item>
         <item quantity="other">%d preguntas</item>
     </plurals>
 
     <string name="mix_topics_header">CON QUÉ FRECUENCIA SALE CADA TEMA</string>
-    <string name="mix_topics_hint">Vale para el estudio mixto y para las preguntas antes de una app bloqueada.</string>
+    <string name="mix_topics_hint">Para el estudio mixto y el quiz antes de una app.</string>
     <string name="mix_level_off">Apagado</string>
     <string name="mix_level_less">Menos</string>
     <string name="mix_level_normal">Normal</string>
