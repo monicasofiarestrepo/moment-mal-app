@@ -2,6 +2,7 @@ package app.momentmal.session
 
 import app.momentmal.content.BiCard
 import app.momentmal.content.CardDef
+import app.momentmal.content.DeckRef
 import app.momentmal.content.Catalog
 import app.momentmal.content.Flashcard
 import app.momentmal.content.Lang
@@ -13,6 +14,7 @@ import app.momentmal.srs.Fsrs
 import app.momentmal.srs.Mastery
 import app.momentmal.srs.Rating
 import app.momentmal.srs.SrsState
+import app.momentmal.study.TopicWeightRules
 import kotlin.random.Random
 
 sealed interface SessionMode {
@@ -67,6 +69,11 @@ class SessionEngine(
     private val clock: () -> Long = System::currentTimeMillis,
     /** Shown first, so a question left open comes back until it's answered or skipped. */
     private var resume: OpenQuestion? = null,
+    /**
+     * Topic frequency per deck id (user overrides from [app.momentmal.study.TopicWeights]);
+     * missing = manifest weight. Weight 0 = the topic is left out of weighted (mixed / challenge) picks.
+     */
+    private val deckWeights: Map<String, Double> = emptyMap(),
 ) {
     private val states = initialStates.toMutableMap()
     private val usedNotes = mutableSetOf<String>()
@@ -107,6 +114,8 @@ class SessionEngine(
         val card = catalog.byId[r.cardId] ?: return null
         val m = mode
         if (m is SessionMode.Direct && m.deckId != null && card.deckId != m.deckId) return null
+        // a topic switched off since then doesn't come back in mixed sessions / challenges
+        if ((m !is SessionMode.Direct || m.deckId == null) && deckWeights[card.deckId] == 0.0) return null
         return make(card, mcq = r.mcq, repeat = false, forcedLang = r.lang)
             ?: make(card, mcq = false, repeat = false, forcedLang = r.lang)
     }
@@ -154,14 +163,23 @@ class SessionEngine(
 
     // ------------------------------------------------------------------
 
+    private fun weightOf(d: DeckRef) = deckWeights[d.id] ?: d.weight
+
     private fun deckOrder(): List<String> {
         val m = mode
         if (m is SessionMode.Direct && m.deckId != null) return listOf(m.deckId)
-        val decks = catalog.decks.filter { !catalog.byDeck[it.id].isNullOrEmpty() }
-        val total = decks.sumOf { it.weight }
-        var roll = rnd.nextDouble() * total
-        val first = decks.firstOrNull { roll -= it.weight; roll < 0 } ?: decks.last()
-        return listOf(first.id) + decks.filter { it.id != first.id }.shuffled(rnd).map { it.id }
+        val withCards = catalog.decks.filter { !catalog.byDeck[it.id].isNullOrEmpty() }
+        if (withCards.isEmpty()) return emptyList()
+        val enabled = withCards.filter { weightOf(it) > 0 }
+        // Safety net: if every topic with cards is switched off, fall back to the manifest weights.
+        val decks = enabled.ifEmpty { withCards }
+        val weights = if (enabled.isEmpty()) decks.map { it.weight } else decks.map { weightOf(it) }
+        val i = TopicWeightRules.pick(weights, rnd.nextDouble())
+        val first = if (i >= 0) decks[i] else decks.last()
+        val order = listOf(first.id) + decks.filter { it.id != first.id }.shuffled(rnd).map { it.id }
+        // A challenge must never end early because the chosen topics ran out of cards:
+        // switched-off topics are only used as a last resort there.
+        return if (m is SessionMode.Challenge) order + (withCards - decks.toSet()).map { it.id } else order
     }
 
     private fun pickFresh(): SessionItem? {

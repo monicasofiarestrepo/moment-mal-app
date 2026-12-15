@@ -89,7 +89,14 @@ class StartViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 @Composable
-fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onStats: () -> Unit, vm: StartViewModel = viewModel()) {
+fun StartScreen(
+    onStudy: (deckId: String?) -> Unit,
+    onSettings: () -> Unit,
+    onStats: () -> Unit,
+    /** Opens the mixed-study hub (start button, current deal, topic frequency). Default until wired: start right away. */
+    onMixed: () -> Unit = { onStudy(null) },
+    vm: StartViewModel = viewModel(),
+) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val hour = LocalTime.now().hour
     val greeting = when {
@@ -138,14 +145,14 @@ fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onSt
 
         Spacer(Modifier.height(4.dp))
 
-        // Mixed session (same weights as the blocker: 70/15/15)
+        // Mixed study hub (topic weights are shared with the blocker challenge)
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
                 .background(MM.Sage.copy(alpha = 0.14f))
                 .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
-                .clickable { onStudy(null) }
+                .clickable(onClick = onMixed)
                 .padding(20.dp),
         ) {
             Column {

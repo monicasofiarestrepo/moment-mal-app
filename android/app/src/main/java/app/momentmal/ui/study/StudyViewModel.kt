@@ -13,6 +13,7 @@ import app.momentmal.session.SessionItem
 import app.momentmal.session.SessionMode
 import app.momentmal.srs.Mastery
 import app.momentmal.srs.Rating
+import app.momentmal.study.TopicWeights
 import app.momentmal.ui.start.startOfToday
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +49,11 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
             val (catalog, presenter) = c.content()
             val states = c.db.cardStates().all().associateBy { it.cardId }
             val newToday = c.db.cardStates().newSince(startOfToday())
-            engine = SessionEngine(catalog, presenter, c.fsrs, states, mode, newToday, resume = OpenQuestionStore.load(app))
+            val weights = TopicWeights(app).effective(catalog.decks.associate { it.id to it.weight })
+            engine = SessionEngine(
+                catalog, presenter, c.fsrs, states, mode, newToday,
+                resume = OpenQuestionStore.load(app), deckWeights = weights,
+            )
             sessionId = c.db.sessions().insert(
                 SessionEntity(
                     origin = origin, deckId = (mode as? SessionMode.Direct)?.deckId,
