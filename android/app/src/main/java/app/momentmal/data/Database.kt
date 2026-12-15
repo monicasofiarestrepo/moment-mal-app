@@ -192,8 +192,8 @@ abstract class UsageDao {
 }
 
 @Database(
-    entities = [CardStateEntity::class, ReviewLogEntity::class, SessionEntity::class, UsageDayEntity::class],
-    version = 2,
+    entities = [CardStateEntity::class, ReviewLogEntity::class, SessionEntity::class, UsageDayEntity::class, UserCardEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -201,6 +201,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun reviews(): ReviewLogDao
     abstract fun sessions(): SessionDao
     abstract fun usage(): UsageDao
+    abstract fun userCards(): UserCardDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -212,9 +213,21 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** 2 → 3: the user's own flashcards ("Meine Karten"). */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `user_card` (`id` TEXT NOT NULL, `front` TEXT NOT NULL, `back` TEXT NOT NULL, " +
+                        "`notes` TEXT, `tags` TEXT NOT NULL, `source` TEXT, `createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `deleted` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_card_updatedAt` ON `user_card` (`updatedAt`)")
+            }
+        }
+
         fun create(context: Context) =
             Room.databaseBuilder(context, AppDatabase::class.java, "momentmal.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

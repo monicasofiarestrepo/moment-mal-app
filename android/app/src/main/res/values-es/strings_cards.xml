@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cards_deck_name">Mis tarjetas</string>
+    <string name="cards_title">Mis tarjetas</string>
+    <string name="cards_search">Buscar</string>
+    <string name="cards_count">%1$d tarjetas</string>
+    <string name="cards_count_filtered">%1$d de %2$d tarjetas</string>
+    <string name="cards_add">Nueva tarjeta</string>
+    <string name="cards_empty">Aún no tienes tarjetas. Escribe la primera o importa un mazo de Anki. Tus tarjetas aparecen en las sesiones y en los desafíos como cualquier otro tema.</string>
+    <string name="cards_no_match">Ninguna tarjeta coincide con tu búsqueda.</string>
+    <string name="cards_new_title">Nueva tarjeta</string>
+    <string name="cards_edit_title">Editar tarjeta</string>
+    <string name="cards_front">Anverso (pregunta)</string>
+    <string name="cards_back">Reverso (respuesta)</string>
+    <string name="cards_notes">Notas (opcional)</string>
+    <string name="cards_tags">Etiquetas (opcional, separadas por comas)</string>
+    <string name="cards_save">Guardar</string>
+    <string name="cards_delete">Eliminar tarjeta</string>
+    <string name="cards_delete_title">¿Eliminar esta tarjeta?</string>
+    <string name="cards_delete_text">Ya no se preguntará. No se puede deshacer.</string>
+    <string name="cards_cancel">Cancelar</string>
+    <string name="cards_need_front_back">El anverso y el reverso son obligatorios.</string>
+    <string name="cards_saved">Tarjeta guardada</string>
+    <string name="cards_deleted">Tarjeta eliminada</string>
+    <string name="cards_source">De %1$s</string>
+    <string name="cards_busy">Procesando…</string>
+    <string name="cards_error">Error: %1$s</string>
+    <string name="cards_file_invalid">No se pudo leer el archivo (%1$s).</string>
+
+    <string name="cards_section_files">EXPORTAR E IMPORTAR</string>
+    <string name="cards_export">Exportar como .zip</string>
+    <string name="cards_export_done">%1$d tarjetas exportadas.</string>
+    <string name="cards_import_zip">Importar .zip</string>
+    <string name="cards_import_zip_done">Importado: %1$d nuevas, %2$d actualizadas, %3$d eliminadas.</string>
+
+    <string name="cards_import_anki">Importar de Anki</string>
+    <string name="cards_import_anki_sub">Un paquete .apkg / .colpkg o una exportación de texto (.txt, .tsv, .csv). Primer campo = anverso, segundo campo = reverso.</string>
+    <string name="cards_anki_preview">%1$d tarjetas nuevas de «%2$s».</string>
+    <string name="cards_anki_preview_nodeck">%1$d tarjetas nuevas.</string>
+    <string name="cards_anki_duplicates">Se omitirán %1$d duplicadas.</string>
+    <string name="cards_anki_confirm">Importar %1$d tarjetas</string>
+    <string name="cards_anki_done">%1$d tarjetas importadas.</string>
+    <string name="cards_anki_nothing">No se encontraron tarjetas nuevas en este archivo.</string>
+    <string name="cards_anki_legacy">Este paquete usa el formato nuevo de Anki, que no se puede leer aquí. En Anki elige Archivo → Exportar, formato «Paquete de mazo de Anki (.apkg)», marca «Compatibilidad con versiones anteriores de Anki» (Support older Anki versions) e importa ese archivo.</string>
+    <string name="cards_anki_not_anki">Este archivo no es un paquete de Anki ni una exportación de texto de Anki.</string>
+
+    <string name="cards_section_github">GITHUB</string>
+    <string name="cards_sync">Sincronizar con GitHub</string>
+    <string name="cards_sync_sub">Guarda tus tarjetas en user/cards.json de tu repositorio de contenido y combina los cambios en ambas direcciones.</string>
+    <string name="cards_sync_disabled">Primero guarda un token de GitHub en Ajustes → Contenido. Para tus tarjetas necesita el permiso «Contents: Read and write».</string>
+    <string name="cards_sync_no_token">No hay ningún token de GitHub guardado.</string>
+    <string name="cards_sync_done">Todo al día · %1$d nuevas, %2$d actualizadas, %3$d eliminadas · %4$d tarjetas.</string>
+    <string name="cards_sync_done_pushed">Sincronizado y subido · %1$d nuevas, %2$d actualizadas, %3$d eliminadas · %4$d tarjetas.</string>
+    <string name="cards_sync_err_token">El token de GitHub no es válido o ha caducado.</string>
+    <string name="cards_sync_err_forbidden">Sin permiso de escritura. El token necesita el permiso «Contents: Read and write» para el repositorio de contenido.</string>
+    <string name="cards_sync_err_not_found">No se encontró el repositorio %1$s o la rama %2$s (o el token no tiene acceso).</string>
+    <string name="cards_sync_err_conflict">El archivo cambió en GitHub al mismo tiempo. Inténtalo de nuevo.</string>
+    <string name="cards_sync_err_invalid">user/cards.json en GitHub no es válido.</string>
+    <string name="cards_sync_err_offline">Sin conexión con GitHub.</string>
+    <string name="cards_sync_err_http">GitHub respondió con el error %1$d.</string>
+</resources>

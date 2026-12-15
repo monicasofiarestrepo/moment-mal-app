@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- My cards (ui/cards, cards/, content/UserDeck) -->
+    <string name="cards_deck_name">My cards</string>
+    <string name="cards_title">My cards</string>
+    <string name="cards_search">Search</string>
+    <string name="cards_count">%1$d cards</string>
+    <string name="cards_count_filtered">%1$d of %2$d cards</string>
+    <string name="cards_add">New card</string>
+    <string name="cards_empty">No cards yet. Write your first one or import a deck from Anki. Your cards are asked in study sessions and challenges like any other topic.</string>
+    <string name="cards_no_match">No card matches your search.</string>
+    <string name="cards_new_title">New card</string>
+    <string name="cards_edit_title">Edit card</string>
+    <string name="cards_front">Front (question)</string>
+    <string name="cards_back">Back (answer)</string>
+    <string name="cards_notes">Notes (optional)</string>
+    <string name="cards_tags">Tags (optional, separated by commas)</string>
+    <string name="cards_save">Save</string>
+    <string name="cards_delete">Delete card</string>
+    <string name="cards_delete_title">Delete this card?</string>
+    <string name="cards_delete_text">It won\'t be asked anymore. This can\'t be undone.</string>
+    <string name="cards_cancel">Cancel</string>
+    <string name="cards_need_front_back">Front and back are required.</string>
+    <string name="cards_saved">Card saved</string>
+    <string name="cards_deleted">Card deleted</string>
+    <string name="cards_source">From %1$s</string>
+    <string name="cards_busy">Working…</string>
+    <string name="cards_error">Error: %1$s</string>
+    <string name="cards_file_invalid">The file couldn\'t be read (%1$s).</string>
+
+    <string name="cards_section_files">EXPORT &amp; IMPORT</string>
+    <string name="cards_export">Export as .zip</string>
+    <string name="cards_export_done">%1$d cards exported.</string>
+    <string name="cards_import_zip">Import .zip</string>
+    <string name="cards_import_zip_done">Imported: %1$d new, %2$d updated, %3$d deleted.</string>
+
+    <string name="cards_import_anki">Import from Anki</string>
+    <string name="cards_import_anki_sub">An .apkg / .colpkg package or a plain-text export (.txt, .tsv, .csv). First field = front, second field = back.</string>
+    <string name="cards_anki_preview">%1$d new cards from \"%2$s\".</string>
+    <string name="cards_anki_preview_nodeck">%1$d new cards.</string>
+    <string name="cards_anki_duplicates">%1$d duplicates will be skipped.</string>
+    <string name="cards_anki_confirm">Import %1$d cards</string>
+    <string name="cards_anki_done">%1$d cards imported.</string>
+    <string name="cards_anki_nothing">No new cards found in this file.</string>
+    <string name="cards_anki_legacy">This package uses the newer Anki format, which can\'t be read here. In Anki choose File → Export, format \"Anki Deck Package (.apkg)\", tick \"Support older Anki versions\" and import that file.</string>
+    <string name="cards_anki_not_anki">This file isn\'t an Anki package or an Anki text export.</string>
+
+    <string name="cards_section_github">GITHUB</string>
+    <string name="cards_sync">Sync with GitHub</string>
+    <string name="cards_sync_sub">Keeps your cards in user/cards.json of your content repo and merges changes in both directions.</string>
+    <string name="cards_sync_disabled">Save a GitHub token under Settings → Content first. For your cards it needs the permission \"Contents: Read and write\".</string>
+    <string name="cards_sync_no_token">No GitHub token saved.</string>
+    <string name="cards_sync_done">Up to date · %1$d new, %2$d updated, %3$d deleted · %4$d cards.</string>
+    <string name="cards_sync_done_pushed">Synced and uploaded · %1$d new, %2$d updated, %3$d deleted · %4$d cards.</string>
+    <string name="cards_sync_err_token">The GitHub token is invalid or expired.</string>
+    <string name="cards_sync_err_forbidden">No write access. The token needs the permission \"Contents: Read and write\" for the content repo.</string>
+    <string name="cards_sync_err_not_found">Repository %1$s or branch %2$s not found (or the token has no access to it).</string>
+    <string name="cards_sync_err_conflict">The file changed on GitHub at the same time. Please try again.</string>
+    <string name="cards_sync_err_invalid">user/cards.json on GitHub isn\'t valid.</string>
+    <string name="cards_sync_err_offline">No connection to GitHub.</string>
+    <string name="cards_sync_err_http">GitHub answered with error %1$d.</string>
+</resources>

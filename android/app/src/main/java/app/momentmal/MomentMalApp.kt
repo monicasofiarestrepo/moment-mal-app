@@ -3,10 +3,12 @@ package app.momentmal
 import android.app.Application
 import android.content.Context
 import app.momentmal.backup.BackupManager
+import app.momentmal.cards.UserCardRepository
 import app.momentmal.blocker.BlockerPrefs
 import app.momentmal.content.Catalog
 import app.momentmal.content.Manifest
 import app.momentmal.content.Presenter
+import app.momentmal.content.UserDeck
 import app.momentmal.data.AppDatabase
 import app.momentmal.srs.Fsrs
 import app.momentmal.stats.StatsPrefs
@@ -39,6 +41,8 @@ class AppContainer(private val context: Context) {
     val sync = SyncManager(context)
     val stats = StatsPrefs(context)
     val backup by lazy { BackupManager(context) }
+    /** The user's own cards ("Meine Karten"); changes rebuild the catalog. */
+    val userCards by lazy { UserCardRepository({ db.userCards() }, onChanged = { invalidateContent() }) }
 
     private val lock = Mutex()
     private var cached: Pair<Catalog, Presenter>? = null
@@ -46,7 +50,9 @@ class AppContainer(private val context: Context) {
     suspend fun content(): Pair<Catalog, Presenter> = lock.withLock {
         cached ?: withContext(Dispatchers.IO) {
             val read = reader()
-            val catalog = runCatching { Catalog.load(read) }.getOrElse { Catalog.load(::readAsset) }
+            val base = runCatching { Catalog.load(read) }.getOrElse { Catalog.load(::readAsset) }
+            val own = runCatching { db.userCards().active().map(UserCardRepository::toCardDef) }.getOrDefault(emptyList())
+            val catalog = UserDeck.extend(base, own, context.getString(R.string.cards_deck_name))
             (catalog to Presenter(catalog)).also { cached = it }
         }
     }
