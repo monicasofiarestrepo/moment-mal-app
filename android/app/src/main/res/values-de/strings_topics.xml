@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topics_pitch_title">Erstelle deine eigenen Karten</string>
+    <string name="topics_pitch_text">Lerne, was dir wichtig ist: Kunstgeschichte, Chemie, deine nächste Prüfung. Jedes Thema wird ein eigener Stapel und kommt in deinen Challenges vor.</string>
+    <string name="topics_pitch_cta">Loslegen</string>
+    <string name="topics_start_summary">%1$d Themen · %2$d Karten</string>
+    <string name="topics_manage">Verwalten</string>
+    <string name="topics_header">DEINE THEMEN</string>
+    <string name="topics_new">Neues Thema</string>
+    <string name="topics_new_inline">+ Neues Thema</string>
+    <string name="topics_new_title">Neues Thema</string>
+    <string name="topics_edit_title">Thema bearbeiten</string>
+    <string name="topics_name">Name</string>
+    <string name="topics_name_hint">z. B. Kunstgeschichte</string>
+    <string name="topics_emoji">Emoji (optional)</string>
+    <string name="topics_create">Erstellen</string>
+    <string name="topics_save">Speichern</string>
+    <string name="topics_edit">Thema bearbeiten</string>
+    <string name="topics_delete">Thema löschen</string>
+    <string name="topics_delete_title">„%1$s“ löschen?</string>
+    <string name="topics_delete_text">Es enthält %1$d Karten. Was soll mit ihnen passieren?</string>
+    <string name="topics_delete_empty">Dieses Thema hat keine Karten.</string>
+    <string name="topics_move_to">Karten nach „%1$s“ verschieben</string>
+    <string name="topics_delete_cards">Karten ebenfalls löschen</string>
+    <string name="topics_deleted">Thema gelöscht</string>
+    <string name="topics_saved">Thema gespeichert</string>
+    <string name="topics_study">Dieses Thema lernen</string>
+    <string name="topics_topic">Thema</string>
+    <string name="topics_cards_due">%1$d Karten · %2$d fällig</string>
+    <string name="topics_cd_card">%1$s, %2$d Karten. Öffnen</string>
+    <string name="topics_empty_title">Deine Karten, deine Themen</string>
+    <string name="topics_empty_text">Lege ein Thema an, zum Beispiel „Kunstgeschichte“ oder „Chemie“, und schreib deine erste Karte: vorne die Frage, hinten die Antwort. Jedes Thema ist ein eigener Stapel: lerne es einzeln oder misch es in deine Challenges. Du kannst auch einen Anki-Stapel importieren.</string>
+    <string name="topics_empty_topic">Noch keine Karten in diesem Thema. Schreib die erste.</string>
+    <string name="topics_anki_target">Importieren nach</string>
+    <string name="topics_anki_new">Neues Thema „%1$s“</string>
+</resources>

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,6 +44,22 @@ import app.momentmal.cards.CardFiles
 import app.momentmal.cards.ImportPreview
 import app.momentmal.container
 import app.momentmal.data.UserCardEntity
+import app.momentmal.data.UserTopicEntity
+import app.momentmal.cards.TopicRules
+import app.momentmal.content.UserDeck
+import app.momentmal.srs.Mastery
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import app.momentmal.ui.study.SecondaryButton
 import app.momentmal.ui.settings.ScreenScaffold
 import app.momentmal.ui.study.PrimaryButton
 import app.momentmal.ui.theme.CardText
@@ -51,27 +69,34 @@ import kotlinx.coroutines.launch
 private const val NEW = "\u0000new"
 
 /**
- * "My cards": list + search, editor, .zip export/import, Anki import and GitHub sync.
- * Self-contained (the editor is shown in place), so it needs a single navigation route.
+ * "My cards": an overview of the user's topics (each its own deck) → a topic's cards with
+ * search → the editor. Also .zip export/import, Anki import and GitHub sync.
+ * Self-contained (topic view and editor are shown in place), so it needs a single navigation route.
+ * [onStudy] starts a session for a deck id (a topic's deck).
  */
 @Composable
-fun MyCardsScreen(onBack: () -> Unit) {
+fun MyCardsScreen(onBack: () -> Unit, onStudy: (deckId: String) -> Unit = {}) {
     val ctx = LocalContext.current
     val c = ctx.container
     val repo = c.userCards
     val files = remember { CardFiles(ctx.applicationContext, repo) }
     val cards by remember { repo.observeActive() }.collectAsState(initial = null)
+    val topicsOrNull by remember { repo.observeTopics() }.collectAsState(initial = null)
+    val states by remember { c.db.cardStates().observeAll() }.collectAsState(initial = emptyList())
     val syncState by c.sync.state.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
 
+    var openTopic by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var listStatus by remember { mutableStateOf<String?>(null) }
     var fileStatus by remember { mutableStateOf<String?>(null) }
     var ankiStatus by remember { mutableStateOf<String?>(null) }
     var ankiPreview by remember { mutableStateOf<ImportPreview?>(null) }
+    var ankiTarget by remember { mutableStateOf<String?>(null) }
     var syncStatus by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var topicDialog by remember { mutableStateOf<TopicDialog?>(null) }
 
     fun act(setStatus: (String?) -> Unit, block: suspend () -> String) {
         if (busy) return
@@ -107,49 +132,87 @@ fun MyCardsScreen(onBack: () -> Unit) {
     }
 
     val all = cards
+    val topicList = topicsOrNull.orEmpty()
+    val defaultName = stringResource(R.string.cards_deck_name)
+    val summaries = remember(all, topicsOrNull, states, defaultName) {
+        if (all == null || topicsOrNull == null) null else summarize(all, topicList, states, defaultName)
+    }
+
     val target = editing
     if (target != null && all != null) {
         val card = if (target == NEW) null else all.firstOrNull { it.id == target }
         if (target == NEW || card != null) {
-            CardEditorScreen(card) { msg -> editing = null; if (msg != null) listStatus = msg }
+            val initial = openTopic ?: (topicList.firstOrNull { it.id == UserDeck.DEFAULT_TOPIC } ?: topicList.firstOrNull())?.id
+            CardEditorScreen(card, topicList, initialTopic = initial) { msg -> editing = null; if (msg != null) listStatus = msg }
             return
         }
         LaunchedEffect(target) { editing = null } // card vanished (e.g. deleted by a sync)
     }
 
+    when (val d = topicDialog) {
+        null -> {}
+        is TopicDialog.Create -> TopicNameDialog(null, onDismiss = { topicDialog = null }) { name, emoji ->
+            topicDialog = null
+            scope.launch {
+                val t = repo.createTopic(name, emoji)
+                listStatus = ctx.getString(R.string.topics_saved)
+                openTopic = t.id
+            }
+        }
+        is TopicDialog.Rename -> TopicNameDialog(d.topic, onDismiss = { topicDialog = null }) { name, emoji ->
+            topicDialog = null
+            scope.launch { repo.renameTopic(d.topic.id, name, emoji); listStatus = ctx.getString(R.string.topics_saved) }
+        }
+        is TopicDialog.Delete -> DeleteTopicDialog(d.summary, topicList.filter { it.id != d.summary.topic.id }, onDismiss = { topicDialog = null }) { moveTo ->
+            topicDialog = null
+            scope.launch {
+                repo.deleteTopic(d.summary.topic.id, moveTo)
+                openTopic = null
+                listStatus = ctx.getString(R.string.topics_deleted)
+            }
+        }
+    }
+
+    val open = openTopic?.let { id -> summaries?.firstOrNull { it.topic.id == id } }
+    if (openTopic != null && summaries != null && open == null) LaunchedEffect(openTopic) { openTopic = null } // topic deleted (e.g. by a sync)
+    if (open != null) {
+        BackHandler { openTopic = null; query = "" }
+        TopicCardsScreen(
+            open, all.orEmpty().filter { TopicRules.effectiveTopic(it, summaries!!.map { s -> s.topic.id }.toSet()) == open.topic.id },
+            query, { query = it }, listStatus,
+            onBack = { openTopic = null; query = "" },
+            onAdd = { listStatus = null; editing = NEW },
+            onEdit = { id -> listStatus = null; editing = id },
+            onStudy = { onStudy(UserDeck.deckId(open.topic.id)) },
+            onRename = { topicDialog = TopicDialog.Rename(open.topic) },
+            onDelete = { topicDialog = TopicDialog.Delete(open) },
+        )
+        return
+    }
+
     ScreenScaffold(stringResource(R.string.cards_title), onBack) {
         val list = all ?: return@ScreenScaffold
-        val q = query.trim()
-        val shown = if (q.isEmpty()) list else list.filter { it.matches(q) }
+        val topics = summaries ?: return@ScreenScaffold
 
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item {
-                OutlinedTextField(
-                    query, { query = it }, Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(R.string.cards_search)) },
-                    leadingIcon = { Icon(Icons.Rounded.Search, null, tint = MM.Muted) },
-                    singleLine = true, textStyle = CardText.body, shape = RoundedCornerShape(16.dp), colors = cardFieldColors(),
-                )
-            }
-            item {
-                Text(
-                    if (q.isEmpty()) stringResource(R.string.cards_count, list.size)
-                    else stringResource(R.string.cards_count_filtered, shown.size, list.size),
-                    style = MaterialTheme.typography.labelLarge, color = MM.Muted, modifier = Modifier.padding(start = 4.dp),
-                )
-            }
+            if (list.isEmpty() && topics.isEmpty()) item { EmptyState() }
             listStatus?.let { s -> item { Text(s, style = MaterialTheme.typography.bodyMedium, color = MM.Sage, modifier = Modifier.padding(start = 4.dp)) } }
             item { PrimaryButton("+  " + stringResource(R.string.cards_add)) { listStatus = null; editing = NEW } }
+            item { SecondaryButton("+  " + stringResource(R.string.topics_new)) { listStatus = null; topicDialog = TopicDialog.Create } }
 
-            if (list.isEmpty()) item {
-                Text(stringResource(R.string.cards_empty), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.padding(4.dp))
-            } else if (shown.isEmpty()) item {
-                Text(stringResource(R.string.cards_no_match), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.padding(4.dp))
+            if (topics.isNotEmpty()) {
+                item { SectionLabel(stringResource(R.string.topics_header)) }
+                item {
+                    Text(
+                        stringResource(R.string.topics_start_summary, topics.size, list.size),
+                        style = MaterialTheme.typography.labelLarge, color = MM.Muted, modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
+                items(topics, key = { it.topic.id }) { t -> TopicCard(t) { listStatus = null; query = ""; openTopic = t.topic.id } }
             }
-            items(shown, key = { it.id }) { card -> CardRow(card) { listStatus = null; editing = card.id } }
 
             // ---- export / import
             item { SectionLabel(stringResource(R.string.cards_section_files)) }
@@ -180,11 +243,23 @@ fun MyCardsScreen(onBack: () -> Unit) {
                             stringResource(R.string.cards_anki_duplicates, p.duplicates),
                             style = MaterialTheme.typography.bodySmall, color = MM.Muted,
                         )
+                        // target topic: a topic named like the Anki deck (existing or new), or any other topic
+                        val match = p.deckName?.let { TopicRules.findByName(topicList, it) }
+                        val newKey = p.deckName?.takeIf { match == null }?.let { NEW_TOPIC_KEY }
+                        val target = ankiTarget ?: match?.id ?: newKey ?: topicList.firstOrNull()?.id ?: UserDeck.DEFAULT_TOPIC
+                        Text(stringResource(R.string.topics_anki_target), style = MaterialTheme.typography.labelLarge, color = MM.Muted)
+                        val opts = listOfNotNull(newKey?.let { it to stringResource(R.string.topics_anki_new, p.deckName!!) }) +
+                            topicList.map { it.id to UserDeck.displayName(it.name, it.emoji) }.ifEmpty {
+                                listOf(UserDeck.DEFAULT_TOPIC to stringResource(R.string.cards_deck_name))
+                            }
+                        TopicChips(opts, target, onSelect = { ankiTarget = it })
                         LinkText(stringResource(R.string.cards_anki_confirm, p.toImport.size), enabled = !busy) {
                             ankiPreview = null
-                            act({ ankiStatus = it }) { files.importAnki(p) }
+                            ankiTarget = null
+                            val t = if (target == NEW_TOPIC_KEY) CardFiles.Target.New(p.deckName.orEmpty()) else CardFiles.Target.Existing(target)
+                            act({ ankiStatus = it }) { files.importAnki(p, t) }
                         }
-                        LinkText(stringResource(R.string.cards_cancel), color = MM.Muted) { ankiPreview = null }
+                        LinkText(stringResource(R.string.cards_cancel), color = MM.Muted) { ankiPreview = null; ankiTarget = null }
                     }
                     ankiStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MM.Sage) }
                 }
@@ -210,6 +285,127 @@ fun MyCardsScreen(onBack: () -> Unit) {
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
+    }
+}
+
+private const val NEW_TOPIC_KEY = "\u0000newtopic"
+
+private sealed interface TopicDialog {
+    data object Create : TopicDialog
+    data class Rename(val topic: UserTopicEntity) : TopicDialog
+    data class Delete(val summary: TopicSummary) : TopicDialog
+}
+
+/** Active topics with counts and mastery. Cards in unknown topics count as the default topic (shown even if it has no row). */
+private fun summarize(
+    cards: List<UserCardEntity>, topics: List<UserTopicEntity>, states: List<app.momentmal.data.CardStateEntity>, defaultName: String,
+): List<TopicSummary> {
+    val active = topics.map { it.id }.toSet()
+    val byTopic = cards.groupBy { TopicRules.effectiveTopic(it, active) }
+    val shown = if (UserDeck.DEFAULT_TOPIC !in active && byTopic.containsKey(UserDeck.DEFAULT_TOPIC)) {
+        listOf(UserTopicEntity(UserDeck.DEFAULT_TOPIC, defaultName, null, 0, 0)) + topics
+    } else topics
+    val byId = states.associateBy { it.cardId }
+    val now = System.currentTimeMillis()
+    return shown.map { t ->
+        val st = byTopic[t.id].orEmpty().map { byId[UserDeck.cardId(it.id)] }
+        TopicSummary(
+            t, st.size,
+            due = st.count { it != null && it.reps > 0 && it.due <= now },
+            mastery = st.groupingBy { Mastery.of(it?.toSrs()) }.eachCount(),
+        )
+    }
+}
+
+@Composable
+private fun EmptyState() {
+    Panel {
+        Text(stringResource(R.string.topics_empty_title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
+        Text(stringResource(R.string.topics_empty_text), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+    }
+}
+
+/** One topic: study button, search, its cards. */
+@Composable
+private fun TopicCardsScreen(
+    s: TopicSummary,
+    cards: List<UserCardEntity>,
+    query: String,
+    onQuery: (String) -> Unit,
+    status: String?,
+    onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (String) -> Unit,
+    onStudy: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    ScreenScaffold(stringResource(R.string.cards_title), onBack) {
+        val q = query.trim()
+        val shown = if (q.isEmpty()) cards else cards.filter { it.matches(q) }
+        LazyColumn(
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        s.label, style = MaterialTheme.typography.headlineSmall, color = MM.Text,
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                    )
+                    IconButton(onClick = onRename) { Icon(Icons.Rounded.Edit, stringResource(R.string.topics_edit), tint = MM.Muted) }
+                    IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, stringResource(R.string.topics_delete), tint = MM.Muted) }
+                }
+            }
+            item {
+                Text(stringResource(R.string.topics_cards_due, s.count, s.due), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+            }
+            if (s.count > 0) item { StudyTopicButton(onStudy) }
+            status?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, color = MM.Sage, modifier = Modifier.padding(start = 4.dp)) } }
+            item { PrimaryButton("+  " + stringResource(R.string.cards_add), onAdd) }
+            if (cards.isEmpty()) item {
+                Text(stringResource(R.string.topics_empty_topic), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.padding(4.dp))
+            } else {
+                item {
+                    OutlinedTextField(
+                        query, onQuery, Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.cards_search)) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, null, tint = MM.Muted) },
+                        singleLine = true, textStyle = CardText.body, shape = RoundedCornerShape(16.dp), colors = cardFieldColors(),
+                    )
+                }
+                item {
+                    Text(
+                        if (q.isEmpty()) stringResource(R.string.cards_count, cards.size)
+                        else stringResource(R.string.cards_count_filtered, shown.size, cards.size),
+                        style = MaterialTheme.typography.labelLarge, color = MM.Muted, modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
+                if (shown.isEmpty()) item {
+                    Text(stringResource(R.string.cards_no_match), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.padding(4.dp))
+                }
+            }
+            items(shown, key = { it.id }) { card -> CardRow(card) { onEdit(card.id) } }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun StudyTopicButton(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(MM.Sage)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.PlayArrow, null, tint = MM.Bg, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(R.string.topics_study), style = MaterialTheme.typography.titleMedium, color = MM.Bg)
     }
 }
 

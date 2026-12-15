@@ -1,6 +1,7 @@
 package app.momentmal.cards
 
 import app.momentmal.data.UserCardEntity
+import app.momentmal.data.UserTopicEntity
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -25,9 +26,9 @@ class UserCardsRemote(
     /** [message] never contains the token. */
     class RemoteException(message: String, val kind: Kind, val code: Int? = null) : Exception(message)
 
-    data class Remote(val cards: List<UserCardEntity>, val sha: String?)
+    data class Remote(val cards: List<UserCardEntity>, val sha: String?, val topics: List<UserTopicEntity> = emptyList())
 
-    data class SyncResult(val merge: CardMerge.Result, val pushed: Boolean)
+    data class SyncResult(val merge: CardMerge.Result, val pushed: Boolean, val topicMerge: LwwMerge.Result<UserTopicEntity>? = null)
 
     /** Reads `user/cards.json`; a missing file is an empty remote (sha = null). */
     fun pull(repo: String, branch: String, token: String): Remote {
@@ -50,14 +51,17 @@ class UserCardsRemote(
             raw
         }
         if (text.isBlank()) return Remote(emptyList(), sha)
-        val cards = runCatching { CardsFile.decode(text) }
+        val data = runCatching { CardsFile.decodeAll(text) }
             .getOrElse { throw RemoteException("$PATH is invalid: ${it.message}", Kind.INVALID) }
-        return Remote(cards, sha)
+        return Remote(data.cards, sha, data.topics)
     }
 
     /** Creates or replaces `user/cards.json`. [sha] = the version being replaced (null = new file). Returns the new sha. */
-    fun push(repo: String, branch: String, token: String, cards: List<UserCardEntity>, sha: String?, now: Long): String? {
-        val content = Base64.getEncoder().encodeToString(CardsFile.encode(cards, now).toByteArray(Charsets.UTF_8))
+    fun push(
+        repo: String, branch: String, token: String, cards: List<UserCardEntity>, sha: String?, now: Long,
+        topics: List<UserTopicEntity> = emptyList(),
+    ): String? {
+        val content = Base64.getEncoder().encodeToString(CardsFile.encode(cards, now, topics).toByteArray(Charsets.UTF_8))
         val body = buildJsonObject {
             put("message", COMMIT_MESSAGE)
             put("content", content)
@@ -74,23 +78,28 @@ class UserCardsRemote(
 
     /**
      * Pull → merge (newer updatedAt wins, tombstones included) → [saveLocal] → push when the
-     * remote is behind. A concurrent change (409/422) is retried once with a fresh pull.
+     * remote is behind. Topics merge the same way (and are saved before the cards that use them).
+     * A concurrent change (409/422) is retried once with a fresh pull.
      */
     suspend fun sync(
         repo: String, branch: String, token: String,
         local: suspend () -> List<UserCardEntity>,
         saveLocal: suspend (List<UserCardEntity>) -> Unit,
         now: () -> Long = System::currentTimeMillis,
+        localTopics: suspend () -> List<UserTopicEntity> = { emptyList() },
+        saveTopics: suspend (List<UserTopicEntity>) -> Unit = {},
     ): SyncResult {
         var attempt = 0
         while (true) {
             val remote = pull(repo, branch, token)
+            val topicMerge = TopicMerge.merge(localTopics(), remote.topics)
+            if (topicMerge.changedLocal.isNotEmpty()) saveTopics(topicMerge.changedLocal)
             val merge = CardMerge.merge(local(), remote.cards)
             if (merge.changedLocal.isNotEmpty()) saveLocal(merge.changedLocal)
-            if (!merge.incomingOutdated) return SyncResult(merge, pushed = false)
+            if (!merge.incomingOutdated && !topicMerge.incomingOutdated) return SyncResult(merge, pushed = false, topicMerge)
             try {
-                push(repo, branch, token, merge.merged, remote.sha, now())
-                return SyncResult(merge, pushed = true)
+                push(repo, branch, token, merge.merged, remote.sha, now(), topicMerge.merged)
+                return SyncResult(merge, pushed = true, topicMerge)
             } catch (e: RemoteException) {
                 if (e.kind != Kind.CONFLICT || attempt++ >= 1) throw e
             }

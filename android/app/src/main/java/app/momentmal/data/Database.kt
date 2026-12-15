@@ -192,8 +192,8 @@ abstract class UsageDao {
 }
 
 @Database(
-    entities = [CardStateEntity::class, ReviewLogEntity::class, SessionEntity::class, UsageDayEntity::class, UserCardEntity::class],
-    version = 3,
+    entities = [CardStateEntity::class, ReviewLogEntity::class, SessionEntity::class, UsageDayEntity::class, UserCardEntity::class, UserTopicEntity::class],
+    version = 4,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -202,6 +202,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun sessions(): SessionDao
     abstract fun usage(): UsageDao
     abstract fun userCards(): UserCardDao
+    abstract fun userTopics(): UserTopicDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -225,9 +226,21 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * 3 → 4: topics for the user's own cards. Non-destructive: every existing card keeps its id
+         * (progress is keyed by "<id>#qa") and moves into the default topic, whose deck id stays
+         * "mine", so progress, topic weights and muted cards carry over unchanged.
+         */
+        fun migration3to4(defaultTopicName: String) = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                TopicsMigration.SQL.forEach { db.execSQL(it) }
+                db.execSQL(TopicsMigration.DEFAULT_TOPIC_SQL, arrayOf<Any>(defaultTopicName))
+            }
+        }
+
         fun create(context: Context) =
             Room.databaseBuilder(context, AppDatabase::class.java, "momentmal.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, migration3to4(context.getString(app.momentmal.R.string.cards_deck_name)))
                 .build()
     }
 }

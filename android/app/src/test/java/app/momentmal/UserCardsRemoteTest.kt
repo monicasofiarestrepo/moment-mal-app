@@ -121,6 +121,30 @@ class UserCardsRemoteTest {
         assertTrue(requests.all { it.startsWith("GET /repos/me/content/contents/user/cards.json?ref=main") || it == "PUT /repos/me/content/contents/user/cards.json" })
     }
 
+    @Test fun syncCarriesTopics() = runBlocking {
+        val remoteTopic = app.momentmal.data.UserTopicEntity("tchem", "Química", null, 1, 4)
+        fileText = CardsFile.encode(listOf(card("my-r", updated = 2).copy(topicId = "tchem")), 1, listOf(remoteTopic))
+        val local = Local(listOf(card("my-l", updated = 3)))
+        val topics = mutableMapOf("tart" to app.momentmal.data.UserTopicEntity("tart", "Arte", null, 1, 2))
+        val r = remote().sync(
+            "me/content", "main", token, { local.all() }, { local.save(it) },
+            localTopics = { topics.values.toList() }, saveTopics = { l -> l.forEach { topics[it.id] = it } },
+        )
+        assertTrue(r.pushed)
+        assertEquals(setOf("tart", "tchem"), topics.keys)
+        assertEquals("tchem", local.rows["my-r"]!!.topicId)
+        val pushed = CardsFile.decodeAll(fileText!!)
+        assertEquals(setOf("tart", "tchem"), pushed.topics.map { it.id }.toSet())
+        // a rename alone is enough to push
+        topics["tart"] = topics["tart"]!!.copy(name = "Historia del arte", updatedAt = 9)
+        val again = remote().sync(
+            "me/content", "main", token, { local.all() }, { local.save(it) },
+            localTopics = { topics.values.toList() }, saveTopics = { l -> l.forEach { topics[it.id] = it } },
+        )
+        assertTrue(again.pushed)
+        assertEquals("Historia del arte", CardsFile.decodeAll(fileText!!).topics.first { it.id == "tart" }.name)
+    }
+
     @Test fun syncMergesBothWays() = runBlocking {
         fileText = CardsFile.encode(listOf(card("my-a", back = "remote newer", updated = 10), card("my-r", updated = 2)), 1)
         val local = Local(listOf(card("my-a", back = "local older", updated = 5), card("my-l", updated = 3)))

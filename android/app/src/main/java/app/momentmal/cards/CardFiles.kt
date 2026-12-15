@@ -17,13 +17,14 @@ class CardFiles(private val context: Context, private val repo: UserCardReposito
 
     suspend fun exportTo(uri: Uri): String = withContext(Dispatchers.IO) {
         val cards = repo.active()
+        val topics = repo.topics()
         val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("cannot write")
-        out.use { CardsZip.write(it, cards, System.currentTimeMillis()) }
+        out.use { CardsZip.write(it, cards, System.currentTimeMillis(), topics) }
         context.getString(R.string.cards_export_done, cards.size)
     }
 
     suspend fun importZip(uri: Uri): String = withContext(Dispatchers.IO) {
-        val incoming = open(uri).use { CardsZip.read(it) }
+        val incoming = open(uri).use { CardsZip.readAll(it) }
         val r = repo.merge(incoming)
         context.getString(R.string.cards_import_zip_done, r.added, r.updated, r.deleted)
     }
@@ -52,8 +53,19 @@ class CardFiles(private val context: Context, private val repo: UserCardReposito
         ) else AnkiResult.Preview(preview)
     }
 
-    suspend fun importAnki(preview: ImportPreview): String {
-        val n = repo.importDrafts(preview.toImport, "anki")
+    /** Where Anki cards go: an existing topic, or a new one with this name (reused if the name exists). */
+    sealed interface Target {
+        data class Existing(val topicId: String) : Target
+        data class New(val name: String) : Target
+    }
+
+    suspend fun importAnki(preview: ImportPreview, target: Target? = null): String {
+        val topicId = when (target) {
+            is Target.Existing -> target.topicId
+            is Target.New -> target.name.takeIf { it.isNotBlank() }?.let { repo.createTopic(it).id }
+            null -> null
+        }
+        val n = repo.importDrafts(preview.toImport, "anki", topicId)
         return context.getString(R.string.cards_anki_done, n)
     }
 

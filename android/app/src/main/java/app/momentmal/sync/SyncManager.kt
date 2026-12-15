@@ -117,6 +117,8 @@ class SyncManager(private val context: Context) {
                 p[REPO] ?: DEFAULT_REPO, p[BRANCH] ?: "main", token,
                 local = { repo.all() },
                 saveLocal = { repo.saveMerged(it) },
+                localTopics = { repo.allTopics() },
+                saveTopics = { repo.saveMergedTopics(it) },
             )
             val m = r.merge
             context.getString(

@@ -15,6 +15,10 @@ import app.momentmal.stats.StatsPrefs
 import app.momentmal.sync.SyncManager
 import app.momentmal.work.Workers
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -42,7 +46,12 @@ class AppContainer(private val context: Context) {
     val stats = StatsPrefs(context)
     val backup by lazy { BackupManager(context) }
     /** The user's own cards ("Meine Karten"); changes rebuild the catalog. */
-    val userCards by lazy { UserCardRepository({ db.userCards() }, onChanged = { invalidateContent() }) }
+    val userCards by lazy {
+        UserCardRepository(
+            { db.userCards() }, onChanged = { invalidateContent() },
+            topicDao = { db.userTopics() }, defaultTopicName = { context.getString(R.string.cards_deck_name) },
+        )
+    }
 
     private val lock = Mutex()
     private var cached: Pair<Catalog, Presenter>? = null
@@ -52,12 +61,22 @@ class AppContainer(private val context: Context) {
             val read = reader()
             val base = runCatching { Catalog.load(read) }.getOrElse { Catalog.load(::readAsset) }
             val own = runCatching { db.userCards().active().map(UserCardRepository::toCardDef) }.getOrDefault(emptyList())
-            val catalog = UserDeck.extend(base, own, context.getString(R.string.cards_deck_name))
+            val topics = runCatching { db.userTopics().active().map(UserCardRepository::toTopicInfo) }.getOrDefault(emptyList())
+            // one deck per topic: "mine" (default topic) and "mine-<topicId>"
+            val catalog = UserDeck.extend(base, topics, own, context.getString(R.string.cards_deck_name))
             (catalog to Presenter(catalog)).also { cached = it }
         }
     }
 
-    suspend fun invalidateContent() = lock.withLock { cached = null }
+    suspend fun invalidateContent() {
+        lock.withLock { cached = null }
+        changes.update { it + 1 }
+    }
+
+    private val changes = MutableStateFlow(0)
+
+    /** The current catalog, re-emitted after every change (own cards and topics, content sync). */
+    val catalogUpdates: Flow<Catalog> get() = changes.map { content().first }
 
     /** Version of the content currently in use. */
     suspend fun contentVersion(): Int = content().first.manifest.version

@@ -184,14 +184,17 @@ class Presenter(private val catalog: Catalog) {
     }
 
     /**
-     * Distractors are other user cards' backs (same tag first). Needs at least 4 cards with
+     * Distractors are other user cards' backs (same tag first, then same topic, then other topics). Needs at least 4 cards with
      * distinct answers; otherwise null, and the card is shown as a flip card (self-rated).
      */
     private fun userMcq(card: UserCard, flash: Flashcard, rnd: Random): Mcq? {
         val others = catalog.byDeck[card.deckId].orEmpty().filterIsInstance<UserCard>().filter { it.noteId != card.noteId }
-        if (others.size < 3) return null
+        // small topics borrow answers from the user's other topics (same topic first)
+        val elsewhere = if (others.size >= 3) emptyList() else catalog.cards.filterIsInstance<UserCard>()
+            .filter { it.deckId != card.deckId }
+        if (others.size + elsewhere.size < 3) return null
         val sameTag = others.filter { o -> o.tags.any { it in card.tags } }
-        val picks = pickDistinct((sameTag.shuffled(rnd) + others.shuffled(rnd)).map { it.back }, card.back, 3)
+        val picks = pickDistinct((sameTag.shuffled(rnd) + others.shuffled(rnd) + elsewhere.shuffled(rnd)).map { it.back }, card.back, 3)
         if (picks.size < 3) return null
         return build(flash.front, card.back, picks, flash.back, rnd)
     }
