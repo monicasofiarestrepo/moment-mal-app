@@ -15,6 +15,7 @@
     </plurals>
     <!-- Browsing a topic -->
     <string name="main_topics_title">Topics</string>
+    <string name="browse_own">Yours</string>
     <string name="browse_all">All</string>
     <plurals name="browse_n_entries">
         <item quantity="one">%d entry</item>

@@ -78,11 +78,15 @@ fun CardEditorScreen(
             Field(back, { back = it; error = null }, stringResource(R.string.cards_back), minHeight = 96)
             Field(notes, { notes = it }, stringResource(R.string.cards_notes), minHeight = 72)
             Field(tags, { tags = it }, stringResource(R.string.cards_tags), singleLine = true)
-            Text(stringResource(R.string.topics_topic), style = MaterialTheme.typography.labelLarge, color = MM.Muted)
+            // a card added from a content topic (e.g. Deutsch) stays there: no topic choice
+            val inContent = UserDeck.contentDeckOf(topicId) != null
             // before the first topic exists, the default topic ("My cards") is offered and created on save
             val options = topics.map { it.id to UserDeck.displayName(it.name, it.emoji) }
                 .ifEmpty { listOf(UserDeck.DEFAULT_TOPIC to stringResource(R.string.cards_deck_name)) }
-            TopicChips(options, topicId, onSelect = { topicId = it }, onNew = { newTopic = true })
+            if (!inContent) {
+                Text(stringResource(R.string.topics_topic), style = MaterialTheme.typography.labelLarge, color = MM.Muted)
+                TopicChips(options, topicId, onSelect = { topicId = it }, onNew = { newTopic = true })
+            }
             card?.source?.let {
                 Text(stringResource(R.string.cards_source, it), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             }
@@ -95,7 +99,7 @@ fun CardEditorScreen(
                 }
                 scope.launch {
                     busy = true
-                    val known = topicId in options.map { it.first }
+                    val known = inContent || topicId in options.map { it.first }
                     repo.save(card?.id, front, back, notes, tags, if (known) topicId else UserDeck.DEFAULT_TOPIC)
                     busy = false
                     onDone(ctx.getString(R.string.cards_saved))

@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -56,6 +57,11 @@ import app.momentmal.R
 import app.momentmal.container
 import app.momentmal.content.BlockStyle
 import app.momentmal.content.Lang
+import app.momentmal.content.UserCard
+import app.momentmal.content.UserDeck
+import app.momentmal.data.UserCardEntity
+import app.momentmal.ui.cards.CardEditorScreen
+import app.momentmal.ui.study.PrimaryButton
 import app.momentmal.srs.Mastery
 import app.momentmal.ui.cards.cardFieldColors
 import app.momentmal.ui.settings.ScreenScaffold
@@ -76,6 +82,8 @@ data class BrowseEntry(
     val details: List<String>,
     val tags: List<String>,
     val mastery: Mastery,
+    /** Id of the user's own card (added to this topic in the app), null for content from GitHub. */
+    val ownId: String? = null,
 ) {
     private val haystack = (listOf(front, back) + details + tags).joinToString("\n")
     fun matches(q: String) = haystack.contains(q, ignoreCase = true)
@@ -90,8 +98,17 @@ data class BrowseData(val name: String, val cards: Int, val due: Int, val entrie
 @Composable
 fun DeckBrowseScreen(deckId: String, onBack: () -> Unit, onStudy: () -> Unit) {
     val ctx = LocalContext.current
-    val data by produceState<BrowseData?>(null, deckId) {
+    var version by remember { mutableIntStateOf(0) }
+    val data by produceState<BrowseData?>(null, deckId, version) {
         value = withContext(Dispatchers.IO) { load(ctx, deckId) }
+    }
+    // "" = new card, an id = edit that own card
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    editing?.let { id ->
+        val card by produceState<UserCardEntity?>(null, id) { value = if (id.isEmpty()) null else ctx.container.userCards.get(id) }
+        if (id.isNotEmpty() && card == null) return
+        CardEditorScreen(card, initialTopic = UserDeck.contentTopic(deckId)) { _ -> editing = null; version++ }
+        return
     }
     var query by rememberSaveable { mutableStateOf("") }
     var level by rememberSaveable { mutableStateOf<Mastery?>(null) }
@@ -126,6 +143,7 @@ fun DeckBrowseScreen(deckId: String, onBack: () -> Unit, onStudy: () -> Unit) {
                 )
             }
             if (d.cards > 0) item { StudyButton(color, onStudy) }
+            item { PrimaryButton("+  " + stringResource(R.string.cards_add)) { editing = "" } }
             item {
                 OutlinedTextField(
                     query, { query = it }, Modifier.fillMaxWidth(),
@@ -145,7 +163,7 @@ fun DeckBrowseScreen(deckId: String, onBack: () -> Unit, onStudy: () -> Unit) {
             if (shown.isEmpty()) item {
                 Text(stringResource(R.string.cards_no_match), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.padding(4.dp))
             }
-            items(shown, key = { it.id }) { EntryRow(it, color) }
+            items(shown, key = { it.id }) { e -> EntryRow(e, color) { editing = e.ownId } }
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
@@ -157,7 +175,8 @@ private suspend fun load(ctx: android.content.Context, deckId: String): BrowseDa
     val states = c.db.cardStates().all().associateBy { it.cardId }
     val now = System.currentTimeMillis()
     val cards = catalog.byDeck[deckId].orEmpty()
-    val entries = cards.groupBy { it.noteId }.map { (noteId, group) ->
+    // own cards first: the ones the user just added are easy to find
+    val entries = cards.sortedBy { if (it is UserCard) 0 else 1 }.groupBy { it.noteId }.map { (noteId, group) ->
         val first = group.first()
         val f = runCatching { presenter.flashcard(first, Lang.ES) }.getOrNull()
         val front = f?.front.orEmpty().filter { it.style != BlockStyle.LABEL }.joinToString("\n") { it.text }
@@ -173,6 +192,7 @@ private suspend fun load(ctx: android.content.Context, deckId: String): BrowseDa
             tags = first.tags,
             // the most advanced of the note's cards
             mastery = group.maxOf { Mastery.of(states[it.id]?.toSrs()) },
+            ownId = (first as? UserCard)?.noteId,
         )
     }
     val due = cards.count { states[it.id]?.let { s -> s.reps > 0 && s.due <= now } == true }
@@ -230,15 +250,16 @@ private fun Chip(label: String, n: Int, dot: Color?, on: Boolean, color: Color, 
 
 /** One entry: front, answer and tags; tap to open the whole back (examples, notes). Level as dot + word. */
 @Composable
-private fun EntryRow(e: BrowseEntry, color: Color) {
+private fun EntryRow(e: BrowseEntry, color: Color, onEdit: () -> Unit) {
     var open by rememberSaveable(e.id) { mutableStateOf(false) }
+    val own = e.ownId != null
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(MM.Surface)
             .border(1.dp, if (open) color.copy(alpha = 0.6f) else MM.Border, RoundedCornerShape(18.dp))
-            .clickable { open = !open }
+            .clickable { if (own) onEdit() else open = !open }
             .animateContentSize()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -249,6 +270,10 @@ private fun EntryRow(e: BrowseEntry, color: Color) {
                 maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(10.dp))
+            if (own) Text(
+                stringResource(R.string.browse_own), style = MaterialTheme.typography.labelSmall, color = color,
+                modifier = Modifier.padding(top = 2.dp, end = 8.dp).clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 3.dp),
+            )
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(MM.mastery(e.mastery)))
                 Spacer(Modifier.width(4.dp))

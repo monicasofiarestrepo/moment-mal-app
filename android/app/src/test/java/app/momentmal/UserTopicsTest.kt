@@ -88,6 +88,26 @@ class UserTopicsTest {
         assertEquals(0.0, eff["mine"]!!, 0.0)
     }
 
+    @Test fun cardsAddedToAContentTopicJoinThatDeck() {
+        val t = UserDeck.contentTopic("deutsch")
+        assertEquals("deutsch", UserDeck.contentDeckOf(t))
+        assertNull(UserDeck.contentDeckOf("tabc"))
+        assertTrue(UserDeck.validTopicId(t)) // survives export/import
+        val before = base.byDeck["deutsch"]!!.size
+        val cards = listOf(UserCard("my-w1", "das Wort", "la palabra", topicId = t), UserCard("my-gone", "F", "B", topicId = UserDeck.contentTopic("nope")))
+        val cat = UserDeck.extend(base, emptyList(), cards, "My cards")
+        assertEquals(before + 1, cat.byDeck["deutsch"]!!.size)
+        assertTrue(cat.byDeck["deutsch"]!!.any { it.id == "my-w1#qa" })
+        assertEquals(listOf("my-gone#qa"), cat.byDeck["mine"]!!.map { it.id }) // unknown content deck → default topic
+        assertEquals(1, cat.decks.count { it.id == "deutsch" }) // no extra deck
+        // only content-topic cards: no own deck at all
+        val only = UserDeck.extend(base, emptyList(), cards.take(1), "My cards")
+        assertTrue(only.decks.none { it.format == UserDeck.FORMAT })
+        // the card can be studied in the topic and shows its text
+        assertEquals("das Wort", Presenter(only).flashcard(only.byId["my-w1#qa"]!!, app.momentmal.content.Lang.ES).front.last().text)
+        assertEquals(t, TopicRules.effectiveTopic(card("my-w1", t), emptySet()))
+    }
+
     @Test fun defaultTopicNameFallsBackWhenNotListed() {
         val cat = UserDeck.extend(base, emptyList(), listOf(UserCard("my-a", "F", "B", topicId = "tx")), "My cards")
         assertEquals("My cards", cat.decks.last().name)

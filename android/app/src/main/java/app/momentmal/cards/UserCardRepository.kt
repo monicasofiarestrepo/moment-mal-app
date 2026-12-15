@@ -208,5 +208,5 @@ object TopicRules {
 
     /** Active topic for each card; cards whose topic is missing/deleted count as the default topic. */
     fun effectiveTopic(card: UserCardEntity, activeTopicIds: Set<String>): String =
-        if (card.topicId in activeTopicIds) card.topicId else UserDeck.DEFAULT_TOPIC
+        if (card.topicId in activeTopicIds || UserDeck.contentDeckOf(card.topicId) != null) card.topicId else UserDeck.DEFAULT_TOPIC
 }

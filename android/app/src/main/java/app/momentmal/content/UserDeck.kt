@@ -11,7 +11,7 @@ data class UserCard(
     val topicId: String = UserDeck.DEFAULT_TOPIC,
 ) : CardDef {
     override val id: String get() = UserDeck.cardId(noteId)
-    override val deckId: String get() = UserDeck.deckId(topicId)
+    override val deckId: String get() = UserDeck.contentDeckOf(topicId) ?: UserDeck.deckId(topicId)
     override val stufe: Int? get() = null
 }
 
@@ -39,6 +39,14 @@ object UserDeck {
     private val TOPIC_ID = Regex("^[A-Za-z0-9_-]{1,64}$")
 
     fun cardId(noteId: String) = "$noteId#$DIRECTION"
+
+    /**
+     * Own cards can also live in a content topic (e.g. the user's extra words in "Deutsch"): their
+     * topic id is "content-<deckId>" and they join that deck instead of getting one of their own.
+     */
+    private const val CONTENT_TOPIC_PREFIX = "content-"
+    fun contentTopic(deckId: String) = CONTENT_TOPIC_PREFIX + deckId
+    fun contentDeckOf(topicId: String): String? = topicId.takeIf { it.startsWith(CONTENT_TOPIC_PREFIX) }?.removePrefix(CONTENT_TOPIC_PREFIX)
 
     fun newNoteId(): String = ID_PREFIX + java.util.UUID.randomUUID().toString().replace("-", "").take(16)
 
@@ -78,9 +86,14 @@ object UserDeck {
         if (cards.isEmpty()) return base
         val known = base.byId.keys
         val byTopic = topics.associateBy { it.id }
-        val own = cards.filter { it.id !in known }.distinctBy { it.id }
-            .map { if (it.topicId in byTopic) it else it.copy(topicId = DEFAULT_TOPIC) }
-        if (own.isEmpty()) return base
+        val contentDecks = base.decks.map { it.id }.toSet()
+        val all = cards.filter { it.id !in known }.distinctBy { it.id }
+            .map { if (it.topicId in byTopic || contentDeckOf(it.topicId) in contentDecks) it else it.copy(topicId = DEFAULT_TOPIC) }
+        if (all.isEmpty()) return base
+        // cards added to a content topic join that deck; the rest get one deck per user topic
+        val inContent = all.filter { contentDeckOf(it.topicId) != null }
+        val own = all - inContent.toSet()
+        if (own.isEmpty()) return Catalog(base.manifest, base.cards + inContent)
         val used = own.map { it.topicId }.toSet()
         val ordered = (topics.map { it.id } + DEFAULT_TOPIC).distinct().filter { it in used }
         val refs = ordered.map { t ->
@@ -93,6 +106,6 @@ object UserDeck {
         }
         val ids = refs.map { it.id }.toSet()
         val manifest = base.manifest.copy(decks = base.manifest.decks.filter { it.id !in ids } + refs)
-        return Catalog(manifest, base.cards + own)
+        return Catalog(manifest, base.cards + inContent + own)
     }
 }

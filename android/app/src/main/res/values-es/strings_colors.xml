@@ -13,6 +13,7 @@
     </plurals>
     <!-- Browsing a topic -->
     <string name="main_topics_title">Temas</string>
+    <string name="browse_own">Tuya</string>
     <string name="browse_all">Todas</string>
     <plurals name="browse_n_entries">
         <item quantity="one">%d entrada</item>
