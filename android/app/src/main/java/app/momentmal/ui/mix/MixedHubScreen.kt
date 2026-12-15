@@ -255,7 +255,8 @@ private fun DealCard(d: Deal) {
     val ctx = LocalContext.current
     val words = DealWords(
         questions = { n -> ctx.resources.getQuantityString(R.plurals.mix_questions, n, n) },
-        duration = { m -> if (m >= 60 && m % 60 == 0) "${m / 60} h" else formatMinutes(m) },
+        // non-breaking spaces so "1 h 45 min" never wraps mid-duration
+        duration = { m -> (if (m >= 60 && m % 60 == 0) "${m / 60} h" else formatMinutes(m)).replace(' ', '\u00A0') },
         unlock = stringResource(R.string.mix_unlock),
         earnPerQuestion = stringResource(R.string.mix_earn),
         freeFixed = stringResource(R.string.mix_free_fixed),
@@ -264,7 +265,7 @@ private fun DealCard(d: Deal) {
         overStep = stringResource(R.string.mix_over_step),
     )
     val text = dealText(d, words)
-    val cd = stringResource(R.string.mix_deal_cd, text.headline, text.overLimit)
+    val cd = stringResource(R.string.mix_deal_cd, text.headline, text.lines.joinToString(" "))
     Column(
         Modifier
             .fillMaxWidth()
@@ -276,7 +277,7 @@ private fun DealCard(d: Deal) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(text.headline, style = MaterialTheme.typography.titleMedium, color = MM.Text)
-        Text(text.overLimit, style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+        text.lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MM.Muted) }
     }
 }
 

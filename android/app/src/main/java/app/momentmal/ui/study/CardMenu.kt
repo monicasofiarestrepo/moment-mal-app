@@ -40,6 +40,7 @@ import app.momentmal.R
 import app.momentmal.content.BiCard
 import app.momentmal.content.CardDef
 import app.momentmal.content.DeCard
+import app.momentmal.content.LgCard
 import app.momentmal.content.UserCard
 import app.momentmal.session.ItemKind
 import app.momentmal.srs.Mastery
@@ -141,6 +142,7 @@ private fun retireText(n: Int, after: Int) =
 private fun typeOf(card: CardDef): String = when (card) {
     is DeCard -> "${card.note::class.simpleName.orEmpty()} · ${card.direction}"
     is BiCard -> card.note.type
+    is LgCard -> "${card.note::class.simpleName.orEmpty()} · ${card.direction}"
     is UserCard -> stringResource(R.string.cardinfo_type_own)
     else -> dash()
 }

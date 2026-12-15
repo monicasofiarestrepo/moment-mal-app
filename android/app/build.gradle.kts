@@ -8,14 +8,15 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Content lives in ../../content (its own git repo). Bundle manifest + decks as the offline/initial copy.
-val contentDir = rootProject.file("../content")
-val generatedAssets = layout.buildDirectory.dir("generated/content-assets")
-val syncContent by tasks.registering(Sync::class) {
-    from(contentDir) {
-        include("manifest.json", "decks/**")
+// Content lives in its own git repo next to android/ (one per flavor). Bundle manifest + decks as the offline/initial copy.
+//   personal → ../content     (Deutsch, Systemdesign, …)
+//   francais → ../content-fr  (French for Spanish speakers)
+val contentDirs = mapOf("personal" to "../content", "francais" to "../content-fr")
+val syncContentTasks = contentDirs.map { (flavor, dir) ->
+    tasks.register<Sync>("syncContent${flavor.replaceFirstChar { it.uppercase() }}") {
+        from(rootProject.file(dir)) { include("manifest.json", "decks/**") }
+        into(layout.buildDirectory.dir("generated/content-assets/$flavor/content"))
     }
-    into(generatedAssets.map { it.dir("content") })
 }
 
 android {
@@ -28,6 +29,20 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+    }
+
+    flavorDimensions += "contenido"
+    productFlavors {
+        create("personal") {
+            dimension = "contenido"
+            isDefault = true
+            buildConfigField("String", "CONTENT_REPO", "\"monicasofiarestrepo/moment-mal-content\"")
+        }
+        create("francais") {
+            dimension = "contenido"
+            applicationIdSuffix = ".francais"
+            buildConfigField("String", "CONTENT_REPO", "\"monicasofiarestrepo/moment-mal-francais\"")
+        }
     }
 
     buildTypes {
@@ -47,9 +62,12 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
-    sourceSets["main"].assets.srcDir(generatedAssets)
+    contentDirs.keys.forEach { flavor ->
+        sourceSets[flavor].assets.srcDir(layout.buildDirectory.dir("generated/content-assets/$flavor"))
+    }
 
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -64,7 +82,7 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-tasks.named("preBuild") { dependsOn(syncContent) }
+tasks.named("preBuild") { dependsOn(syncContentTasks) }
 
 dependencies {
     implementation(libs.androidx.core.ktx)

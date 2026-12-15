@@ -25,6 +25,20 @@ data class DeCard(
     override val stufe get() = note.stufe
 }
 
+/** direction: "fr-es", "es-fr", "genero", "cloze", "pregunta" or a Lectura pregunta id ("q1"…). [lang] = deck language for 🔊. */
+data class LgCard(
+    override val id: String,
+    override val deckId: String,
+    val note: LgNote,
+    val direction: String,
+    val lang: String,
+    val pregunta: Pregunta? = null,
+) : CardDef {
+    override val noteId get() = note.id
+    override val tags get() = note.tags
+    override val stufe get() = note.stufe
+}
+
 data class BiCard(
     override val id: String,
     override val deckId: String,
@@ -54,11 +68,27 @@ class Catalog(val manifest: Manifest, val cards: List<CardDef>) {
                 val text = readFile(ref.file)
                 if (ref.format == "deutsch") {
                     json.decodeFromString<DeDeckFile>(text).notes.flatMap { expandDe(ref.id, it) }
+                } else if (ref.format == "lengua") {
+                    json.decodeFromString<LgDeckFile>(text).notes.flatMap { expandLg(ref.id, ref.lang ?: "fr", it) }
                 } else {
                     json.decodeFromString<BiDeckFile>(text).notes.map { BiCard("${it.id}#frage", ref.id, it) }
                 }
             }
             return Catalog(manifest, cards)
+        }
+
+        fun expandLg(deckId: String, lang: String, note: LgNote): List<LgCard> {
+            val out = mutableListOf<LgCard>()
+            for (dir in note.directions) {
+                when (dir) {
+                    "preguntas" -> if (note is Lectura) note.preguntas.forEach {
+                        out += LgCard("${note.id}#${it.id}", deckId, note, it.id, lang, it)
+                    }
+                    else -> out += LgCard("${note.id}#$dir", deckId, note, dir, lang)
+                }
+            }
+            if (note is Vocab && note.genero != null && note.nucleo != null) out += LgCard("${note.id}#genero", deckId, note, "genero", lang)
+            return out
         }
 
         fun expandDe(deckId: String, note: DeNote): List<DeCard> {

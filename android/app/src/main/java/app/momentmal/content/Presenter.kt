@@ -4,12 +4,13 @@ import kotlin.random.Random
 
 enum class BlockStyle { LABEL, BIG, BODY, EXAMPLE_DE, EXAMPLE_ES, MUTED, HINT }
 
-/** A line of card content. [speakDe] = German text the 🔊 button can read. [artikel] colors a leading article. */
+/** A line of card content. [speak] = foreign-language text the 🔊 button reads in [lang]. [artikel] colors a leading article. */
 data class Block(
     val text: String,
     val style: BlockStyle,
-    val speakDe: Boolean = false,
+    val speak: Boolean = false,
     val artikel: String? = null,
+    val lang: String = "de",
 )
 
 data class Flashcard(val front: List<Block>, val back: List<Block>)
@@ -22,6 +23,8 @@ class Presenter(private val catalog: Catalog) {
     private val deNotes: Map<String, List<DeNote>> = catalog.cards.filterIsInstance<DeCard>()
         .map { it.note }.distinctBy { it.id }.groupBy { it::class.simpleName!! }
 
+    private val lgPresenter = LanguagePresenter(catalog)
+
     private inline fun <reified T : DeNote> pool(): List<T> =
         deNotes[T::class.simpleName!!].orEmpty().filterIsInstance<T>()
 
@@ -30,6 +33,7 @@ class Presenter(private val catalog: Catalog) {
     fun flashcard(card: CardDef, lang: Lang): Flashcard = when (card) {
         is BiCard -> biFlash(card, lang)
         is DeCard -> deFlash(card)
+        is LgCard -> lgPresenter.flashcard(card)
         is UserCard -> userFlash(card)
     }
 
@@ -174,6 +178,7 @@ class Presenter(private val catalog: Catalog) {
                 build(listOf(Block(s.frage, BlockStyle.BIG)), s.kurz, picks, flash.back, rnd)
             }
             is DeCard -> deMcq(card, flash, rnd)
+            is LgCard -> lgPresenter.mcq(card, flash, rnd)
             is UserCard -> userMcq(card, flash, rnd)
         }
     }

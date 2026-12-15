@@ -15,6 +15,8 @@ data class DeckRef(
     val file: String,
     val weight: Double,
     val format: String = "bilingual",
+    /** Language the 🔊 button reads for "lengua" decks (BCP-47, e.g. "fr", "fr-CA"). */
+    val lang: String? = null,
 )
 
 // ---------- Deutsch ----------
@@ -136,6 +138,66 @@ data class GrammatikFrage(
 
 @Serializable
 data class DeDeckFile(val deck: String, val notes: List<DeNote>)
+
+// ---------- lengua (any foreign language, explained in Spanish; e.g. French) ----------
+
+@Serializable
+data class Ejemplo(val fr: String, val es: String)
+
+@Serializable
+data class Pregunta(val id: String, val pregunta: String, val respuesta: String, val distractores: List<String>)
+
+@Serializable
+sealed class LgNote {
+    abstract val id: String
+    abstract val tags: List<String>
+    abstract val directions: List<String>
+    abstract val notes: String?
+    abstract val stufe: Int?
+    abstract val nivel: String?
+}
+
+@Serializable @SerialName("vocab")
+data class Vocab(
+    override val id: String, override val tags: List<String>, override val directions: List<String>,
+    override val notes: String? = null, override val stufe: Int? = null, override val nivel: String? = null,
+    val palabra: String, val es: String, val genero: String? = null, val nucleo: String? = null,
+    val formas: String? = null, val quebec: String? = null, val ejemplo: Ejemplo? = null,
+) : LgNote()
+
+@Serializable @SerialName("expresion")
+data class Expresion(
+    override val id: String, override val tags: List<String>, override val directions: List<String>,
+    override val notes: String? = null, override val stufe: Int? = null, override val nivel: String? = null,
+    val fr: String, val literal: String, val es: String, val region: String? = null, val registro: String? = null,
+    val ejemplo: Ejemplo? = null,
+) : LgNote()
+
+@Serializable @SerialName("gramatica")
+data class Gramatica(
+    override val id: String, override val tags: List<String>, override val directions: List<String>,
+    override val notes: String? = null, override val stufe: Int? = null, override val nivel: String? = null,
+    val tema: String, val frase: String, val solucion: List<String>, val distractores: List<List<String>>,
+    val explicacion: String, val es: String,
+) : LgNote()
+
+@Serializable @SerialName("concepto")
+data class Concepto(
+    override val id: String, override val tags: List<String>, override val directions: List<String>,
+    override val notes: String? = null, override val stufe: Int? = null, override val nivel: String? = null,
+    val tema: String, val pregunta: String, val respuesta: String, val corto: String,
+    val distractores: List<String>, val ejemplo: Ejemplo? = null,
+) : LgNote()
+
+@Serializable @SerialName("lectura")
+data class Lectura(
+    override val id: String, override val tags: List<String>, override val directions: List<String>,
+    override val notes: String? = null, override val stufe: Int? = null, override val nivel: String? = null,
+    val titulo: String, val texto: String, val es: String, val dato: String? = null, val preguntas: List<Pregunta>,
+) : LgNote()
+
+@Serializable
+data class LgDeckFile(val deck: String, val notes: List<LgNote>)
 
 // ---------- bilingual (systemdesign, interview, future decks) ----------
 

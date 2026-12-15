@@ -1,5 +1,7 @@
 package app.momentmal.sync
 
+import app.momentmal.BuildConfig
+
 import app.momentmal.R
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -179,7 +181,7 @@ class SyncManager(private val context: Context) {
     }
 
     companion object {
-        const val DEFAULT_REPO = "monicasofiarestrepo/moment-mal-content"
+        val DEFAULT_REPO = BuildConfig.CONTENT_REPO
         private const val KEY_ALIAS = "momentmal_github_token"
         private val REPO = stringPreferencesKey("repo")
         private val BRANCH = stringPreferencesKey("branch")

@@ -251,8 +251,8 @@ private fun BlockView(b: Block, speaker: Speaker) {
             Box(Modifier.padding(top = 3.dp, end = 10.dp).width(2.dp).height(18.dp).background(MM.Sage.copy(alpha = 0.6f)))
         }
         Text(text, style = style, modifier = Modifier.weight(1f))
-        if (b.speakDe) {
-            IconButton(onClick = { speaker.speak(b.text) }, modifier = Modifier.size(36.dp)) {
+        if (b.speak) {
+            IconButton(onClick = { speaker.speak(b.text, b.lang) }, modifier = Modifier.size(36.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.VolumeUp, stringResource(R.string.study_read_aloud), tint = MM.Muted, modifier = Modifier.size(20.dp))
             }
         }

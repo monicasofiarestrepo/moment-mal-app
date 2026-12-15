@@ -12,12 +12,12 @@ class DealTest {
     private val en = DealWords(
         questions = { n -> if (n == 1) "$n question" else "$n questions" },
         duration = { m -> LimitRules.formatDuration(m * 60_000L) },
-        unlock = "%1\$s to unlock",
-        earnPerQuestion = "each one earns %1\$s of use (up to %2\$s)",
-        freeFixed = "then %1\$s free",
-        freeRange = "then %1\$s–%2\$s free, depending on the app",
-        over = "Over %1\$s in one app or %2\$s in total today: %3\$s",
-        overStep = "+%1\$s for every further %2\$s in an app (or %3\$s in total)",
+        unlock = "%1\$s to open an app",
+        earnPerQuestion = "Each answer earns %1\$s of use (up to %2\$s).",
+        freeFixed = "Then it stays open for %1\$s.",
+        freeRange = "Then it stays open for %1\$s to %2\$s, depending on the app.",
+        over = "Past your daily limit (%1\$s in one app or %2\$s in total): %3\$s.",
+        overStep = "For every further %2\$s in that app (or %3\$s in total): +%1\$s.",
     )
 
     @Test fun dealFollowsLimitRules() {
@@ -30,18 +30,27 @@ class DealTest {
     @Test fun fixedFreeTimeSummary() {
         val s = BlockerSnapshot(blocked = setOf("com.instagram.android"), domains = emptySet(), baseQuestions = 3, appLimitMin = 30, totalLimitMin = 90)
         val t = dealText(Deal.of(s), en)
-        assertEquals("3 questions to unlock · then 15 min free", t.headline)
-        assertEquals("Over 30 min in one app or 1 h 30 min in total today: 6 questions · +3 questions for every further 30 min in an app (or 1 h 30 min in total)", t.overLimit)
+        assertEquals("3 questions to open an app", t.headline)
+        assertEquals(
+            listOf(
+                "Then it stays open for 15 min.",
+                "Past your daily limit (30 min in one app or 1 h 30 min in total): 6 questions.",
+                "For every further 30 min in that app (or 1 h 30 min in total): +3 questions.",
+            ),
+            t.lines,
+        )
     }
 
     @Test fun freeTimeRangeAcrossApps() {
         // YouTube gets 45 min by default, the rest 15
         val s = BlockerSnapshot(baseQuestions = 1)
-        assertEquals("1 question to unlock · then 15 min–45 min free, depending on the app", dealText(Deal.of(s), en).headline)
+        val t = dealText(Deal.of(s), en)
+        assertEquals("1 question to open an app", t.headline)
+        assertEquals("Then it stays open for 15 min to 45 min, depending on the app.", t.lines.first())
     }
 
     @Test fun minutesPerQuestionSummary() {
         val s = BlockerSnapshot(baseQuestions = 10, perQuestion = true, minutesPerQuestion = 5)
-        assertEquals("10 questions to unlock · each one earns 5 min of use (up to 3 h 0 min)", dealText(Deal.of(s), en).headline)
+        assertEquals("Each answer earns 5 min of use (up to 3 h 0 min).", dealText(Deal.of(s), en).lines.first())
     }
 }

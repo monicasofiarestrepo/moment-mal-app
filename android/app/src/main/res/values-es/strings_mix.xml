@@ -6,12 +6,12 @@
 
     <string name="mix_deal_header">TU TRATO ACTUAL</string>
     <string name="mix_deal_cd">Tu trato actual: %1$s. %2$s</string>
-    <string name="mix_unlock">%1$s para desbloquear</string>
-    <string name="mix_earn">cada una suma %1$s de uso (hasta %2$s)</string>
-    <string name="mix_free_fixed">luego %1$s libres</string>
-    <string name="mix_free_range">luego %1$s–%2$s libres, según la app</string>
-    <string name="mix_over">Pasados %1$s en una app o %2$s en total hoy: %3$s</string>
-    <string name="mix_over_step">+%1$s cada %2$s más en una app (o %3$s más en total)</string>
+    <string name="mix_unlock">%1$s para abrir una app</string>
+    <string name="mix_earn">Cada respuesta te da %1$s de uso (máximo %2$s).</string>
+    <string name="mix_free_fixed">Después queda abierta %1$s.</string>
+    <string name="mix_free_range">Después queda abierta entre %1$s y %2$s, según la app.</string>
+    <string name="mix_over">Si pasas tu límite de hoy (%1$s en una app o %2$s en total): %3$s.</string>
+    <string name="mix_over_step">Por cada %2$s más en esa app (o %3$s más en total): +%1$s.</string>
     <string name="mix_deal_hint">Los cambios se aplican al instante. Al cambiar un valor eliges si vale solo hoy o desde ahora.</string>
     <plurals name="mix_questions">
         <item quantity="one">%d pregunta</item>

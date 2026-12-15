@@ -57,7 +57,7 @@ class DealWords(
     val questions: (Int) -> String,
     /** Minutes → "1 h 30 min". */
     val duration: (Int) -> String,
-    /** %1$s = questions → "10 questions to unlock". */
+    /** %1$s = questions → "10 questions to open an app". */
     val unlock: String,
     /** %1$s = minutes per question, %2$s = cap → "each one earns 2 min (up to 3 h)". */
     val earnPerQuestion: String,
@@ -69,20 +69,19 @@ class DealWords(
     val over: String,
     /** %1$s = questions, %2$s = app limit, %3$s = total limit → "+10 questions for every further 30 min in an app (or 1 h 45 min in total)". */
     val overStep: String,
-    val separator: String = " · ",
 )
 
-data class DealText(val headline: String, val overLimit: String)
+/** [headline] = what unlocking costs; [lines] = one plain sentence per rule (free time, over the limit, each further limit). */
+data class DealText(val headline: String, val lines: List<String>)
 
 /** Plain-language summary of the questions-per-minutes rule. Pure; unit-tested in DealTest. */
 fun dealText(d: Deal, w: DealWords): DealText {
-    val unlock = w.unlock.format(w.questions(d.questions))
     val reward = when {
         d.perQuestion -> w.earnPerQuestion.format(w.duration(d.minutesPerQuestion), w.duration(d.maxEarnedMin))
         d.freeMinLow == d.freeMinHigh -> w.freeFixed.format(w.duration(d.freeMinLow))
         else -> w.freeRange.format(w.duration(d.freeMinLow), w.duration(d.freeMinHigh))
     }
     val over = w.over.format(w.duration(d.appLimitMin), w.duration(d.totalLimitMin), w.questions(d.overQuestions))
-    val step = if (d.stepQuestions > 0) w.separator + w.overStep.format(w.questions(d.stepQuestions), w.duration(d.appLimitMin), w.duration(d.totalLimitMin)) else ""
-    return DealText(headline = unlock + w.separator + reward, overLimit = over + step)
+    val step = if (d.stepQuestions > 0) w.overStep.format(w.questions(d.stepQuestions), w.duration(d.appLimitMin), w.duration(d.totalLimitMin)) else null
+    return DealText(headline = w.unlock.format(w.questions(d.questions)), lines = listOfNotNull(reward, over, step))
 }
