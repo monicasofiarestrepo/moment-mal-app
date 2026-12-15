@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.momentmal.container
+import app.momentmal.cards.UserCardsRemote
 import app.momentmal.content.ContentSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -97,6 +98,41 @@ class SyncManager(private val context: Context) {
             ContentSync.Kind.HTTP -> context.getString(R.string.main_sync_err_http, a.getOrElse(0) { "" }, a.getOrElse(1) { "" })
             ContentSync.Kind.OFFLINE -> context.getString(R.string.main_sync_err_offline, a.getOrElse(0) { "" })
             ContentSync.Kind.OTHER -> e.message.orEmpty()
+        }
+    }
+
+    /**
+     * Two-way sync of the user's own cards with `user/cards.json` in the same repo/branch/token.
+     * Returns a short status line in the app's language. Never throws; never exposes the token.
+     */
+    suspend fun syncUserCards(remote: UserCardsRemote = UserCardsRemote()): String = withContext(Dispatchers.IO) {
+        val p = store.data.first()
+        val token = p[TOKEN]?.let { runCatching { decrypt(it) }.getOrNull() }
+            ?: return@withContext context.getString(R.string.cards_sync_no_token)
+        val repo = context.container.userCards
+        try {
+            val r = remote.sync(
+                p[REPO] ?: DEFAULT_REPO, p[BRANCH] ?: "main", token,
+                local = { repo.all() },
+                saveLocal = { repo.saveMerged(it) },
+            )
+            val m = r.merge
+            context.getString(
+                if (r.pushed) R.string.cards_sync_done_pushed else R.string.cards_sync_done,
+                m.added, m.updated, m.deleted, m.merged.count { !it.deleted },
+            )
+        } catch (e: UserCardsRemote.RemoteException) {
+            when (e.kind) {
+                UserCardsRemote.Kind.TOKEN -> context.getString(R.string.cards_sync_err_token)
+                UserCardsRemote.Kind.FORBIDDEN -> context.getString(R.string.cards_sync_err_forbidden)
+                UserCardsRemote.Kind.NOT_FOUND -> context.getString(R.string.cards_sync_err_not_found, p[REPO] ?: DEFAULT_REPO, p[BRANCH] ?: "main")
+                UserCardsRemote.Kind.CONFLICT -> context.getString(R.string.cards_sync_err_conflict)
+                UserCardsRemote.Kind.INVALID -> context.getString(R.string.cards_sync_err_invalid)
+                UserCardsRemote.Kind.OFFLINE -> context.getString(R.string.cards_sync_err_offline)
+                UserCardsRemote.Kind.HTTP -> context.getString(R.string.cards_sync_err_http, e.code ?: 0)
+            }
+        } catch (e: Exception) {
+            context.getString(R.string.cards_error, e.javaClass.simpleName)
         }
     }
 

@@ -84,7 +84,7 @@ fun LimitsScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-stringResource(R.string.settings_limits_intro, 2 * s.baseQuestions, s.baseQuestions, s.baseQuestions),
+stringResource(R.string.settings_limits_intro, s.overQuestions, s.baseQuestions, s.extraQuestions),
                 style = MaterialTheme.typography.bodyMedium, color = MM.Muted,
             )
             when (editing) {
@@ -97,10 +97,10 @@ stringResource(R.string.settings_limits_intro, 2 * s.baseQuestions, s.baseQuesti
                     TimeSettings.TOTAL_LIMIT, s.totalLimitMin, 5, ::formatMinutes, onDismiss = { editing = null },
                 )
             }
-            ValueRow(stringResource(R.string.settings_per_app), stringResource(R.string.settings_tap_to_change), formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly) {
+            ValueRow(stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub), formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly) {
                 editing = TimeSettings.APP_LIMIT
             }
-            ValueRow(stringResource(R.string.settings_total), stringResource(R.string.settings_tap_to_change), formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly) {
+            ValueRow(stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub), formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly) {
                 editing = TimeSettings.TOTAL_LIMIT
             }
             if (s.pending.appLimitMin != null || s.pending.totalLimitMin != null) Text(

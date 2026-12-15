@@ -36,7 +36,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -93,6 +97,14 @@ fun StudyScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val speaker = rememberSpeaker()
     val haptics = LocalHapticFeedback.current
+    var info by remember { mutableStateOf<CardInfo?>(null) }
+    var muted by remember { mutableStateOf(false) }
+    info?.let { CardInfoDialog(it) { info = null } }
+    val ctx = LocalContext.current
+    val mutedText = stringResource(R.string.cardmenu_muted_toast)
+    LaunchedEffect(muted) {
+        if (muted) { android.widget.Toast.makeText(ctx, mutedText, android.widget.Toast.LENGTH_LONG).show(); muted = false }
+    }
 
     Column(
         Modifier
@@ -147,8 +159,13 @@ fun StudyScreen(
                     modifier = Modifier.weight(1f),
                     label = "card",
                 ) { current ->
-                    CardBody(current, ui.revealed, ui.chosen, speaker) { i ->
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.choose(i)
+                    CardWithMenu(
+                        onMute = { vm.muteCurrent(); muted = true },
+                        onInfo = { info = vm.infoForCurrent() },
+                    ) {
+                        CardBody(current, ui.revealed, ui.chosen, speaker) { i ->
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); vm.choose(i)
+                        }
                     }
                 }
                 Controls(item, ui, vm)

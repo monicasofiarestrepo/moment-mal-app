@@ -14,7 +14,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -113,13 +112,23 @@ object MM {
         else -> Text
     }
 
-    /** Ordinal levels → a single accent ramp, fainter = less learned. */
-    fun mastery(m: Mastery) = when (m) {
+    /**
+     * Mastery levels: distinct hues (amber → green → blue → pink) so neighbouring levels are
+     * easy to tell apart, chosen per theme and checked for colour-blind separation.
+     * NEU stays the neutral track colour.
+     */
+    fun mastery(m: Mastery) = if (p.isDark) when (m) {
         Mastery.NEU -> Border
-        Mastery.LERNEN -> lerp(Border, Sage, 0.3f)
-        Mastery.JUNG -> lerp(Border, Sage, 0.6f)
-        Mastery.GEFESTIGT -> Sage
-        Mastery.GEMEISTERT -> lerp(Sage, Text, 0.45f)
+        Mastery.LERNEN -> Color(0xFFC98530)
+        Mastery.JUNG -> Color(0xFF4DB088)
+        Mastery.GEFESTIGT -> Color(0xFF4E8FD6)
+        Mastery.GEMEISTERT -> Color(0xFFD0619E)
+    } else when (m) {
+        Mastery.NEU -> Border
+        Mastery.LERNEN -> Color(0xFFD9891A)
+        Mastery.JUNG -> Color(0xFF3E9A72)
+        Mastery.GEFESTIGT -> Color(0xFF3A72B5)
+        Mastery.GEMEISTERT -> Color(0xFFB0407E)
     }
 }
 

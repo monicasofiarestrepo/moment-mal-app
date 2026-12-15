@@ -10,9 +10,12 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -27,7 +30,8 @@ data class BlockerSnapshot(
     val skipsLeft: Int = BlockerPrefs.SKIPS_PER_DAY,
     val appLimitMin: Int = BlockerPrefs.DEFAULT_APP_LIMIT,
     val totalLimitMin: Int = BlockerPrefs.DEFAULT_TOTAL_LIMIT,
-    val pausedToday: Boolean = false,
+    /** ISO date of the current pause, if any. Compared to the clock on every read, so it ends at midnight. */
+    val pauseDay: String? = null,
     val pausesLeft: Int = BlockerPrefs.PAUSES_PER_MONTH,
     /** ISO dates of all pause days (they don't break the streak). */
     val pauseDays: Set<String> = emptySet(),
@@ -41,6 +45,10 @@ data class BlockerSnapshot(
     val freeMinutes: Map<String, Int> = emptyMap(),
     /** Questions per challenge within the limits (over the limit it scales from this). */
     val baseQuestions: Int = LimitRules.BASE,
+    /** Questions once over a limit; null = 2 × [baseQuestions]. */
+    val overQuestionsSet: Int? = null,
+    /** Extra questions for every further 2 h over; null = [baseQuestions]. */
+    val extraQuestionsSet: Int? = null,
     /** "Minuten pro Frage": free time = answered questions × [minutesPerQuestion]. */
     val perQuestion: Boolean = false,
     val minutesPerQuestion: Int = TimeSettings.DEFAULT_MIN_PER_QUESTION,
@@ -53,6 +61,11 @@ data class BlockerSnapshot(
     /** Grace for [key] itself, or — for distractions — the "all apps" grace. */
     fun inGrace(key: String, now: Long) =
         (graceUntil[key] ?: 0) > now || (!StrictRules.isProtectKey(key) && (graceUntil[BlockerPrefs.GRACE_ALL] ?: 0) > now)
+    val overQuestions: Int get() = overQuestionsSet ?: (2 * baseQuestions)
+    val extraQuestions: Int get() = extraQuestionsSet ?: baseQuestions
+    fun demand(appUsedMs: Long, totalUsedMs: Long) =
+        LimitRules.demand(appUsedMs, totalUsedMs, appLimitMs, totalLimitMs, baseQuestions, overQuestions, extraQuestions)
+    val pausedToday: Boolean get() = pauseDay == LocalDate.now().toString()
     val appLimitMs get() = appLimitMin * 60_000L
     val totalLimitMs get() = totalLimitMin * 60_000L
 }
@@ -60,7 +73,19 @@ data class BlockerSnapshot(
 class BlockerPrefs(private val context: Context) {
     private val store get() = context.blockerStore
 
-    val snapshot: Flow<BlockerSnapshot> = store.data.map { it.toSnapshot() }
+    /**
+     * Re-emitted when the stored settings change *and* when the date changes, so day-bound
+     * values (pause, skips, "nur heute" overrides, due relaxations) roll over at midnight
+     * without the app having to be opened.
+     */
+    val snapshot: Flow<BlockerSnapshot> = combine(store.data, dayChanges()) { p, _ -> p.toSnapshot() }
+
+    private fun dayChanges(): Flow<LocalDate> = flow {
+        while (true) {
+            emit(LocalDate.now())
+            delay(60_000)
+        }
+    }.distinctUntilChanged()
 
     private fun Preferences.toSnapshot(): BlockerSnapshot {
         val grace = asMap().entries
@@ -77,7 +102,7 @@ class BlockerPrefs(private val context: Context) {
             skipsLeft = (SKIPS_PER_DAY - skipsUsed).coerceAtLeast(0),
             appLimitMin = this[APP_LIMIT] ?: DEFAULT_APP_LIMIT,
             totalLimitMin = this[TOTAL_LIMIT] ?: DEFAULT_TOTAL_LIMIT,
-            pausedToday = this[PAUSE_DAY] == today,
+            pauseDay = this[PAUSE_DAY],
             pausesLeft = (PAUSES_PER_MONTH - pausesUsed).coerceAtLeast(0),
             pauseDays = this[PAUSE_DAYS] ?: emptySet(),
             strict = this[STRICT] ?: true,
@@ -87,6 +112,8 @@ class BlockerPrefs(private val context: Context) {
                 .filter { it.key.name.startsWith(FREE_PREFIX) }
                 .associate { it.key.name.removePrefix(FREE_PREFIX) to (it.value as Int) },
             baseQuestions = this[intPreferencesKey(TimeSettings.BASE_QUESTIONS)] ?: LimitRules.BASE,
+            overQuestionsSet = this[intPreferencesKey(TimeSettings.OVER_QUESTIONS)],
+            extraQuestionsSet = this[intPreferencesKey(TimeSettings.EXTRA_QUESTIONS)],
             perQuestion = this[PER_QUESTION] ?: false,
             minutesPerQuestion = this[intPreferencesKey(TimeSettings.MIN_PER_QUESTION)] ?: TimeSettings.DEFAULT_MIN_PER_QUESTION,
             unlockAll = this[UNLOCK_ALL] ?: false,
@@ -101,6 +128,8 @@ class BlockerPrefs(private val context: Context) {
             appLimitMin = todayValues[TimeSettings.APP_LIMIT] ?: effective.appLimitMin,
             totalLimitMin = todayValues[TimeSettings.TOTAL_LIMIT] ?: effective.totalLimitMin,
             baseQuestions = todayValues[TimeSettings.BASE_QUESTIONS] ?: effective.baseQuestions,
+            overQuestionsSet = todayValues[TimeSettings.OVER_QUESTIONS] ?: effective.overQuestionsSet,
+            extraQuestionsSet = todayValues[TimeSettings.EXTRA_QUESTIONS] ?: effective.extraQuestionsSet,
             minutesPerQuestion = todayValues[TimeSettings.MIN_PER_QUESTION] ?: effective.minutesPerQuestion,
             freeMinutes = effective.freeMinutes + todayValues
                 .filterKeys { it.startsWith(FREE_PREFIX) }
@@ -349,6 +378,8 @@ object TimeSettings {
     const val TOTAL_LIMIT = "total_limit_min"
     const val BASE_QUESTIONS = "base_questions"
     const val MIN_PER_QUESTION = "min_per_question"
+    const val OVER_QUESTIONS = "over_questions"
+    const val EXTRA_QUESTIONS = "extra_questions_per_block"
     const val DEFAULT_MIN_PER_QUESTION = 2
     const val MAX_MIN_PER_QUESTION = 15
     /** Cap of the free time earned in "Minuten pro Frage" mode. */
@@ -360,6 +391,8 @@ object TimeSettings {
         name == APP_LIMIT || name == TOTAL_LIMIT -> v.coerceIn(5, 600)
         name == BASE_QUESTIONS -> v.coerceIn(LimitRules.MIN_BASE, LimitRules.MAX_BASE)
         name == MIN_PER_QUESTION -> v.coerceIn(1, MAX_MIN_PER_QUESTION)
+        name == OVER_QUESTIONS -> v.coerceIn(1, LimitRules.MAX_OVER)
+        name == EXTRA_QUESTIONS -> v.coerceIn(0, LimitRules.MAX_EXTRA)
         name.startsWith(BlockerPrefs.FREE_PREFIX) -> v.coerceIn(FreeTime.MIN, FreeTime.MAX)
         else -> v
     }

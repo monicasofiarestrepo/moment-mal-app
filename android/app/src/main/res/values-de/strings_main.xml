@@ -10,7 +10,11 @@
     <string name="main_protection_off">Der Schutz ist noch nicht aktiv.</string>
     <string name="main_set_up">Einrichten</string>
     <string name="main_mixed">Gemischt lernen</string>
-    <string name="main_mixed_sub">Alle Themen, Deutsch im Fokus</string>
+    <string name="main_mixed_sub">Deine Themen, dein Deal, dann los</string>
+    <string name="main_mixed_start">Starten</string>
+    <string name="main_mixed_start_sub">Alle aktiven Themen</string>
+    <string name="main_mixed_settings">Häufigkeit &amp; Fortschritt</string>
+    <string name="main_mixed_settings_sub">Themen, Ausmustern, dein Deal</string>
     <string name="main_topics">THEMEN</string>
     <string name="main_due">%1$d fällig</string>
     <string name="main_deck_counts">%1$d Karten · %2$d neu</string>

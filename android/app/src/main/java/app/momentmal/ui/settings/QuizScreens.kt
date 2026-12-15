@@ -137,6 +137,14 @@ fun QuizScreen(onBack: () -> Unit) {
             stringResource(R.string.settings_questions_per_quiz), stringResource(R.string.settings_questions_per_quiz_dialog),
             TimeSettings.BASE_QUESTIONS, s.baseQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
         )
+        TimeSettings.OVER_QUESTIONS -> TimeSettingDialog(
+            stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_dialog),
+            TimeSettings.OVER_QUESTIONS, s.overQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
+        )
+        TimeSettings.EXTRA_QUESTIONS -> TimeSettingDialog(
+            stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_dialog, formatMinutes(s.appLimitMin), formatMinutes(2 * s.appLimitMin), formatMinutes(3 * s.appLimitMin)),
+            TimeSettings.EXTRA_QUESTIONS, s.extraQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = { editing = null },
+        )
         TimeSettings.MIN_PER_QUESTION -> TimeSettingDialog(
             stringResource(R.string.settings_min_per_question), stringResource(R.string.settings_min_per_question_dialog),
             TimeSettings.MIN_PER_QUESTION, s.minutesPerQuestion, 1, { ctx.getString(R.string.settings_min, it) }, onDismiss = { editing = null },
@@ -150,9 +158,17 @@ fun QuizScreen(onBack: () -> Unit) {
         ) {
             ValueRow(
                 stringResource(R.string.settings_questions_per_quiz),
-                stringResource(R.string.settings_questions_per_quiz_sub, 2 * s.baseQuestions, s.baseQuestions),
+                stringResource(R.string.settings_questions_per_quiz_sub, s.overQuestions, s.extraQuestions),
                 "${s.baseQuestions}", today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
             ) { editing = TimeSettings.BASE_QUESTIONS }
+            ValueRow(
+                stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_sub),
+                "${s.overQuestions}", today = TimeSettings.OVER_QUESTIONS in s.todayOnly,
+            ) { editing = TimeSettings.OVER_QUESTIONS }
+            ValueRow(
+                stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_sub, formatMinutes(s.appLimitMin), formatMinutes(s.totalLimitMin)),
+                "${s.extraQuestions}", today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
+            ) { editing = TimeSettings.EXTRA_QUESTIONS }
 
             SwitchRow(
                 stringResource(R.string.settings_min_per_question),
@@ -161,7 +177,7 @@ fun QuizScreen(onBack: () -> Unit) {
                 s.perQuestion,
             ) { on -> scope.launch { prefs.setPerQuestion(on) } }
             if (s.perQuestion) ValueRow(
-                stringResource(R.string.settings_time_per_question), stringResource(R.string.settings_tap_to_change),
+                stringResource(R.string.settings_time_per_question), stringResource(R.string.settings_time_per_answer_sub),
                 stringResource(R.string.settings_min, s.minutesPerQuestion), today = TimeSettings.MIN_PER_QUESTION in s.todayOnly,
             ) { editing = TimeSettings.MIN_PER_QUESTION }
 

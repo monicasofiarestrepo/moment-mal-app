@@ -12,7 +12,16 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -355,7 +364,19 @@ private fun NavRow(title: String, sub: String, onClick: () -> Unit) {
 
 // ------------------------------------------------------------------ blocked apps
 
-private data class AppEntry(val pkg: String, val label: String, val icon: ImageBitmap)
+private data class AppEntry(val pkg: String, val label: String)
+
+/**
+ * Icons are decoded per row, off the main thread, and kept for the screen's lifetime:
+ * turning every launcher icon into a bitmap up front was what kept the list blank for seconds.
+ */
+private class IconCache(private val pm: android.content.pm.PackageManager) {
+    private val map = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
+    fun cached(pkg: String) = map[pkg]
+    suspend fun load(pkg: String): ImageBitmap? = map[pkg] ?: withContext(Dispatchers.IO) {
+        runCatching { pm.getApplicationIcon(pkg).toBitmap(96, 96).asImageBitmap() }.getOrNull()?.also { map[pkg] = it }
+    }
+}
 
 @Composable
 fun AppsScreen(onBack: () -> Unit) {
@@ -363,6 +384,7 @@ fun AppsScreen(onBack: () -> Unit) {
     val prefs = ctx.container.blockerPrefs
     val snap by prefs.snapshot.collectAsState(initial = null)
     var apps by remember { mutableStateOf<List<AppEntry>?>(null) }
+    val icons = remember { IconCache(ctx.packageManager) }
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<Pair<String, String>?>(null) } // key, label
     editing?.let { (key, label) ->
@@ -376,7 +398,7 @@ fun AppsScreen(onBack: () -> Unit) {
                 .map { it.activityInfo.applicationInfo }
                 .distinctBy { it.packageName }
                 .filter { it.packageName != ctx.packageName }
-                .map { AppEntry(it.packageName, pm.getApplicationLabel(it).toString(), pm.getApplicationIcon(it).toBitmap(96, 96).asImageBitmap()) }
+                .map { AppEntry(it.packageName, pm.getApplicationLabel(it).toString()) }
         }
     }
 
@@ -384,9 +406,8 @@ fun AppsScreen(onBack: () -> Unit) {
         val blocked = snap?.blocked.orEmpty()
         // blocked first, then alphabetical; order frozen at load so rows don't jump while toggling
         val sorted = remember(apps, snap != null) {
-            apps?.sortedWith(compareBy({ it.pkg !in blocked }, { it.label.lowercase() }))
+            if (snap == null) null else apps?.sortedWith(compareBy({ it.pkg !in blocked }, { it.label.lowercase() }))
         }
-        if (sorted == null) return@ScreenScaffold
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
             item {
                 Text(
@@ -394,6 +415,11 @@ fun AppsScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.padding(bottom = 12.dp),
                 )
                 WebsitesSection(onEditFreeTime = { key, label -> editing = key to label })
+            }
+            if (sorted == null) {
+                item { AppsLoadingNote() }
+                items(SKELETON_ROWS) { AppRowSkeleton() }
+                return@LazyColumn
             }
             items(sorted, key = { it.pkg }) { app ->
                 val pendingFree = app.pkg in snap?.pending?.unblock.orEmpty()
@@ -412,7 +438,10 @@ fun AppsScreen(onBack: () -> Unit) {
                         .padding(vertical = 10.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Image(app.icon, null, Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)))
+                    val icon by produceState(icons.cached(app.pkg), app.pkg) { value = icons.load(app.pkg) }
+                    Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(if (icon == null) MM.SurfaceHigh else Color.Transparent)) {
+                        icon?.let { Image(it, null, Modifier.fillMaxSize()) }
+                    }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(app.label, style = MaterialTheme.typography.bodyLarge, color = MM.Text)
@@ -430,5 +459,51 @@ fun AppsScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+private const val SKELETON_ROWS = 8
+
+/** Says why the list takes a moment, so the empty space doesn't look broken. */
+@Composable
+private fun AppsLoadingNote() {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MM.Surface)
+            .border(1.dp, MM.Border, RoundedCornerShape(14.dp))
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CircularProgressIndicator(Modifier.size(18.dp), color = MM.Sage, strokeWidth = 2.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.settings_apps_loading_title), style = MaterialTheme.typography.bodyMedium, color = MM.Text)
+            Text(stringResource(R.string.settings_apps_loading_why), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+        }
+    }
+}
+
+/** Placeholder with the same shape as an app row (icon, name, switch), gently pulsing. */
+@Composable
+private fun AppRowSkeleton() {
+    val pulse by rememberInfiniteTransition(label = "skeleton").animateFloat(
+        initialValue = 0.35f, targetValue = 0.8f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "skeletonAlpha",
+    )
+    val shade = MM.SurfaceHigh.copy(alpha = pulse)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp, horizontal = 4.dp)
+            .clearAndSetSemantics { },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(shade))
+        Spacer(Modifier.width(14.dp))
+        Box(Modifier.weight(1f)) { Box(Modifier.fillMaxWidth(0.55f).height(14.dp).clip(CircleShape).background(shade)) }
+        Box(Modifier.size(width = 52.dp, height = 32.dp).clip(CircleShape).background(shade))
     }
 }

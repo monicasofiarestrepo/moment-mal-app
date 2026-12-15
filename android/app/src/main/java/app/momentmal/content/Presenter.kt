@@ -30,6 +30,19 @@ class Presenter(private val catalog: Catalog) {
     fun flashcard(card: CardDef, lang: Lang): Flashcard = when (card) {
         is BiCard -> biFlash(card, lang)
         is DeCard -> deFlash(card)
+        is UserCard -> userFlash(card)
+    }
+
+    private fun userFlash(card: UserCard): Flashcard {
+        val deckName = catalog.decks.firstOrNull { it.id == card.deckId }?.name.orEmpty()
+        val backStyle = if (card.back.length <= SHORT_ANSWER) BlockStyle.BIG else BlockStyle.BODY
+        return Flashcard(
+            front = listOfNotNull(deckName.takeIf { it.isNotEmpty() }?.let { label(it) }, Block(card.front, BlockStyle.BIG)),
+            back = buildList {
+                add(Block(card.back, backStyle))
+                card.notes?.takeIf { it.isNotBlank() }?.let { add(Block(it, BlockStyle.HINT)) }
+            },
+        )
     }
 
     private fun biFlash(card: BiCard, lang: Lang): Flashcard {
@@ -161,7 +174,21 @@ class Presenter(private val catalog: Catalog) {
                 build(listOf(Block(s.frage, BlockStyle.BIG)), s.kurz, picks, flash.back, rnd)
             }
             is DeCard -> deMcq(card, flash, rnd)
+            is UserCard -> userMcq(card, flash, rnd)
         }
+    }
+
+    /**
+     * Distractors are other user cards' backs (same tag first). Needs at least 4 cards with
+     * distinct answers; otherwise null, and the card is shown as a flip card (self-rated).
+     */
+    private fun userMcq(card: UserCard, flash: Flashcard, rnd: Random): Mcq? {
+        val others = catalog.byDeck[card.deckId].orEmpty().filterIsInstance<UserCard>().filter { it.noteId != card.noteId }
+        if (others.size < 3) return null
+        val sameTag = others.filter { o -> o.tags.any { it in card.tags } }
+        val picks = pickDistinct((sameTag.shuffled(rnd) + others.shuffled(rnd)).map { it.back }, card.back, 3)
+        if (picks.size < 3) return null
+        return build(flash.front, card.back, picks, flash.back, rnd)
     }
 
     private fun deMcq(card: DeCard, flash: Flashcard, rnd: Random): Mcq? {
@@ -224,6 +251,9 @@ class Presenter(private val catalog: Catalog) {
         candidates.filter { it != right }.distinct().take(n)
 
     companion object {
+        /** User answers up to this length are shown big on the back. */
+        private const val SHORT_ANSWER = 60
+
         val PREPS = listOf("auf", "an", "über", "für", "mit", "von", "um", "vor", "bei", "nach", "zu", "unter", "in")
 
         fun fill(satz: String, loesung: List<String>): String {

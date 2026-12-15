@@ -39,8 +39,18 @@ class MainActivity : ComponentActivity() {
                             onStudy = { deck -> nav.navigate("study/${deck ?: MIXED}") },
                             onSettings = { nav.navigate("settings") },
                             onStats = { nav.navigate("stats") },
+                            onMixed = { nav.navigate("mix") },
                         )
                     }
+                    composable("mix") {
+                        app.momentmal.ui.mix.MixedHubScreen(
+                            onBack = { nav.popBackStack() },
+                            onStartMixed = { nav.navigate("study/$MIXED") },
+                            onApps = { nav.navigate("apps") },
+                            onMyCards = { nav.navigate("cards") },
+                        )
+                    }
+                    composable("cards") { app.momentmal.ui.cards.MyCardsScreen(onBack = { nav.popBackStack() }) }
                     composable("study/{deck}") { entry ->
                         val deck = entry.arguments?.getString("deck")?.takeIf { it != MIXED }
                         val vm = studyViewModel(SessionMode.Direct(deck), origin = "direct", key = "study-${entry.id}")

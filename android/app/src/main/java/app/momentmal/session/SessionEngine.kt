@@ -2,6 +2,7 @@ package app.momentmal.session
 
 import app.momentmal.content.BiCard
 import app.momentmal.content.CardDef
+import app.momentmal.content.DeckRef
 import app.momentmal.content.Catalog
 import app.momentmal.content.Flashcard
 import app.momentmal.content.Lang
@@ -13,6 +14,9 @@ import app.momentmal.srs.Fsrs
 import app.momentmal.srs.Mastery
 import app.momentmal.srs.Rating
 import app.momentmal.srs.SrsState
+import app.momentmal.study.CorrectCounts
+import app.momentmal.study.RetirePolicy
+import app.momentmal.study.TopicWeightRules
 import kotlin.random.Random
 
 sealed interface SessionMode {
@@ -67,7 +71,24 @@ class SessionEngine(
     private val clock: () -> Long = System::currentTimeMillis,
     /** Shown first, so a question left open comes back until it's answered or skipped. */
     private var resume: OpenQuestion? = null,
+    /**
+     * Topic frequency per deck id (user overrides from [app.momentmal.study.TopicWeights]);
+     * missing = manifest weight. Weight 0 = the topic is left out of weighted (mixed / challenge) picks.
+     */
+    private val deckWeights: Map<String, Double> = emptyMap(),
+    /** Cards the user muted ("don't show again"). */
+    muted: Set<String> = emptySet(),
+    /** Stop asking a card as quiz / flashcard after N correct answers. */
+    private val retire: RetirePolicy = RetirePolicy(),
+    /** Correct answers so far per card id (from the review log). */
+    correct: Map<String, CorrectCounts> = emptyMap(),
 ) {
+    private val mutedIds = muted.toMutableSet()
+    private val correctCounts = correct.toMutableMap()
+    /** Challenge only: everything left was muted/retired, so those rules are lifted to keep the challenge meaningful. */
+    private var relaxed = false
+    private val mcqPossible = HashMap<String, Boolean>()
+
     private val states = initialStates.toMutableMap()
     private val usedNotes = mutableSetOf<String>()
     private val repeatCounts = mutableMapOf<String, Int>()
@@ -89,6 +110,29 @@ class SessionEngine(
 
     fun stateOf(cardId: String): CardStateEntity? = states[cardId]
 
+    fun correctOf(cardId: String): CorrectCounts = correctCounts[cardId] ?: CorrectCounts()
+
+    /** Muted from the card menu: not shown again in this session (persisting is the caller's job). */
+    fun mute(cardId: String) {
+        mutedIds += cardId
+        repeatQueue.removeAll { it.first.id == cardId }
+    }
+
+    /** Ways [card] may still be asked: none if muted, minus the retired ones. */
+    fun allowedKinds(card: CardDef): Set<ItemKind> = when {
+        relaxed -> setOf(ItemKind.MCQ, ItemKind.FLIP)
+        card.id in mutedIds -> emptySet()
+        else -> retire.allowed(correctCounts[card.id])
+    }
+
+    private fun servable(card: CardDef): Boolean {
+        val a = allowedKinds(card)
+        if (ItemKind.FLIP in a) return true
+        if (ItemKind.MCQ !in a) return false
+        // separate Random so this check doesn't change which cards get picked
+        return mcqPossible.getOrPut(card.id) { presenter.mcq(card, Lang.ES, Random(0)) != null }
+    }
+
     fun next(): SessionItem? {
         val req = required
         val item = when {
@@ -107,21 +151,28 @@ class SessionEngine(
         val card = catalog.byId[r.cardId] ?: return null
         val m = mode
         if (m is SessionMode.Direct && m.deckId != null && card.deckId != m.deckId) return null
+        // a topic switched off since then doesn't come back in mixed sessions / challenges
+        if ((m !is SessionMode.Direct || m.deckId == null) && deckWeights[card.deckId] == 0.0) return null
         return make(card, mcq = r.mcq, repeat = false, forcedLang = r.lang)
             ?: make(card, mcq = false, repeat = false, forcedLang = r.lang)
     }
 
     private fun next0(req: Int?): SessionItem? {
         return when {
-            req != null -> pickFresh()
+            req != null -> pickFresh() ?: if (!relaxed) { relaxed = true; pickFresh() } else null
             else -> {
-                val ready = if (req == null) repeatQueue.firstOrNull { it.second <= served } else null
-                if (ready != null) {
-                    repeatQueue.remove(ready)
-                    make(ready.first, mcq = false, repeat = true)
-                } else {
-                    pickFresh() ?: repeatQueue.removeFirstOrNull()?.let { make(it.first, mcq = false, repeat = true) }
+                while (true) {
+                    val ready = repeatQueue.firstOrNull { it.second <= served }
+                    if (ready != null) {
+                        repeatQueue.remove(ready)
+                        make(ready.first, mcq = false, repeat = true)?.let { return it }
+                        continue
+                    }
+                    pickFresh()?.let { return it }
+                    val rest = repeatQueue.removeFirstOrNull() ?: return null
+                    make(rest.first, mcq = false, repeat = true)?.let { return it }
                 }
+                @Suppress("UNREACHABLE_CODE") null
             }
         }
     }
@@ -134,6 +185,7 @@ class SessionEngine(
         val entity = CardStateEntity.from(item.card.id, item.card.deckId, srs, lang, prev?.firstSeen ?: now)
         states[item.card.id] = entity
         if (!item.isRepeat) counted++
+        if (rating.v >= Rating.GOOD.v) correctCounts[item.card.id] = correctOf(item.card.id).plus(item.kind)
         // "Again" cards come back later in *direct* study; in a challenge FSRS re-schedules
         // them (due in 1 min) so they show up in the next session instead of prolonging this one.
         if (rating == Rating.AGAIN && mode is SessionMode.Direct) {
@@ -154,14 +206,23 @@ class SessionEngine(
 
     // ------------------------------------------------------------------
 
+    private fun weightOf(d: DeckRef) = deckWeights[d.id] ?: d.weight
+
     private fun deckOrder(): List<String> {
         val m = mode
         if (m is SessionMode.Direct && m.deckId != null) return listOf(m.deckId)
-        val decks = catalog.decks.filter { !catalog.byDeck[it.id].isNullOrEmpty() }
-        val total = decks.sumOf { it.weight }
-        var roll = rnd.nextDouble() * total
-        val first = decks.firstOrNull { roll -= it.weight; roll < 0 } ?: decks.last()
-        return listOf(first.id) + decks.filter { it.id != first.id }.shuffled(rnd).map { it.id }
+        val withCards = catalog.decks.filter { !catalog.byDeck[it.id].isNullOrEmpty() }
+        if (withCards.isEmpty()) return emptyList()
+        val enabled = withCards.filter { weightOf(it) > 0 }
+        // Safety net: if every topic with cards is switched off, fall back to the manifest weights.
+        val decks = enabled.ifEmpty { withCards }
+        val weights = if (enabled.isEmpty()) decks.map { it.weight } else decks.map { weightOf(it) }
+        val i = TopicWeightRules.pick(weights, rnd.nextDouble())
+        val first = if (i >= 0) decks[i] else decks.last()
+        val order = listOf(first.id) + decks.filter { it.id != first.id }.shuffled(rnd).map { it.id }
+        // A challenge must never end early because the chosen topics ran out of cards:
+        // switched-off topics are only used as a last resort there.
+        return if (m is SessionMode.Challenge) order + (withCards - decks.toSet()).map { it.id } else order
     }
 
     private fun pickFresh(): SessionItem? {
@@ -171,12 +232,12 @@ class SessionEngine(
 
     private fun pickFromDeck(deckId: String): SessionItem? {
         val now = clock()
-        val cands = catalog.byDeck[deckId].orEmpty().filter { it.noteId !in usedNotes }
+        val cands = catalog.byDeck[deckId].orEmpty().filter { it.noteId !in usedNotes && servable(it) }
         if (cands.isEmpty()) return null
         fun st(c: CardDef) = states[c.id]
 
         // 1) multiple choice on well-learned cards
-        val mastered = cands.filter { Mastery.of(st(it)?.toSrs()) >= Mastery.GEFESTIGT }
+        val mastered = cands.filter { Mastery.of(st(it)?.toSrs()) >= Mastery.GEFESTIGT && ItemKind.MCQ in allowedKinds(it) }
         if (mastered.isNotEmpty() && rnd.nextDouble() < config.mcqShare) {
             val c = mastered.filter { st(it)!!.due <= now }.minByOrNull { st(it)!!.due } ?: mastered.random(rnd)
             make(c, mcq = true, repeat = false)?.let { return it }
@@ -213,8 +274,12 @@ class SessionEngine(
     private fun make(card: CardDef, mcq: Boolean, repeat: Boolean, forcedLang: Lang? = null): SessionItem? {
         val state = states[card.id]
         val lang = forcedLang ?: if (state?.lastLang == Lang.EN.name) Lang.ES else Lang.EN
-        val q = if (mcq) presenter.mcq(card, lang, rnd) else null
-        if (mcq && q == null) return null
+        val allowed = allowedKinds(card)
+        // a card retired as flashcard can still come as a quiz
+        val asMcq = mcq || ItemKind.FLIP !in allowed
+        if (asMcq && ItemKind.MCQ !in allowed) return null
+        val q = if (asMcq) presenter.mcq(card, lang, rnd) else null
+        if (asMcq && q == null) return null
         val isNew = (state?.reps ?: 0) == 0
         if (!repeat) {
             usedNotes += card.noteId

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cardmenu_mute">Silenciar</string>
+    <string name="cardmenu_mute_sub">No volver a mostrar esta tarjeta</string>
+    <string name="cardmenu_info">Info</string>
+    <string name="cardmenu_muted_toast">Tarjeta silenciada. Puedes recuperarla en Estudio mixto → Avance.</string>
+    <string name="cardinfo_title">Info de la tarjeta</string>
+    <string name="cardinfo_close">Cerrar</string>
+    <string name="cardinfo_topic">Tema</string>
+    <string name="cardinfo_type">Tipo</string>
+    <string name="cardinfo_type_own">Tarjeta propia</string>
+    <string name="cardinfo_shown_as">Se muestra como</string>
+    <string name="cardinfo_as_quiz">Quiz (opción múltiple)</string>
+    <string name="cardinfo_as_card">Tarjeta</string>
+    <string name="cardinfo_tags">Etiquetas</string>
+    <string name="cardinfo_difficulty">Dificultad</string>
+    <string name="cardinfo_difficulty_value">%1$d de 3</string>
+    <string name="cardinfo_level">Nivel</string>
+    <string name="cardinfo_reviews">Veces respondida</string>
+    <string name="cardinfo_lapses">Veces olvidada</string>
+    <string name="cardinfo_correct_quiz">Aciertos como quiz</string>
+    <string name="cardinfo_correct_card">Aciertos como tarjeta</string>
+    <string name="cardinfo_of_retire">%1$d de %2$d (luego se retira)</string>
+    <string name="cardinfo_stability">Estabilidad en memoria</string>
+    <string name="cardinfo_days">%1$d días</string>
+    <string name="cardinfo_next">Próxima revisión</string>
+    <string name="cardinfo_last">Última revisión</string>
+    <string name="cardinfo_first">Vista por primera vez</string>
+    <string name="cardinfo_never">Nunca</string>
+    <string name="cardinfo_id">ID</string>
+    <string name="progress_header">AVANCE</string>
+    <string name="progress_learned">%1$d de %2$d tarjetas consolidadas o dominadas</string>
+    <string name="progress_retire_header">RETIRAR TARJETAS</string>
+    <string name="progress_retire_hint">Tras esta cantidad de aciertos, la tarjeta deja de aparecer de esa forma. Si se retira de las dos formas, deja de aparecer del todo. En un reto de una app bloqueada, si no queda nada más, las tarjetas retiradas y silenciadas vuelven para que el reto siga valiendo.</string>
+    <string name="progress_retire_quiz">Como quiz</string>
+    <string name="progress_retire_card">Como tarjeta</string>
+    <string name="progress_retire_never">Nunca: sigue apareciendo</string>
+    <string name="progress_retired_counts">Retiradas: %1$d del todo · %2$d solo como quiz · %3$d solo como tarjeta</string>
+    <string name="progress_less">Menos</string>
+    <string name="progress_more">Más</string>
+    <string name="progress_muted_title">Tarjetas silenciadas (%1$d)</string>
+    <string name="progress_muted_sub">Toca para verlas y recuperar las que quieras</string>
+    <string name="progress_muted_empty">Mantén pulsada una tarjeta mientras estudias para silenciarla</string>
+    <string name="progress_unmute">Recuperar</string>
+    <string name="progress_my_cards">Mis tarjetas</string>
+    <string name="progress_my_cards_sub">Crea tus tarjetas, importa de Anki, exporta o sincroniza</string>
+    <plurals name="progress_retire_after">
+        <item quantity="one">tras %d acierto</item>
+        <item quantity="other">tras %d aciertos</item>
+    </plurals>
+</resources>

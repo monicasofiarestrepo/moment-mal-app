@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mix_title">Mixed study</string>
+    <string name="mix_start">Start mixed study</string>
+    <string name="mix_start_sub">All switched-on topics, in the mix below</string>
+
+    <string name="mix_deal_header">YOUR CURRENT DEAL</string>
+    <string name="mix_deal_cd">Your current deal: %1$s. %2$s</string>
+    <string name="mix_unlock">%1$s to unlock</string>
+    <string name="mix_earn">each one earns %1$s of use (up to %2$s)</string>
+    <string name="mix_free_fixed">then %1$s free</string>
+    <string name="mix_free_range">then %1$s–%2$s free, depending on the app</string>
+    <string name="mix_over">Over %1$s in one app or %2$s in total today: %3$s</string>
+    <string name="mix_over_step">+%1$s for every further %2$s in an app (or %3$s in total)</string>
+    <string name="mix_deal_hint">Changes apply right away. When you change a value you choose whether it holds only today or from now on.</string>
+    <plurals name="mix_questions">
+        <item quantity="one">%d question</item>
+        <item quantity="other">%d questions</item>
+    </plurals>
+
+    <string name="mix_topics_header">HOW OFTEN EACH TOPIC COMES UP</string>
+    <string name="mix_topics_hint">Applies to mixed study and to the questions before a blocked app.</string>
+    <string name="mix_level_off">Off</string>
+    <string name="mix_level_less">Less</string>
+    <string name="mix_level_normal">Normal</string>
+    <string name="mix_level_more">More</string>
+    <string name="mix_level_lots">A lot</string>
+    <string name="mix_share">%1$d%%</string>
+    <string name="mix_share_cd">%1$s: %2$s, %3$d percent of the questions</string>
+    <string name="mix_less_of">Less %1$s</string>
+    <string name="mix_more_of">More %1$s</string>
+    <string name="mix_no_cards">No cards yet</string>
+    <string name="mix_last_topic">At least one topic has to stay on.</string>
+
+    <string name="mix_apps_title">Blocked apps and time</string>
+    <string name="mix_apps_sub">%1$s · %2$s · %3$s a day in total</string>
+    <plurals name="mix_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="mix_sites">
+        <item quantity="one">%d website</item>
+        <item quantity="other">%d websites</item>
+    </plurals>
+</resources>

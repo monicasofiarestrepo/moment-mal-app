@@ -58,12 +58,14 @@
     <string name="settings_pending_strict_off">strenger Modus aus</string>
     <string name="settings_free_time_subtitle">Freie Zeit nach dem Quiz (%1$d–%2$d Min.)</string>
     <string name="settings_apps_intro">Beim Öffnen kommt zuerst das Quiz.</string>
+    <string name="settings_apps_loading_title">Deine Apps werden geladen…</string>
+    <string name="settings_apps_loading_why">Android liefert keine fertige Liste: Moment mal fragt das System nach jeder installierten App, eine nach der anderen. Bei vielen Apps dauert das ein paar Sekunden. Nichts verlässt dein Handy.</string>
     <string name="settings_free_from_tomorrow">ab morgen frei</string>
-    <string name="settings_limits_intro">Über dem Limit kostet jede App %1$d Fragen statt %2$d, plus %3$d für jede weiteren 2 Stunden. Nach der freien Zeit (je App) kommt das Quiz dann auch mitten in der App.</string>
-    <string name="settings_per_app">Pro App</string>
-    <string name="settings_per_app_sub">Tägliches Limit für jede blockierte App</string>
-    <string name="settings_total">Insgesamt</string>
-    <string name="settings_total_sub">Tägliches Limit für alle blockierten Apps zusammen</string>
+    <string name="settings_limits_intro">Über dem Limit kostet jede App %1$d Fragen statt %2$d, und jedes Mal, wenn du noch einmal so viel Zeit verbrauchst, kommen %3$d dazu. Nach der freien Zeit (je App) kommt das Quiz auch mitten in der App.</string>
+    <string name="settings_per_app">Tageszeit pro App</string>
+    <string name="settings_per_app_sub">Minuten pro Tag in jeder gesperrten App, bevor die Fragen „nach Überschreiten des Limits“ gelten</string>
+    <string name="settings_total">Tageszeit insgesamt</string>
+    <string name="settings_total_sub">Minuten pro Tag über alle gesperrten Apps und Websites. Danach gelten ebenfalls die Fragen „nach Überschreiten des Limits“</string>
     <string name="settings_limits_pending">Ab morgen: %1$d Min. pro App · %2$s insgesamt</string>
     <string name="settings_today_header">HEUTE</string>
     <string name="settings_usage_none">Noch nichts. Schön.</string>
@@ -87,14 +89,14 @@
     <string name="settings_today_only">Nur heute</string>
     <string name="settings_always">Immer</string>
     <string name="settings_cancel">Abbrechen</string>
-    <string name="settings_questions_per_quiz">Fragen pro Quiz</string>
-    <string name="settings_questions_per_quiz_dialog">Innerhalb deiner Limits. Darüber: doppelt so viele, plus noch einmal so viele je 2 Stunden.</string>
-    <string name="settings_questions_per_quiz_sub">Über dem Limit: %1$d, dann +%2$d je 2 Stunden.</string>
-    <string name="settings_min_per_question">Minuten pro Frage</string>
-    <string name="settings_min_per_question_dialog">Jede beantwortete Frage gibt dir so viel freie Zeit.</string>
-    <string name="settings_min_per_question_on">Jede Antwort gibt %1$d Min. frei – %2$d Fragen = %3$d Min. Mit „5 weitere Karten“ verdienst du mehr (max. %4$d Min.).</string>
-    <string name="settings_min_per_question_off">Aus: nach dem Quiz gilt die feste freie Zeit je App (Apps &amp; Websites).</string>
-    <string name="settings_time_per_question">Zeit pro Frage</string>
+    <string name="settings_questions_per_quiz">Fragen pro Entsperrung</string>
+    <string name="settings_questions_per_quiz_dialog">Wie viele Fragen du beantwortest, um eine gesperrte App zu öffnen, solange du in deinen Zeitlimits bist. Was es darüber kostet, legst du unten fest.</string>
+    <string name="settings_questions_per_quiz_sub">Über deinem Limit: %1$d, und +%2$d jedes Mal, wenn du noch einmal so viel verbrauchst.</string>
+    <string name="settings_min_per_question">Zeit pro Frage verdienen</string>
+    <string name="settings_min_per_question_dialog">Minuten freie Nutzung, die dir jede beantwortete Frage gibt.</string>
+    <string name="settings_min_per_question_on">An: jede Antwort gibt dir %1$d Min. Nutzung, also %2$d Fragen = %3$d Min. Mit „5 weitere Karten“ verdienst du mehr (max. %4$d Min.).</string>
+    <string name="settings_min_per_question_off">Aus: nach dem Entsperren gibt dir jede App eine feste freie Zeit, die du unter Apps &amp; Websites festlegst.</string>
+    <string name="settings_time_per_question">Minuten pro Antwort</string>
     <string name="settings_unlock_all">Alle Apps freigeben</string>
     <string name="settings_unlock_all_on">Ein Quiz gibt alle blockierten Apps und Websites gleichzeitig frei.</string>
     <string name="settings_unlock_all_off">Aus: ein Quiz gibt nur die App frei, die du geöffnet hast.</string>
@@ -111,4 +113,12 @@
     <string name="settings_accent_lavender">Lavendel</string>
     <string name="settings_accent_coral">Koralle</string>
     <string name="settings_accent_sand">Sand</string>
+    <string name="settings_questions_per_unlock_sub">Wie viele du beantwortest, um eine gesperrte App zu öffnen</string>
+    <string name="settings_time_per_answer_sub">Freie Zeit, die jede beantwortete Frage bringt</string>
+    <string name="settings_over_questions">Fragen nach Überschreiten des Limits</string>
+    <string name="settings_over_questions_sub">Wie viele du beantwortest, um eine App zu öffnen, wenn deine Tageszeit aufgebraucht ist</string>
+    <string name="settings_over_questions_dialog">Fragen zum Entsperren einer App, wenn du deine Tageszeit pro App oder insgesamt überschritten hast. Kann mehr, gleich viel oder weniger als sonst sein.</string>
+    <string name="settings_extra_questions">Extrafragen pro weiteres Limit</string>
+    <string name="settings_extra_questions_sub">Kommen dazu, jedes Mal wenn du dein Limit noch einmal verbrauchst: je weitere %1$s in einer App oder je weitere %2$s insgesamt. 0 = keine</string>
+    <string name="settings_extra_questions_dialog">Wenn du über deinem Limit bleibst, kommen diese Fragen jedes Mal dazu, wenn du die ganze Zeit noch einmal verbrauchst. Beispiel: bei %1$s pro App bei %2$s, bei %3$s usw. Bei 0 kommt nichts dazu.</string>
 </resources>

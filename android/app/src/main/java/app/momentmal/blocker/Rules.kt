@@ -6,18 +6,29 @@ object LimitRules {
     const val BASE = 10
     const val MIN_BASE = 1
     const val MAX_BASE = 50
-    const val EXTRA_BLOCK_MS = 2 * 60 * 60_000L
 
     data class Demand(val required: Int, val overMs: Long)
 
+    const val MAX_OVER = 100
+    const val MAX_EXTRA = 50
+
     /**
-     * Within limits: [base] questions (default 10). Over the per-app or the total limit (whichever
-     * is exceeded more): 2 × base, plus base for every full 2 hours over (10 → 20, 30, 40 …).
+     * Within limits: [base] questions (default 10). Over the per-app or the total limit:
+     * [overQuestions] (default 2 × base), plus [extraPerBlock] (default base) every time the
+     * exceeded limit is used up once more — with a 30-min app limit at 60, 90, 120 min …;
+     * for the total limit in steps of the total limit. Whichever limit costs more wins.
      */
-    fun demand(appUsedMs: Long, totalUsedMs: Long, appLimitMs: Long, totalLimitMs: Long, base: Int = BASE): Demand {
-        val over = maxOf(appUsedMs - appLimitMs, totalUsedMs - totalLimitMs)
+    fun demand(
+        appUsedMs: Long, totalUsedMs: Long, appLimitMs: Long, totalLimitMs: Long, base: Int = BASE,
+        overQuestions: Int = 2 * base, extraPerBlock: Int = base,
+    ): Demand {
+        val overApp = appUsedMs - appLimitMs
+        val overTotal = totalUsedMs - totalLimitMs
+        val over = maxOf(overApp, overTotal)
         if (over <= 0) return Demand(base, 0)
-        return Demand(2 * base + base * (over / EXTRA_BLOCK_MS).toInt(), over)
+        fun blocks(overMs: Long, limitMs: Long) = if (overMs > 0 && limitMs > 0) (overMs / limitMs).toInt() else 0
+        val blocks = maxOf(blocks(overApp, appLimitMs), blocks(overTotal, totalLimitMs))
+        return Demand(overQuestions + extraPerBlock * blocks, over)
     }
 
     fun formatDuration(ms: Long): String {

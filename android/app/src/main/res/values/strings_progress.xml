@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cardmenu_mute">Mute</string>
+    <string name="cardmenu_mute_sub">Don\'t show this card again</string>
+    <string name="cardmenu_info">Info</string>
+    <string name="cardmenu_muted_toast">Card muted. You can bring it back in Mixed study → Progress.</string>
+    <string name="cardinfo_title">Card info</string>
+    <string name="cardinfo_close">Close</string>
+    <string name="cardinfo_topic">Topic</string>
+    <string name="cardinfo_type">Type</string>
+    <string name="cardinfo_type_own">Your own card</string>
+    <string name="cardinfo_shown_as">Shown as</string>
+    <string name="cardinfo_as_quiz">Quiz (multiple choice)</string>
+    <string name="cardinfo_as_card">Flashcard</string>
+    <string name="cardinfo_tags">Tags</string>
+    <string name="cardinfo_difficulty">Difficulty</string>
+    <string name="cardinfo_difficulty_value">%1$d of 3</string>
+    <string name="cardinfo_level">Level</string>
+    <string name="cardinfo_reviews">Times answered</string>
+    <string name="cardinfo_lapses">Times forgotten</string>
+    <string name="cardinfo_correct_quiz">Correct as quiz</string>
+    <string name="cardinfo_correct_card">Correct as flashcard</string>
+    <string name="cardinfo_of_retire">%1$d of %2$d (then retired)</string>
+    <string name="cardinfo_stability">Memory stability</string>
+    <string name="cardinfo_days">%1$d days</string>
+    <string name="cardinfo_next">Next review</string>
+    <string name="cardinfo_last">Last review</string>
+    <string name="cardinfo_first">First seen</string>
+    <string name="cardinfo_never">Never</string>
+    <string name="cardinfo_id">ID</string>
+    <string name="progress_header">PROGRESS</string>
+    <string name="progress_learned">%1$d of %2$d cards consolidated or mastered</string>
+    <string name="progress_retire_header">RETIRE CARDS</string>
+    <string name="progress_retire_hint">After this many correct answers a card stops appearing in that form. Retired in both forms, it stops appearing at all. In a blocked-app challenge, if nothing else is left, retired and muted cards come back so the challenge still counts.</string>
+    <string name="progress_retire_quiz">As a quiz</string>
+    <string name="progress_retire_card">As a flashcard</string>
+    <string name="progress_retire_never">Never: keeps appearing</string>
+    <string name="progress_retired_counts">Retired: %1$d completely · %2$d only as quiz · %3$d only as flashcard</string>
+    <string name="progress_less">Fewer</string>
+    <string name="progress_more">More</string>
+    <string name="progress_muted_title">Muted cards (%1$d)</string>
+    <string name="progress_muted_sub">Tap to see them and bring any back</string>
+    <string name="progress_muted_empty">Long-press a card while studying to mute it</string>
+    <string name="progress_unmute">Bring back</string>
+    <string name="progress_my_cards">My cards</string>
+    <string name="progress_my_cards_sub">Write your own cards, import from Anki, export or sync</string>
+    <plurals name="progress_retire_after">
+        <item quantity="one">after %d correct answer</item>
+        <item quantity="other">after %d correct answers</item>
+    </plurals>
+</resources>

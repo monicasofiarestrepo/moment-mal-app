@@ -191,7 +191,7 @@ class BlockerService : AccessibilityService() {
         lastLaunchAt = now
 
         val demand = if (protect) LimitRules.Demand(StrictRules.CONFIRM_QUESTIONS, 0)
-        else LimitRules.demand(tracker.usedMs(key, now), tracker.totalMs(now), snap.appLimitMs, snap.totalLimitMs, snap.baseQuestions)
+        else snap.demand(tracker.usedMs(key, now), tracker.totalMs(now))
         startActivity(
             Intent(this, ChallengeActivity::class.java)
                 .putExtra(ChallengeActivity.EXTRA_PKG, pkg)
@@ -211,7 +211,7 @@ class BlockerService : AccessibilityService() {
         if (!isBlocked(key)) return
         if (!getSystemService(PowerManager::class.java).isInteractive) return
         val now = System.currentTimeMillis()
-        val over = LimitRules.demand(tracker.usedMs(key, now), tracker.totalMs(now), snap.appLimitMs, snap.totalLimitMs, snap.baseQuestions).overMs > 0
+        val over = snap.demand(tracker.usedMs(key, now), tracker.totalMs(now)).overMs > 0
         if (over) maybeIntercept(key, pkg)
     }
 

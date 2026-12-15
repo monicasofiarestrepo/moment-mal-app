@@ -10,7 +10,11 @@
     <string name="main_protection_off">Protection isn\'t active yet.</string>
     <string name="main_set_up">Set up</string>
     <string name="main_mixed">Mixed study</string>
-    <string name="main_mixed_sub">All topics, focus on German</string>
+    <string name="main_mixed_sub">Your topics, your deal, then start</string>
+    <string name="main_mixed_start">Start</string>
+    <string name="main_mixed_start_sub">All active topics</string>
+    <string name="main_mixed_settings">Frequency &amp; progress</string>
+    <string name="main_mixed_settings_sub">Topics, retiring, your deal</string>
     <string name="main_topics">TOPICS</string>
     <string name="main_due">%1$d due</string>
     <string name="main_deck_counts">%1$d cards · %2$d new</string>

@@ -318,7 +318,7 @@ private fun DeckRow(d: DeckStats) {
             Text(d.name, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f))
             Text(d.accuracy30?.let { stringResource(R.string.main_accuracy, it) } ?: stringResource(R.string.main_no_answers), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         }
-        // ordinal levels → one hue, dark→light; 2dp surface gap between segments
+        // one distinct colour per level (MM.mastery); 2dp surface gap between segments
         Row(Modifier.fillMaxWidth().height(10.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             for (m in Mastery.entries.reversed()) {
                 val n = d.mastery[m] ?: 0

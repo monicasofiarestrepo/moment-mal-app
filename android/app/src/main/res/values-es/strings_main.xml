@@ -10,7 +10,11 @@
     <string name="main_protection_off">La protección aún no está activa.</string>
     <string name="main_set_up">Configurar</string>
     <string name="main_mixed">Estudio mixto</string>
-    <string name="main_mixed_sub">Todos los temas, con foco en alemán</string>
+    <string name="main_mixed_sub">Tus temas, tu trato y a empezar</string>
+    <string name="main_mixed_start">Empezar</string>
+    <string name="main_mixed_start_sub">Todos los temas activos</string>
+    <string name="main_mixed_settings">Frecuencia y avance</string>
+    <string name="main_mixed_settings_sub">Temas, retiro y tu trato</string>
     <string name="main_topics">TEMAS</string>
     <string name="main_due">%1$d pendientes</string>
     <string name="main_deck_counts">%1$d tarjetas · %2$d nuevas</string>

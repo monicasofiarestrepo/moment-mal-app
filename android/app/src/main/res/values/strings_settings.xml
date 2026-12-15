@@ -58,12 +58,14 @@
     <string name="settings_pending_strict_off">strict mode off</string>
     <string name="settings_free_time_subtitle">Free time after the quiz (%1$d–%2$d min)</string>
     <string name="settings_apps_intro">When you open them, the quiz comes first.</string>
+    <string name="settings_apps_loading_title">Loading your apps…</string>
+    <string name="settings_apps_loading_why">Android has no ready-made list, so Moment mal asks the system for every installed app, one by one. With many apps this takes a few seconds. Nothing leaves your phone.</string>
     <string name="settings_free_from_tomorrow">free from tomorrow</string>
-    <string name="settings_limits_intro">Over the limit every app costs %1$d questions instead of %2$d, plus %3$d for every further 2 hours. Once the free time (per app) is over, the quiz then also appears in the middle of the app.</string>
-    <string name="settings_per_app">Per app</string>
-    <string name="settings_per_app_sub">Daily limit for each blocked app</string>
-    <string name="settings_total">Total</string>
-    <string name="settings_total_sub">Daily limit for all blocked apps together</string>
+    <string name="settings_limits_intro">Past the limit every app costs %1$d questions instead of %2$d, and %3$d more are added each time you use up the same amount of time again. Once the free time (per app) is over, the quiz also appears in the middle of the app.</string>
+    <string name="settings_per_app">Daily time per app</string>
+    <string name="settings_per_app_sub">Minutes a day you can spend in each blocked app before the “once past your limit” questions apply</string>
+    <string name="settings_total">Daily time in total</string>
+    <string name="settings_total_sub">Minutes a day across all blocked apps and websites. Past this, the “once past your limit” questions apply too</string>
     <string name="settings_limits_pending">From tomorrow: %1$d min per app · %2$s total</string>
     <string name="settings_today_header">TODAY</string>
     <string name="settings_usage_none">Nothing yet. Nice.</string>
@@ -87,14 +89,14 @@
     <string name="settings_today_only">Today only</string>
     <string name="settings_always">Always</string>
     <string name="settings_cancel">Cancel</string>
-    <string name="settings_questions_per_quiz">Questions per quiz</string>
-    <string name="settings_questions_per_quiz_dialog">Within your limits. Above them: twice as many, plus as many again for every 2 hours.</string>
-    <string name="settings_questions_per_quiz_sub">Over the limit: %1$d, then +%2$d per 2 hours.</string>
-    <string name="settings_min_per_question">Minutes per question</string>
-    <string name="settings_min_per_question_dialog">Every answered question gives you this much free time.</string>
-    <string name="settings_min_per_question_on">Every answer unlocks %1$d min – %2$d questions = %3$d min. With “5 more cards” you earn more (max. %4$d min).</string>
-    <string name="settings_min_per_question_off">Off: after the quiz each app gets its fixed free time (Apps &amp; websites).</string>
-    <string name="settings_time_per_question">Time per question</string>
+    <string name="settings_questions_per_quiz">Questions per unlock</string>
+    <string name="settings_questions_per_quiz_dialog">How many questions you answer to open a blocked app while you are within your time limits. What it costs past them is set below.</string>
+    <string name="settings_questions_per_quiz_sub">Past your limit: %1$d, and +%2$d each time you use up that much again.</string>
+    <string name="settings_min_per_question">Earn time per question</string>
+    <string name="settings_min_per_question_dialog">Minutes of free use each answered question gives you.</string>
+    <string name="settings_min_per_question_on">On: every answer gives you %1$d min of use, so %2$d questions = %3$d min. With “5 more cards” you earn more (max. %4$d min).</string>
+    <string name="settings_min_per_question_off">Off: after unlocking, each app gives you a fixed free time, which you set in Apps &amp; websites.</string>
+    <string name="settings_time_per_question">Minutes per answer</string>
     <string name="settings_unlock_all">Unlock all apps</string>
     <string name="settings_unlock_all_on">One quiz unlocks all blocked apps and websites at once.</string>
     <string name="settings_unlock_all_off">Off: a quiz only unlocks the app you opened.</string>
@@ -111,4 +113,12 @@
     <string name="settings_accent_lavender">Lavender</string>
     <string name="settings_accent_coral">Coral</string>
     <string name="settings_accent_sand">Sand</string>
+    <string name="settings_questions_per_unlock_sub">How many you answer to open a blocked app</string>
+    <string name="settings_time_per_answer_sub">Free time each answered question earns</string>
+    <string name="settings_over_questions">Questions once past your limit</string>
+    <string name="settings_over_questions_sub">How many you answer to open an app after your daily time is used up</string>
+    <string name="settings_over_questions_dialog">Questions to unlock an app once you have gone past your daily time per app or in total. Can be more than, equal to or fewer than usual.</string>
+    <string name="settings_extra_questions">Extra questions per limit more</string>
+    <string name="settings_extra_questions_sub">Added each time you use up your limit again: every further %1$s in an app, or every further %2$s in total. 0 = none</string>
+    <string name="settings_extra_questions_dialog">If you stay past your limit, these questions are added each time you use up that whole time again. Example: with %1$s per app they are added at %2$s, at %3$s, and so on. With 0 nothing is added.</string>
 </resources>

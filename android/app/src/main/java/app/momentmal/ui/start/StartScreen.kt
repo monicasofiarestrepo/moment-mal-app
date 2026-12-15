@@ -26,6 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -89,7 +93,14 @@ class StartViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 @Composable
-fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onStats: () -> Unit, vm: StartViewModel = viewModel()) {
+fun StartScreen(
+    onStudy: (deckId: String?) -> Unit,
+    onSettings: () -> Unit,
+    onStats: () -> Unit,
+    /** Opens the mixed-study hub (start button, current deal, topic frequency). Default until wired: start right away. */
+    onMixed: () -> Unit = { onStudy(null) },
+    vm: StartViewModel = viewModel(),
+) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val hour = LocalTime.now().hour
     val greeting = when {
@@ -138,19 +149,39 @@ fun StartScreen(onStudy: (deckId: String?) -> Unit, onSettings: () -> Unit, onSt
 
         Spacer(Modifier.height(4.dp))
 
-        // Mixed session (same weights as the blocker: 70/15/15)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MM.Sage.copy(alpha = 0.14f))
-                .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
-                .clickable { onStudy(null) }
-                .padding(20.dp),
-        ) {
-            Column {
-                Text(stringResource(R.string.main_mixed), style = MaterialTheme.typography.titleLarge, color = MM.Sage)
-                Text(stringResource(R.string.main_mixed_sub), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+        // Mixed study: start right away, or open the hub (topic frequency, progress, deal)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.main_mixed), style = MaterialTheme.typography.titleLarge, color = MM.Text)
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    Modifier
+                        .weight(1.3f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(MM.Sage)
+                        .clickable(role = Role.Button) { onStudy(null) }
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.PlayArrow, null, tint = MM.Bg, modifier = Modifier.size(26.dp))
+                    Text(stringResource(R.string.main_mixed_start), style = MaterialTheme.typography.titleMedium, color = MM.Bg)
+                    Text(stringResource(R.string.main_mixed_start_sub), style = MaterialTheme.typography.bodySmall, color = MM.Bg.copy(alpha = 0.8f))
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(MM.Sage.copy(alpha = 0.12f))
+                        .border(1.dp, MM.Sage.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+                        .clickable(role = Role.Button, onClick = onMixed)
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.Tune, null, tint = MM.Sage, modifier = Modifier.size(26.dp))
+                    Text(stringResource(R.string.main_mixed_settings), style = MaterialTheme.typography.titleMedium, color = MM.Sage)
+                    Text(stringResource(R.string.main_mixed_settings_sub), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+                }
             }
         }
 
@@ -182,22 +213,15 @@ private fun DeckCard(d: DeckSummary, onClick: () -> Unit) {
     }
 }
 
+/** Mastery mix of a deck: one distinct colour per level, with a 2dp gap between segments. */
 @Composable
-private fun MasteryBar(counts: Map<Mastery, Int>, total: Int) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .clip(CircleShape)
-            .background(MM.mastery(Mastery.NEU)),
-    ) {
+fun MasteryBar(counts: Map<Mastery, Int>, total: Int) {
+    Row(Modifier.fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         for (m in Mastery.entries.reversed()) {
-            if (m == Mastery.NEU) continue
             val n = counts[m] ?: 0
-            if (n > 0) Box(Modifier.weight(n.toFloat()).fillMaxSize().background(MM.mastery(m)))
+            if (n > 0) Box(Modifier.weight(n.toFloat()).fillMaxSize().clip(CircleShape).background(MM.mastery(m)))
         }
-        val rest = counts[Mastery.NEU] ?: 0
-        if (rest > 0 || total == 0) Spacer(Modifier.weight(maxOf(rest, 1).toFloat()))
+        if (total == 0) Box(Modifier.weight(1f).fillMaxSize().clip(CircleShape).background(MM.mastery(Mastery.NEU)))
     }
 }
 

@@ -13,6 +13,13 @@ import app.momentmal.session.SessionItem
 import app.momentmal.session.SessionMode
 import app.momentmal.srs.Mastery
 import app.momentmal.srs.Rating
+import app.momentmal.study.CardPrefs
+import app.momentmal.study.CorrectCounts
+import app.momentmal.study.RetireRules
+import app.momentmal.study.RetirePolicy
+import app.momentmal.study.TopicWeights
+import app.momentmal.data.CardStateEntity
+import app.momentmal.content.CardDef
 import app.momentmal.ui.start.startOfToday
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +43,9 @@ data class StudyUi(
 
 class StudyViewModel(app: Application, private val mode: SessionMode, private val origin: String) : AndroidViewModel(app) {
     private val c = app.container
+    private val cardPrefs = CardPrefs(app)
+    private var retire = RetirePolicy()
+    private var deckNames = emptyMap<String, String>()
     private val _ui = MutableStateFlow(StudyUi())
     val ui = _ui.asStateFlow()
 
@@ -48,7 +58,16 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
             val (catalog, presenter) = c.content()
             val states = c.db.cardStates().all().associateBy { it.cardId }
             val newToday = c.db.cardStates().newSince(startOfToday())
-            engine = SessionEngine(catalog, presenter, c.fsrs, states, mode, newToday, resume = OpenQuestionStore.load(app))
+            val weights = TopicWeights(app).effective(catalog.decks.associate { it.id to it.weight })
+            val cardSettings = cardPrefs.current()
+            retire = cardSettings.retire
+            deckNames = catalog.decks.associate { it.id to it.name }
+            val correct = RetireRules.correctCounts(c.db.reviews().all())
+            engine = SessionEngine(
+                catalog, presenter, c.fsrs, states, mode, newToday,
+                resume = OpenQuestionStore.load(app), deckWeights = weights,
+                muted = cardSettings.muted, retire = cardSettings.retire, correct = correct,
+            )
             sessionId = c.db.sessions().insert(
                 SessionEntity(
                     origin = origin, deckId = (mode as? SessionMode.Direct)?.deckId,
@@ -61,6 +80,26 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
     }
 
     fun reveal() = _ui.update { it.copy(revealed = true) }
+
+    /** "Silenciar": never show this card again (undo from the mixed-study hub). Doesn't count as an answer. */
+    fun muteCurrent() {
+        val s = _ui.value
+        val item = s.item ?: return
+        engine.mute(item.card.id)
+        viewModelScope.launch { cardPrefs.setMuted(item.card.id, true) }
+        OpenQuestionStore.clear(getApplication())
+        advance()
+    }
+
+    /** Properties of the card on screen, for the "Info" sheet. */
+    fun infoForCurrent(): CardInfo? {
+        val item = _ui.value.item ?: return null
+        return CardInfo(
+            card = item.card, deckName = deckNames[item.card.deckId] ?: item.card.deckId,
+            state = engine.stateOf(item.card.id), correct = engine.correctOf(item.card.id),
+            retire = retire, shownAs = item.kind,
+        )
+    }
 
     fun rate(r: Rating) {
         val item = _ui.value.item ?: return
@@ -143,6 +182,16 @@ class StudyViewModel(app: Application, private val mode: SessionMode, private va
         super.onCleared()
     }
 }
+
+/** What the long-press "Info" shows about a card. */
+data class CardInfo(
+    val card: CardDef,
+    val deckName: String,
+    val state: CardStateEntity?,
+    val correct: CorrectCounts,
+    val retire: RetirePolicy,
+    val shownAs: ItemKind,
+)
 
 /**
  * The question on screen, kept across screen-off / leaving the app / process death:

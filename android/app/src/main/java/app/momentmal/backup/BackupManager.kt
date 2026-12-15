@@ -12,6 +12,7 @@ import app.momentmal.data.CardStateEntity
 import app.momentmal.data.ReviewLogEntity
 import app.momentmal.data.SessionEntity
 import app.momentmal.data.UsageDayEntity
+import app.momentmal.data.UserCardEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -37,6 +38,8 @@ data class Backup(
     val sessions: List<SessionEntity>,
     val usage: List<UsageDayEntity>,
     val settings: BackupSettings,
+    /** The user's own cards (tombstones included). Merged on import, never wiped. */
+    val userCards: List<UserCardEntity> = emptyList(),
 )
 
 /** Export / import all progress as one JSON file; weekly automatic copy in Download/MomentMal. */
@@ -55,6 +58,7 @@ class BackupManager(private val context: Context) {
             settings = BackupSettings(
                 snap.blocked, snap.domains, snap.appLimitMin, snap.totalLimitMin, snap.pauseDays, c.stats.baselineMin(),
             ),
+            userCards = c.db.userCards().all(),
         )
     }
 
@@ -74,6 +78,7 @@ class BackupManager(private val context: Context) {
             c.db.sessions().deleteAll(); c.db.sessions().insertAll(b.sessions)
             c.db.usage().deleteAll(); c.db.usage().insertAll(b.usage)
         }
+        if (b.userCards.isNotEmpty()) c.userCards.merge(b.userCards)
         with(b.settings) {
             c.blockerPrefs.restore(blocked, domains, appLimitMin, totalLimitMin, pauseDays)
             baselineMin?.let { c.stats.setBaselineMin(it) }
