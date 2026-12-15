@@ -56,7 +56,12 @@ class MainActivity : ComponentActivity() {
                             onStats = { nav.navigate("stats") },
                             onMixed = { nav.navigate("mix") },
                             onMyCards = { nav.navigate("cards") },
+                            onBrowse = { deck -> nav.navigate("deck/$deck") },
                         )
+                    }
+                    composable("deck/{deck}") { entry ->
+                        val deck = entry.arguments?.getString("deck").orEmpty()
+                        app.momentmal.ui.browse.DeckBrowseScreen(deck, onBack = { nav.popBackStack() }, onStudy = { nav.navigate("study/$deck") })
                     }
                     composable("mix") {
                         app.momentmal.ui.mix.MixedHubScreen(

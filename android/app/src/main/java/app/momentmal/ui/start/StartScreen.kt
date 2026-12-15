@@ -117,6 +117,8 @@ fun StartScreen(
     onMixed: () -> Unit = { onStudy(null) },
     /** Opens "My cards" (topics overview, editor, imports). */
     onMyCards: () -> Unit = {},
+    /** Opens a topic to look through all its cards (with a study button). */
+    onBrowse: (deckId: String) -> Unit = { onStudy(it) },
     vm: StartViewModel = viewModel(),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -215,7 +217,7 @@ fun StartScreen(
         if (!ui.loading) OwnCardsEntry(ui.decks.filter { it.own }, onMyCards)
 
         Text(stringResource(R.string.main_topics), style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 8.dp))
-        ui.decks.forEach { d -> DeckCard(d, app.momentmal.ui.theme.TopicColors.color(d.id)) { onStudy(d.id) } }
+        ui.decks.forEach { d -> DeckCard(d, app.momentmal.ui.theme.TopicColors.color(d.id)) { onBrowse(d.id) } }
 
         if (ui.decks.isNotEmpty()) Legend()
     }
@@ -304,12 +306,15 @@ private fun DeckCard(d: DeckSummary, color: Color, onClick: () -> Unit) {
                 Text(d.name, style = MaterialTheme.typography.titleMedium, color = MM.Text)
                 Text(stringResource(R.string.main_deck_counts, d.total, d.unseen), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             }
+        }
+        // due chip next to the bar, so long topic names keep the full width
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { MasteryBar(d.mastery, d.total) }
             if (d.due > 0) Text(
                 pluralStringResource(R.plurals.main_due, d.due, d.due), style = MaterialTheme.typography.labelMedium, color = color,
-                modifier = Modifier.clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.padding(start = 12.dp).clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 5.dp),
             )
         }
-        MasteryBar(d.mastery, d.total)
     }
 }
 

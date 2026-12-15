@@ -10,4 +10,12 @@
         <item quantity="one">%d Antwort</item>
         <item quantity="other">%d Antworten</item>
     </plurals>
+    <!-- Browsing a topic -->
+    <string name="main_topics_title">Themen</string>
+    <string name="browse_all">Alle</string>
+    <plurals name="browse_n_entries">
+        <item quantity="one">%d Eintrag</item>
+        <item quantity="other">%d Einträge</item>
+    </plurals>
+    <string name="browse_n_of">%1$d von %2$d Einträgen</string>
 </resources>

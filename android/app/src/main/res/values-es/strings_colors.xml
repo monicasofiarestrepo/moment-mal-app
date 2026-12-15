@@ -11,4 +11,13 @@
         <item quantity="many">%d respuestas</item>
         <item quantity="other">%d respuestas</item>
     </plurals>
+    <!-- Browsing a topic -->
+    <string name="main_topics_title">Temas</string>
+    <string name="browse_all">Todas</string>
+    <plurals name="browse_n_entries">
+        <item quantity="one">%d entrada</item>
+        <item quantity="many">%d entradas</item>
+        <item quantity="other">%d entradas</item>
+    </plurals>
+    <string name="browse_n_of">%1$d de %2$d entradas</string>
 </resources>
