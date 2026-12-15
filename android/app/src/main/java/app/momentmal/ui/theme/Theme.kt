@@ -67,7 +67,7 @@ data class Palette(
 object UiSettings {
     var mode by mutableStateOf(ThemeMode.SYSTEM)
         private set
-    var accent by mutableStateOf(Accent.SALBEI)
+    var accent by mutableStateOf(Accent.LAVENDEL)
         private set
     /** Updated by each activity (they are recreated when the system switches dark/light). */
     var systemDark by mutableStateOf(true)
@@ -77,12 +77,14 @@ object UiSettings {
     fun load(ctx: Context) {
         val p = prefs(ctx)
         mode = runCatching { ThemeMode.valueOf(p.getString("mode", null)!!) }.getOrDefault(ThemeMode.SYSTEM)
-        accent = runCatching { Accent.valueOf(p.getString("accent", null)!!) }.getOrDefault(Accent.SALBEI)
+        accent = runCatching { Accent.valueOf(p.getString("accent", null)!!) }.getOrDefault(Accent.LAVENDEL)
         systemDark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_NO
+        // keep the launcher icon in the chosen colour (e.g. after an update, or a colour chosen before icons followed it)
+        AppIcon.apply(ctx, accent)
     }
 
     fun setMode(ctx: Context, m: ThemeMode) { mode = m; prefs(ctx).edit().putString("mode", m.name).apply() }
-    fun setAccent(ctx: Context, a: Accent) { accent = a; prefs(ctx).edit().putString("accent", a.name).apply() }
+    fun setAccent(ctx: Context, a: Accent) { accent = a; prefs(ctx).edit().putString("accent", a.name).apply(); AppIcon.apply(ctx, a) }
 
     val isDark get() = when (mode) { ThemeMode.DARK -> true; ThemeMode.LIGHT -> false; ThemeMode.SYSTEM -> systemDark }
 }
