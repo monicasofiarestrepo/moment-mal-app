@@ -67,4 +67,6 @@
     <string name="onb_done_intro">Este es tu trato a partir de ahora:</string>
     <string name="onb_done_blocking">Bloqueado: %1$s y %2$s.</string>
     <string name="onb_done_later">Puedes cambiarlo todo luego en Ajustes, o repetir esta configuración desde allí.</string>
+    <string name="onb_language">Cambiar idioma</string>
+    <string name="onb_language_system">Idioma del teléfono</string>
 </resources>

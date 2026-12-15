@@ -67,4 +67,6 @@
     <string name="onb_done_intro">Das ist ab jetzt dein Deal:</string>
     <string name="onb_done_blocking">Blockiert: %1$s und %2$s.</string>
     <string name="onb_done_later">Du kannst später alles in den Einstellungen ändern oder diese Einrichtung von dort aus wiederholen.</string>
+    <string name="onb_language">Sprache ändern</string>
+    <string name="onb_language_system">Sprache des Handys</string>
 </resources>

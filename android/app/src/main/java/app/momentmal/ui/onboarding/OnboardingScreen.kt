@@ -1,6 +1,12 @@
 package app.momentmal.ui.onboarding
 
 import android.content.Intent
+import app.momentmal.ui.settings.AppLanguage
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Language
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -196,6 +202,8 @@ private fun Header(index: Int, count: Int, title: String, firstRun: Boolean, onC
                     .clickable(role = Role.Button, onClick = onSkip)
                     .padding(horizontal = 12.dp, vertical = 14.dp),
             )
+            // first page only: pick the app language before reading the rest (per-app languages need Android 13+)
+            if (index == 0 && Build.VERSION.SDK_INT >= 33) LanguageMenu()
         }
         // one segment per step; purely visual (the label above says the same)
         Row(
@@ -204,6 +212,30 @@ private fun Header(index: Int, count: Int, title: String, firstRun: Boolean, onC
         ) {
             for (i in 0 until count) Box(
                 Modifier.weight(1f).fillMaxSize().clip(CircleShape).background(if (i <= index) MM.Sage else MM.Border),
+            )
+        }
+    }
+}
+
+/** Small globe button with the app's languages; changing it recreates the screen in the new language. */
+@Composable
+private fun LanguageMenu() {
+    val ctx = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val current = remember { AppLanguage.current(ctx) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Rounded.Language, stringResource(R.string.onb_language), tint = MM.Muted)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val options = listOf(null to stringResource(R.string.onb_language_system), "es" to "Español", "en" to "English", "de" to "Deutsch")
+            for ((tag, name) in options) DropdownMenuItem(
+                text = { Text(name) },
+                trailingIcon = if (tag == current) ({ Icon(Icons.Rounded.Check, null, tint = MM.Sage) }) else null,
+                onClick = {
+                    open = false
+                    if (tag != current) AppLanguage.set(ctx, tag)
+                },
             )
         }
     }

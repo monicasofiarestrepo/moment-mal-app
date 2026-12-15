@@ -67,4 +67,6 @@
     <string name="onb_done_intro">This is your deal from now on:</string>
     <string name="onb_done_blocking">Blocked: %1$s and %2$s.</string>
     <string name="onb_done_later">You can change everything later in Settings, or repeat this setup from there.</string>
+    <string name="onb_language">Change language</string>
+    <string name="onb_language_system">Phone language</string>
 </resources>
