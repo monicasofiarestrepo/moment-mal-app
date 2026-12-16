@@ -31,13 +31,14 @@ class CoreTest {
     @Test fun parsesAllDecks() {
         assertEquals(
             listOf("deutsch", "deutsch-grammatik", "deutsch-redewendungen", "deutsch-sprichwoerter", "deutsch-geschichten",
-                "deutsch-wissen", "systemdesign", "interview", "dev", "pm", "backend"),
+                "deutsch-wissen", "systemdesign", "interview", "dev", "pm", "backend", "cv"),
             catalog.decks.map { it.id })
         // the old Deutsch deck was split by note type; its 400 notes keep their ids, so progress carries over
         val german = catalog.decks.filter { it.id.startsWith("deutsch") }.sumOf { d -> catalog.byDeck[d.id]!!.map { it.noteId }.distinct().size }
         assertEquals(520, german)
         for (d in listOf("systemdesign", "interview", "dev", "pm")) assertEquals(d, 100, catalog.byDeck[d]!!.size)
         assertEquals(120, catalog.byDeck["backend"]!!.size)
+        assertEquals(220, catalog.byDeck["cv"]!!.size)
         // every noun has an #artikel card
         val nouns = catalog.cards.filterIsInstance<DeCard>().filter { it.note is app.momentmal.content.Nomen }.map { it.noteId }.distinct().size
         assertEquals(nouns, catalog.cards.count { it is DeCard && it.direction == "artikel" })
@@ -173,14 +174,14 @@ class CoreTest {
         assertTrue("again card returns in direct mode", later.any { it.isRepeat && it.card.id == first.card.id })
     }
 
-    @Test fun topicWeightsApproximately60PercentGerman() {
+    @Test fun topicWeightsApproximately54PercentGerman() {
         var de = 0; var total = 0
         repeat(200) { seed ->
             val e = engine(SessionMode.Challenge(10), seed = seed)
             repeat(10) { e.next()?.let { total++; if (it.card.deckId.startsWith("deutsch")) de++ } }
         }
         val share = de.toDouble() / total
-        assertTrue("deutsch share $share", share in 0.54..0.66)
+        assertTrue("deutsch share $share", share in 0.48..0.60)
     }
 
     @Test fun mcqOnlyForWellLearnedCards() {
