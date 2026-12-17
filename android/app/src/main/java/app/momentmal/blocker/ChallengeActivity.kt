@@ -189,6 +189,7 @@ class ChallengeActivity : ComponentActivity() {
             vm = vm,
             onClose = {},
             closable = false,
+            progressOffset = carried,
             topBarStart = {
                 // Subtle note button, only on the first question (or if a note exists).
                 if ((firstQuestion || note.isNotBlank()) && !ui.finished && !protect) {

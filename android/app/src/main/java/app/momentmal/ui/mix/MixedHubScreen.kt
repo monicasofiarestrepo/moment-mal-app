@@ -1,5 +1,7 @@
 package app.momentmal.ui.mix
 
+import app.momentmal.ui.settings.extraQuestionsSub
+import app.momentmal.ui.settings.limitInfo
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,23 +140,23 @@ fun MixedHubScreen(
                 DealCard(Deal.of(s))
                 ValueRow(
                     stringResource(R.string.settings_questions_per_quiz), stringResource(R.string.settings_questions_per_unlock_sub),
-                    "${s.baseQuestions}", today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
+                    "${s.baseQuestions}", info = limitInfo(TimeSettings.BASE_QUESTIONS, s), today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
                 ) { editing = TimeSettings.BASE_QUESTIONS }
                 ValueRow(
                     stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_sub),
-                    "${s.overQuestions}", today = TimeSettings.OVER_QUESTIONS in s.todayOnly,
+                    "${s.overQuestions}", info = limitInfo(TimeSettings.OVER_QUESTIONS, s), today = TimeSettings.OVER_QUESTIONS in s.todayOnly,
                 ) { editing = TimeSettings.OVER_QUESTIONS }
                 ValueRow(
-                    stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_sub, formatMinutes(s.appLimitMin), formatMinutes(s.totalLimitMin)),
-                    "${s.extraQuestions}", today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
+                    stringResource(R.string.settings_extra_questions), extraQuestionsSub(s),
+                    "${s.extraQuestions}", info = limitInfo(TimeSettings.EXTRA_QUESTIONS, s), today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
                 ) { editing = TimeSettings.EXTRA_QUESTIONS }
                 ValueRow(
                     stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub),
-                    formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly,
+                    formatMinutes(s.appLimitMin), info = limitInfo(TimeSettings.APP_LIMIT, s), today = TimeSettings.APP_LIMIT in s.todayOnly,
                 ) { editing = TimeSettings.APP_LIMIT }
                 ValueRow(
                     stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub),
-                    formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly,
+                    formatMinutes(s.totalLimitMin), info = limitInfo(TimeSettings.TOTAL_LIMIT, s), today = TimeSettings.TOTAL_LIMIT in s.todayOnly,
                 ) { editing = TimeSettings.TOTAL_LIMIT }
                 if (s.pending.appLimitMin != null || s.pending.totalLimitMin != null) Text(
                     stringResource(

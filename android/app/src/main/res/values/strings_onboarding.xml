@@ -54,9 +54,9 @@
     <string name="onb_session_unlock_header">WHEN YOU OPEN A BLOCKED APP</string>
     <string name="onb_session_unlock_hint">A short round. Or earn minutes per answer.</string>
     <string name="onb_session_limits_header">YOUR DAILY TIME</string>
-    <string name="onb_session_limits_hint">How long you want in these apps a day: per app and in total.</string>
+    <string name="onb_session_limits_hint">How long you want in these apps each day.</string>
     <string name="onb_session_over_header">WHEN YOU GO OVER IT</string>
-    <string name="onb_session_over_hint">The quiz gets longer, a bit more each time you use up the limit again.</string>
+    <string name="onb_session_over_hint">Opening an app then costs more questions, and more the longer you keep going.</string>
     <string name="onb_session_strict_header">HOW STRICT</string>
 
     <string name="onb_learn_title">What you’ll learn</string>

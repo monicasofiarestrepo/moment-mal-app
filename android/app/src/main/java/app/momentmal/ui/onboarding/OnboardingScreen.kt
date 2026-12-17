@@ -1,5 +1,7 @@
 package app.momentmal.ui.onboarding
 
+import app.momentmal.ui.settings.extraQuestionsSub
+import app.momentmal.ui.settings.limitInfo
 import android.content.Intent
 import app.momentmal.ui.settings.AppLanguage
 import androidx.compose.material3.DropdownMenuItem
@@ -493,7 +495,7 @@ private fun Session(s: BlockerSnapshot, relaxFree: Boolean) {
         Text(stringResource(R.string.onb_session_unlock_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         ValueRow(
             stringResource(R.string.settings_questions_per_quiz), stringResource(R.string.settings_questions_per_unlock_sub),
-            "${s.baseQuestions}", today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
+            "${s.baseQuestions}", info = limitInfo(TimeSettings.BASE_QUESTIONS, s), today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
         ) { editing = TimeSettings.BASE_QUESTIONS }
         SwitchRow(
             stringResource(R.string.settings_min_per_question),
@@ -517,23 +519,23 @@ private fun Session(s: BlockerSnapshot, relaxFree: Boolean) {
         Text(stringResource(R.string.onb_session_limits_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         ValueRow(
             stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub),
-            formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly,
+            formatMinutes(s.appLimitMin), info = limitInfo(TimeSettings.APP_LIMIT, s), today = TimeSettings.APP_LIMIT in s.todayOnly,
         ) { editing = TimeSettings.APP_LIMIT }
         ValueRow(
             stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub),
-            formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly,
+            formatMinutes(s.totalLimitMin), info = limitInfo(TimeSettings.TOTAL_LIMIT, s), today = TimeSettings.TOTAL_LIMIT in s.todayOnly,
         ) { editing = TimeSettings.TOTAL_LIMIT }
 
         SectionLabel(stringResource(R.string.onb_session_over_header))
         Text(stringResource(R.string.onb_session_over_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         ValueRow(
             stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_sub),
-            "${s.overQuestions}", today = TimeSettings.OVER_QUESTIONS in s.todayOnly,
+            "${s.overQuestions}", info = limitInfo(TimeSettings.OVER_QUESTIONS, s), today = TimeSettings.OVER_QUESTIONS in s.todayOnly,
         ) { editing = TimeSettings.OVER_QUESTIONS }
         ValueRow(
             stringResource(R.string.settings_extra_questions),
-            stringResource(R.string.settings_extra_questions_sub, formatMinutes(s.appLimitMin), formatMinutes(s.totalLimitMin)),
-            "${s.extraQuestions}", today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
+            extraQuestionsSub(s),
+            "${s.extraQuestions}", info = limitInfo(TimeSettings.EXTRA_QUESTIONS, s), today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
         ) { editing = TimeSettings.EXTRA_QUESTIONS }
 
         SectionLabel(stringResource(R.string.onb_session_strict_header))

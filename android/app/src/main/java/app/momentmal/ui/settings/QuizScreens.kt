@@ -145,16 +145,16 @@ fun QuizScreen(onBack: () -> Unit) {
         ) {
             ValueRow(
                 stringResource(R.string.settings_questions_per_quiz),
-                stringResource(R.string.settings_questions_per_quiz_sub, s.overQuestions, s.extraQuestions),
-                "${s.baseQuestions}", today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
+                stringResource(R.string.settings_questions_per_unlock_sub),
+                "${s.baseQuestions}", info = limitInfo(TimeSettings.BASE_QUESTIONS, s), today = TimeSettings.BASE_QUESTIONS in s.todayOnly,
             ) { editing = TimeSettings.BASE_QUESTIONS }
             ValueRow(
                 stringResource(R.string.settings_over_questions), stringResource(R.string.settings_over_questions_sub),
-                "${s.overQuestions}", today = TimeSettings.OVER_QUESTIONS in s.todayOnly,
+                "${s.overQuestions}", info = limitInfo(TimeSettings.OVER_QUESTIONS, s), today = TimeSettings.OVER_QUESTIONS in s.todayOnly,
             ) { editing = TimeSettings.OVER_QUESTIONS }
             ValueRow(
-                stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_sub, formatMinutes(s.appLimitMin), formatMinutes(s.totalLimitMin)),
-                "${s.extraQuestions}", today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
+                stringResource(R.string.settings_extra_questions), extraQuestionsSub(s),
+                "${s.extraQuestions}", info = limitInfo(TimeSettings.EXTRA_QUESTIONS, s), today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
             ) { editing = TimeSettings.EXTRA_QUESTIONS }
 
             SwitchRow(
@@ -196,7 +196,7 @@ fun TimeSettingEditor(name: String?, s: BlockerSnapshot, onDismiss: () -> Unit) 
             TimeSettings.OVER_QUESTIONS, s.overQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = onDismiss,
         )
         TimeSettings.EXTRA_QUESTIONS -> TimeSettingDialog(
-            stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_dialog, formatMinutes(s.appLimitMin), formatMinutes(2 * s.appLimitMin), formatMinutes(3 * s.appLimitMin)),
+            stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_dialog),
             TimeSettings.EXTRA_QUESTIONS, s.extraQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = onDismiss,
         )
         TimeSettings.MIN_PER_QUESTION -> TimeSettingDialog(
@@ -215,7 +215,7 @@ fun TimeSettingEditor(name: String?, s: BlockerSnapshot, onDismiss: () -> Unit) 
 }
 
 @Composable
-fun ValueRow(title: String, sub: String, value: String, today: Boolean = false, onClick: () -> Unit) {
+fun ValueRow(title: String, sub: String, value: String, info: String? = null, today: Boolean = false, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -227,7 +227,10 @@ fun ValueRow(title: String, sub: String, value: String, today: Boolean = false, 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = MM.Text)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f, fill = false))
+                if (info != null) InfoButton(title, info)
+            }
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             if (today) Text(stringResource(R.string.settings_today_only_changed), style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
         }

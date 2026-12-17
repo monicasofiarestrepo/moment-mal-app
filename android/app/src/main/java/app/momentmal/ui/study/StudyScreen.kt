@@ -89,6 +89,8 @@ fun StudyScreen(
     vm: StudyViewModel,
     onClose: () -> Unit,
     closable: Boolean = true,
+    /** Answers already given in an earlier, abandoned attempt: counter and bar start from there. */
+    progressOffset: Int = 0,
     topBarStart: @Composable () -> Unit = {},
     header: @Composable () -> Unit = {},
     footer: @Composable () -> Unit = {},
@@ -150,14 +152,14 @@ fun StudyScreen(
                 Spacer(Modifier.width(6.dp))
             }
             Text(
-                ui.required?.let { "${minOf(ui.counted + 1, it)} / $it" } ?: stringResource(R.string.study_answered, ui.counted),
+                ui.required?.let { "${minOf(progressOffset + ui.counted + 1, progressOffset + it)} / ${progressOffset + it}" } ?: stringResource(R.string.study_answered, ui.counted),
                 style = MaterialTheme.typography.labelLarge, color = MM.Muted,
             )
             Spacer(Modifier.width(16.dp))
         }
         ui.required?.let { req ->
             // progress in the theme gradient
-            val frac = (ui.counted / req.toFloat()).coerceIn(0f, 1f)
+            val frac = ((progressOffset + ui.counted) / (progressOffset + req).toFloat()).coerceIn(0f, 1f)
             Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(MM.Border)) {
                 Box(Modifier.fillMaxWidth(frac).fillMaxSize().clip(CircleShape).background(MM.gradient))
             }

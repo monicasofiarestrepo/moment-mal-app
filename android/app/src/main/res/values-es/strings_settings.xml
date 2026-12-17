@@ -61,11 +61,11 @@
     <string name="settings_apps_loading_title">Cargando tus apps…</string>
     <string name="settings_apps_loading_why">Android no da la lista hecha, así que tarda unos segundos. Nada sale de tu teléfono.</string>
     <string name="settings_free_from_tomorrow">libre desde mañana</string>
-    <string name="settings_limits_intro">Pasado el límite: %1$d preguntas en vez de %2$d, +%3$d cada vez que lo vuelves a gastar. Al acabarse el tiempo libre, el quiz sale también dentro de la app.</string>
+    <string name="settings_limits_intro">Pasado tu tiempo diario, abrir una app cuesta %1$d preguntas en vez de %2$d, +%3$d por cada límite más. Al acabarse el tiempo libre, el quiz sale también dentro de la app.</string>
     <string name="settings_per_app">Tiempo diario por app</string>
-    <string name="settings_per_app_sub">Minutos al día en cada app antes de que cueste más</string>
+    <string name="settings_per_app_sub">Antes de que el quiz se alargue</string>
     <string name="settings_total">Tiempo diario en total</string>
-    <string name="settings_total_sub">Minutos al día sumando todas las apps y webs</string>
+    <string name="settings_total_sub">Todas las apps y webs juntas</string>
     <string name="settings_limits_pending">Desde mañana: %1$d min por app · %2$s en total</string>
     <string name="settings_today_header">HOY</string>
     <string name="settings_usage_none">Nada todavía. Bien.</string>
@@ -91,7 +91,6 @@
     <string name="settings_cancel">Cancelar</string>
     <string name="settings_questions_per_quiz">Preguntas por desbloqueo</string>
     <string name="settings_questions_per_quiz_dialog">Preguntas para abrir una app bloqueada dentro de tus límites. Lo de pasarlos se elige abajo.</string>
-    <string name="settings_questions_per_quiz_sub">Al pasar tu límite: %1$d, +%2$d cada vez que lo vuelves a gastar.</string>
     <string name="settings_min_per_question">Ganar tiempo por pregunta</string>
     <string name="settings_min_per_question_dialog">Minutos de uso libre por pregunta respondida.</string>
     <string name="settings_min_per_question_on">Activado: %1$d min por respuesta, así que %2$d preguntas = %3$d min. Con “5 tarjetas más” ganas más (máx. %4$d min).</string>
@@ -115,10 +114,18 @@
     <string name="settings_accent_sand">Arena</string>
     <string name="settings_questions_per_unlock_sub">Para abrir una app bloqueada</string>
     <string name="settings_time_per_answer_sub">Tiempo libre por cada respuesta</string>
-    <string name="settings_over_questions">Preguntas al pasar tu límite</string>
-    <string name="settings_over_questions_sub">Para abrir una app tras gastar tu tiempo diario</string>
-    <string name="settings_over_questions_dialog">Preguntas para abrir una app cuando ya pasaste tu tiempo diario. Pueden ser más o menos que lo normal.</string>
-    <string name="settings_extra_questions">Preguntas extra por cada límite más</string>
-    <string name="settings_extra_questions_sub">Por cada %1$s más en una app o %2$s más en total. 0 = ninguna</string>
-    <string name="settings_extra_questions_dialog">Se suman cada vez que vuelves a gastar tu límite. Ej.: con %1$s por app, a los %2$s, a los %3$s, etc. Con 0, ninguna.</string>
+    <string name="settings_over_questions">Preguntas tras tu tiempo diario</string>
+    <string name="settings_over_questions_sub">Cuando ya gastaste tu tiempo diario</string>
+    <string name="settings_over_questions_dialog">Preguntas para abrir una app cuando ya gastaste tu tiempo diario.</string>
+    <string name="settings_extra_questions">Preguntas extra si sigues</string>
+    <string name="settings_extra_questions_sub">+%1$d por cada %2$s más</string>
+    <string name="settings_extra_questions_dialog">Se suman cada vez que gastas otro límite completo. 0 = desactivado.</string>
+    <string name="settings_extra_questions_sub_none">Desactivado: el quiz no crece</string>
+    <string name="info_ok">Entendido</string>
+    <string name="info_more">Más info</string>
+    <string name="info_base">Cada vez que abres una app bloqueada, respondes estas primero. Luego queda abierta durante tu tiempo libre.\n\nEs el precio mientras estás dentro de tu tiempo diario. Después sube (ver abajo).</string>
+    <string name="info_per_app">Cuánto puedes usar cada app al día al precio normal. Cada app lleva su propia cuenta.\n\nEjemplo: tras %1$s en Instagram, abrir Instagram cuesta %3$d preguntas en vez de %2$d. TikTok sigue costando %2$d hasta que también llegue a %1$s.</string>
+    <string name="info_total">Todas las apps y webs bloqueadas sumadas. Cuenta el límite que alcances primero: este o el de cada app.\n\nEjemplo: cuando tus apps sumen %1$s hoy, todas cuestan más, incluso una que hayas usado menos de %2$s.</string>
+    <string name="info_over">El precio para abrir una app cuando ya gastaste tu tiempo diario: tras %3$s en esa app, o %4$s en total.\n\nEjemplo: normalmente %2$d preguntas, después %1$d. Si quieres, también puede ser menos que lo normal.</string>
+    <string name="info_extra">Cuanto más sigas pasado tu límite, más largo el quiz. Cada límite completo más suma %1$d preguntas.\n\nEjemplo con %2$s por app:\n• tras %2$s: %3$d preguntas\n• tras %4$s: %5$d\n• tras %6$s: %7$d\n\nEl límite total funciona igual, en pasos de %8$s. Pon 0 para desactivarlo.</string>
 </resources>

@@ -88,10 +88,10 @@ stringResource(R.string.settings_limits_intro, s.overQuestions, s.baseQuestions,
                 style = MaterialTheme.typography.bodyMedium, color = MM.Muted,
             )
             TimeSettingEditor(editing, s, onDismiss = { editing = null })
-            ValueRow(stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub), formatMinutes(s.appLimitMin), today = TimeSettings.APP_LIMIT in s.todayOnly) {
+            ValueRow(stringResource(R.string.settings_per_app), stringResource(R.string.settings_per_app_sub), formatMinutes(s.appLimitMin), info = limitInfo(TimeSettings.APP_LIMIT, s), today = TimeSettings.APP_LIMIT in s.todayOnly) {
                 editing = TimeSettings.APP_LIMIT
             }
-            ValueRow(stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub), formatMinutes(s.totalLimitMin), today = TimeSettings.TOTAL_LIMIT in s.todayOnly) {
+            ValueRow(stringResource(R.string.settings_total), stringResource(R.string.settings_total_sub), formatMinutes(s.totalLimitMin), info = limitInfo(TimeSettings.TOTAL_LIMIT, s), today = TimeSettings.TOTAL_LIMIT in s.todayOnly) {
                 editing = TimeSettings.TOTAL_LIMIT
             }
             if (s.pending.appLimitMin != null || s.pending.totalLimitMin != null) Text(

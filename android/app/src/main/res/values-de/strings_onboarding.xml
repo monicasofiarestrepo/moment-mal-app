@@ -54,9 +54,9 @@
     <string name="onb_session_unlock_header">BEIM ÖFFNEN EINER GESPERRTEN APP</string>
     <string name="onb_session_unlock_hint">Eine kurze Runde. Oder Minuten pro Antwort verdienen.</string>
     <string name="onb_session_limits_header">DEINE TAGESZEIT</string>
-    <string name="onb_session_limits_hint">Wie lange du täglich in diesen Apps sein willst: pro App und insgesamt.</string>
+    <string name="onb_session_limits_hint">Wie lange du täglich in diesen Apps sein willst.</string>
     <string name="onb_session_over_header">WENN DU DARÜBER BIST</string>
-    <string name="onb_session_over_hint">Das Quiz wird länger, jedes Mal etwas mehr, wenn du das Limit erneut aufbrauchst.</string>
+    <string name="onb_session_over_hint">Das Öffnen einer App kostet dann mehr Fragen, und mehr, je länger du weitermachst.</string>
     <string name="onb_session_strict_header">WIE STRENG</string>
 
     <string name="onb_learn_title">Was du lernst</string>
