@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cards_deck_name">Meus cartões</string>
+    <string name="cards_title">Meus cartões</string>
+    <string name="cards_search">Buscar</string>
+    <string name="cards_count">%1$d cartões</string>
+    <string name="cards_count_filtered">%1$d de %2$d cartões</string>
+    <string name="cards_add">Novo cartão</string>
+    <string name="cards_empty">Ainda não há cartões. Escreva o primeiro ou importe um baralho do Anki.</string>
+    <string name="cards_no_match">Nenhum cartão corresponde à sua busca.</string>
+    <string name="cards_new_title">Novo cartão</string>
+    <string name="cards_edit_title">Editar cartão</string>
+    <string name="cards_front">Frente (pergunta)</string>
+    <string name="cards_back">Verso (resposta)</string>
+    <string name="cards_notes">Notas (opcional)</string>
+    <string name="cards_tags">Tags (opcional, separadas por vírgulas)</string>
+    <string name="cards_save">Salvar</string>
+    <string name="cards_delete">Excluir cartão</string>
+    <string name="cards_delete_title">Excluir este cartão?</string>
+    <string name="cards_delete_text">Ele não será mais perguntado. Isso não pode ser desfeito.</string>
+    <string name="cards_cancel">Cancelar</string>
+    <string name="cards_need_front_back">A frente e o verso são obrigatórios.</string>
+    <string name="cards_saved">Cartão salvo</string>
+    <string name="cards_deleted">Cartão excluído</string>
+    <string name="cards_source">De %1$s</string>
+    <string name="cards_busy">Trabalhando…</string>
+    <string name="cards_error">Erro: %1$s</string>
+    <string name="cards_file_invalid">Não foi possível ler o arquivo (%1$s).</string>
+
+    <string name="cards_section_files">EXPORTAR E IMPORTAR</string>
+    <string name="cards_export">Exportar como .zip</string>
+    <string name="cards_export_done">%1$d cartões exportados.</string>
+    <string name="cards_import_zip">Importar .zip</string>
+    <string name="cards_import_zip_done">Importados: %1$d novos, %2$d atualizados, %3$d excluídos.</string>
+
+    <string name="cards_import_anki">Importar do Anki</string>
+    <string name="cards_import_anki_sub">.apkg, .colpkg ou texto (.txt, .tsv, .csv). Campo 1 = frente, campo 2 = verso.</string>
+    <string name="cards_anki_preview">%1$d cartões novos de \"%2$s\".</string>
+    <string name="cards_anki_preview_nodeck">%1$d cartões novos.</string>
+    <string name="cards_anki_duplicates">%1$d duplicados serão ignorados.</string>
+    <string name="cards_anki_confirm">Importar %1$d cartões</string>
+    <string name="cards_anki_done">%1$d cartões importados.</string>
+    <string name="cards_anki_nothing">Nenhum cartão novo neste arquivo.</string>
+    <string name="cards_anki_legacy">Este pacote usa o formato mais novo do Anki. No Anki: Arquivo → Exportar, \"Pacote de baralho do Anki (.apkg)\", marque \"Suporte a versões antigas do Anki\" e importe esse arquivo.</string>
+    <string name="cards_anki_not_anki">Este arquivo não é um pacote do Anki nem uma exportação de texto do Anki.</string>
+
+    <string name="cards_section_github">GITHUB</string>
+    <string name="cards_sync">Sincronizar com o GitHub</string>
+    <string name="cards_sync_sub">Guarda seus cartões em user/cards.json do seu repositório, mesclando nos dois sentidos.</string>
+    <string name="cards_sync_disabled">Primeiro salve um token do GitHub em Configurações → Conteúdo, com \"Contents: Read and write\".</string>
+    <string name="cards_sync_no_token">Nenhum token do GitHub salvo.</string>
+    <string name="cards_sync_done">Tudo em dia · %1$d novos, %2$d atualizados, %3$d excluídos · %4$d cartões.</string>
+    <string name="cards_sync_done_pushed">Sincronizado e enviado · %1$d novos, %2$d atualizados, %3$d excluídos · %4$d cartões.</string>
+    <string name="cards_sync_err_token">O token do GitHub é inválido ou expirou.</string>
+    <string name="cards_sync_err_forbidden">Sem permissão de escrita. O token precisa de \"Contents: Read and write\".</string>
+    <string name="cards_sync_err_not_found">Repositório %1$s ou branch %2$s não encontrado (ou o token não tem acesso).</string>
+    <string name="cards_sync_err_conflict">O arquivo mudou no GitHub enquanto isso. Tente de novo.</string>
+    <string name="cards_sync_err_invalid">O user/cards.json no GitHub não é válido.</string>
+    <string name="cards_sync_err_offline">Sem conexão com o GitHub.</string>
+    <string name="cards_sync_err_http">O GitHub respondeu com o erro %1$d.</string>
+</resources>

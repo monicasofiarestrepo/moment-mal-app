@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="topics_pitch_title">Crea tus propias tarjetas</string>
-    <string name="topics_pitch_text">Aprende lo que te importa. Cada tema es un mazo y sale en tus desafíos.</string>
+    <string name="topics_pitch_text">Aprende lo que te importa. Cada tema es un mazo y sale en tus sesiones.</string>
     <string name="topics_pitch_cta">Empezar a crear</string>
     <string name="topics_start_summary">%1$s · %2$s</string>
     <string name="topics_manage">Gestionar</string>

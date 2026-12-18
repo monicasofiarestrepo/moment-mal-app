@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="turnoff_uninstall_title">Já vai embora?</string>
+    <string name="turnoff_uninstall_text">Se você precisa de uma pausa, desligue o Flashpause só por hoje. Ele volta amanhã e você não perde nada.</string>
+    <string name="turnoff_strict_title">Desligar o modo estrito?</string>
+    <string name="turnoff_strict_text">Se hoje está demais, desligue o Flashpause só por hoje. Amanhã tudo volta a ser como antes.</string>
+    <string name="turnoff_sure_title">Tem certeza?</string>
+    <string name="turnoff_sure_uninstall">Desinstalar apaga suas respostas, sua sequência e seus cartões, a menos que você tenha um backup (Configurações → Backup).</string>
+    <string name="turnoff_sure_strict">Sem o modo estrito, desbloquear apps e desinstalar não pedem mais nada.</string>
+    <string name="turnoff_today">Desligar por hoje</string>
+    <string name="turnoff_go_on">Não, quero continuar</string>
+    <string name="turnoff_yes_uninstall">Sim, continuar e desinstalar</string>
+    <string name="turnoff_yes_strict">Sim, desligar o modo estrito</string>
+    <string name="turnoff_cancel">Cancelar</string>
+</resources>

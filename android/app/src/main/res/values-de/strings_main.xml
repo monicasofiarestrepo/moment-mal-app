@@ -10,11 +10,11 @@
     <string name="main_protection_off">Der Schutz ist noch nicht aktiv.</string>
     <string name="main_set_up">Einrichten</string>
     <string name="main_mixed">Gemischt lernen</string>
-    <string name="main_mixed_sub">Deine Themen, dein Deal, dann los</string>
+    <string name="main_mixed_sub">Deine Themen, deine Regeln, dann los</string>
     <string name="main_mixed_start">Starten</string>
     <string name="main_mixed_start_sub">Alle aktiven Themen</string>
     <string name="main_mixed_settings">Häufigkeit &amp; Fortschritt</string>
-    <string name="main_mixed_settings_sub">Themen, Ausmustern, dein Deal</string>
+    <string name="main_mixed_settings_sub">Themen, Ausmustern, deine Regeln</string>
     <string name="main_topics">THEMEN</string>
     <plurals name="main_due">
         <item quantity="one">%1$d fällig</item>
@@ -36,7 +36,7 @@
     <string name="main_dashed_before">Gestrichelt: vorher Ø %1$s am Tag</string>
     <string name="main_baseline_computed">Aus deinen Nutzungsdaten berechnet.</string>
     <string name="main_baseline_none">Keine Nutzungsdaten gefunden – stell ihn von Hand ein.</string>
-    <string name="main_section_quiz">QUIZ-SPERRE · 7 TAGE</string>
+    <string name="main_section_quiz">LERNEN VOR APPS · 7 TAGE</string>
     <string name="main_done">gemacht</string>
     <string name="main_gave_up">verzichtet</string>
     <string name="main_skipped">übersprungen</string>
@@ -103,4 +103,7 @@
         <item quantity="one">Der Schutz war an %d Tag ausgeschaltet.</item>
         <item quantity="other">Der Schutz war an %d Tagen ausgeschaltet.</item>
     </plurals>
+    <string name="main_study_only">Nur Karteikarten. Weniger Social Media?</string>
+    <string name="main_study_only_action">Blockieren an</string>
+    <string name="main_vacation">Im Urlaub bis %1$s. Bis dahin keine Lerneinheiten. Genieß es!</string>
 </resources>

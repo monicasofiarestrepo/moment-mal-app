@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topic_color">Cor</string>
+    <string name="topic_color_title">Cor de “%1$s”</string>
+    <string name="topic_color_n">Cor %1$d</string>
+    <string name="topic_color_auto">Automática (do tema)</string>
+    <string name="topic_color_done">Pronto</string>
+    <string name="stats_section_answers">RESPOSTAS POR DIA</string>
+    <plurals name="stats_n_answers">
+        <item quantity="one">%d resposta</item>
+        <item quantity="many">%d respostas</item>
+        <item quantity="other">%d respostas</item>
+    </plurals>
+    <string name="main_topics_title">Temas</string>
+    <string name="browse_own">Seus</string>
+    <string name="browse_all">Todos</string>
+    <plurals name="browse_n_entries">
+        <item quantity="one">%d item</item>
+        <item quantity="many">%d itens</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
+    <string name="browse_n_of">%1$d de %2$d itens</string>
+</resources>

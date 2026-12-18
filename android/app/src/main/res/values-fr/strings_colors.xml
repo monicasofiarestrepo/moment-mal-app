@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topic_color">Couleur</string>
+    <string name="topic_color_title">Couleur de « %1$s »</string>
+    <string name="topic_color_n">Couleur %1$d</string>
+    <string name="topic_color_auto">Automatique (selon le thème)</string>
+    <string name="topic_color_done">OK</string>
+    <string name="stats_section_answers">RÉPONSES PAR JOUR</string>
+    <plurals name="stats_n_answers">
+        <item quantity="one">%d réponse</item>
+        <item quantity="many">%d réponses</item>
+        <item quantity="other">%d réponses</item>
+    </plurals>
+    <string name="main_topics_title">Thèmes</string>
+    <string name="browse_own">Les tiennes</string>
+    <string name="browse_all">Toutes</string>
+    <plurals name="browse_n_entries">
+        <item quantity="one">%d entrée</item>
+        <item quantity="many">%d entrées</item>
+        <item quantity="other">%d entrées</item>
+    </plurals>
+    <string name="browse_n_of">%1$d entrées sur %2$d</string>
+</resources>

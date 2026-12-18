@@ -4,8 +4,8 @@
     <string name="mix_start">Start mixed study</string>
     <string name="mix_start_sub">All active topics, mixed as below</string>
 
-    <string name="mix_deal_header">YOUR CURRENT DEAL</string>
-    <string name="mix_deal_cd">Your current deal: %1$s. %2$s</string>
+    <string name="mix_deal_header">YOUR CURRENT RULES</string>
+    <string name="mix_deal_cd">Your current rules: %1$s. %2$s</string>
     <string name="mix_unlock">%1$s to open an app</string>
     <string name="mix_earn">Each answer earns %1$s of use (up to %2$s).</string>
     <string name="mix_free_fixed">Then it stays open for %1$s.</string>
@@ -19,7 +19,7 @@
     </plurals>
 
     <string name="mix_topics_header">HOW OFTEN EACH TOPIC COMES UP</string>
-    <string name="mix_topics_hint">For mixed study and the quiz before an app.</string>
+    <string name="mix_topics_hint">For mixed study and the learning session before an app.</string>
     <string name="mix_level_off">Off</string>
     <string name="mix_level_less">Less</string>
     <string name="mix_level_normal">Normal</string>

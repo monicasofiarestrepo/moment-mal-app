@@ -154,7 +154,7 @@ class UserCardsRemote(
 
     companion object {
         const val PATH = "user/cards.json"
-        const val COMMIT_MESSAGE = "Update my cards from Moment mal"
+        const val COMMIT_MESSAGE = "Update my cards from Flashpause"
         private const val ACCEPT_JSON = "application/vnd.github+json"
         private const val ACCEPT_RAW = "application/vnd.github.raw+json"
         private val json = Json { ignoreUnknownKeys = true }

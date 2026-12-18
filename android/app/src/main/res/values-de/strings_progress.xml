@@ -10,7 +10,7 @@
     <string name="cardinfo_type">Typ</string>
     <string name="cardinfo_type_own">Eigene Karte</string>
     <string name="cardinfo_shown_as">Angezeigt als</string>
-    <string name="cardinfo_as_quiz">Quiz (Multiple Choice)</string>
+    <string name="cardinfo_as_quiz">Multiple Choice</string>
     <string name="cardinfo_as_card">Karteikarte</string>
     <string name="cardinfo_tags">Tags</string>
     <string name="cardinfo_difficulty">Schwierigkeit</string>
@@ -18,7 +18,7 @@
     <string name="cardinfo_level">Stufe</string>
     <string name="cardinfo_reviews">Mal beantwortet</string>
     <string name="cardinfo_lapses">Mal vergessen</string>
-    <string name="cardinfo_correct_quiz">Richtig als Quiz</string>
+    <string name="cardinfo_correct_quiz">Richtig als Multiple Choice</string>
     <string name="cardinfo_correct_card">Richtig als Karteikarte</string>
     <string name="cardinfo_of_retire">%1$d von %2$d (dann ausgemustert)</string>
     <string name="cardinfo_stability">Gedächtnis-Stabilität</string>
@@ -31,11 +31,11 @@
     <string name="progress_header">FORTSCHRITT</string>
     <string name="progress_learned">%1$d von %2$d Karten gefestigt oder gemeistert</string>
     <string name="progress_retire_header">KARTEN AUSMUSTERN</string>
-    <string name="progress_retire_hint">Nach so vielen richtigen Antworten kommt eine Karte in dieser Form nicht mehr, in beiden ausgemustert gar nicht mehr. Fehlen einer Challenge Karten, kommen ausgemusterte und stumme zurück.</string>
-    <string name="progress_retire_quiz">Als Quiz</string>
+    <string name="progress_retire_hint">Nach so vielen richtigen Antworten kommt eine Karte in dieser Form nicht mehr, in beiden ausgemustert gar nicht mehr. Fehlen einer Lerneinheit Karten, kommen ausgemusterte und stummgeschaltete zurück.</string>
+    <string name="progress_retire_quiz">Als Multiple Choice</string>
     <string name="progress_retire_card">Als Karteikarte</string>
     <string name="progress_retire_never">Nie: erscheint weiter</string>
-    <string name="progress_retired_counts">Ausgemustert: %1$d ganz · %2$d nur als Quiz · %3$d nur als Karteikarte</string>
+    <string name="progress_retired_counts">Ausgemustert: %1$d ganz · %2$d nur als Multiple Choice · %3$d nur als Karteikarte</string>
     <string name="progress_less">Weniger</string>
     <string name="progress_more">Mehr</string>
     <string name="progress_muted_title">Stummgeschaltete Karten (%1$d)</string>

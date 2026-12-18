@@ -10,11 +10,11 @@
     <string name="main_protection_off">Protection isn\'t active yet.</string>
     <string name="main_set_up">Set up</string>
     <string name="main_mixed">Mixed study</string>
-    <string name="main_mixed_sub">Your topics, your deal, then start</string>
+    <string name="main_mixed_sub">Your topics, your rules, then start</string>
     <string name="main_mixed_start">Start</string>
     <string name="main_mixed_start_sub">All active topics</string>
     <string name="main_mixed_settings">Frequency &amp; progress</string>
-    <string name="main_mixed_settings_sub">Topics, retiring, your deal</string>
+    <string name="main_mixed_settings_sub">Topics, retiring, your rules</string>
     <string name="main_topics">TOPICS</string>
     <plurals name="main_due">
         <item quantity="one">%1$d due</item>
@@ -36,7 +36,7 @@
     <string name="main_dashed_before">Dashed: before, avg %1$s a day</string>
     <string name="main_baseline_computed">Calculated from your usage data.</string>
     <string name="main_baseline_none">No usage data found – set it by hand.</string>
-    <string name="main_section_quiz">QUIZ LOCK · 7 DAYS</string>
+    <string name="main_section_quiz">LEARNING BEFORE APPS · 7 DAYS</string>
     <string name="main_done">done</string>
     <string name="main_gave_up">gave up</string>
     <string name="main_skipped">skipped</string>
@@ -103,4 +103,7 @@
         <item quantity="one">Protection was off on %d day.</item>
         <item quantity="other">Protection was off on %d days.</item>
     </plurals>
+    <string name="main_study_only">Just flashcards. Want to spend less time on social media?</string>
+    <string name="main_study_only_action">Turn on blocking</string>
+    <string name="main_vacation">On vacation until %1$s. No learning sessions until then. Enjoy!</string>
 </resources>

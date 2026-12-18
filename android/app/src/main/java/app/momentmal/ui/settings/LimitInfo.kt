@@ -45,6 +45,7 @@ fun limitInfo(name: String, s: BlockerSnapshot): String? = when (name) {
         formatMinutes(3 * s.appLimitMin), s.overQuestions + 2 * s.extraQuestions,
         formatMinutes(s.totalLimitMin),
     )
+    TimeSettings.SKIPS -> stringResource(R.string.info_skips, s.skipsPerDay)
     else -> null
 }
 

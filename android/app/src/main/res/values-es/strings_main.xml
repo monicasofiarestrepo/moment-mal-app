@@ -10,11 +10,11 @@
     <string name="main_protection_off">La protección aún no está activa.</string>
     <string name="main_set_up">Configurar</string>
     <string name="main_mixed">Estudio mixto</string>
-    <string name="main_mixed_sub">Tus temas, tu trato y a empezar</string>
+    <string name="main_mixed_sub">Tus temas, tus reglas y a empezar</string>
     <string name="main_mixed_start">Empezar</string>
     <string name="main_mixed_start_sub">Todos los temas activos</string>
     <string name="main_mixed_settings">Frecuencia y avance</string>
-    <string name="main_mixed_settings_sub">Temas, retiro y tu trato</string>
+    <string name="main_mixed_settings_sub">Temas, retiro y tus reglas</string>
     <string name="main_topics">TEMAS</string>
     <plurals name="main_due">
         <item quantity="one">%1$d pendiente</item>
@@ -37,7 +37,7 @@
     <string name="main_dashed_before">Línea discontinua: antes, Ø %1$s al día</string>
     <string name="main_baseline_computed">Calculado a partir de tus datos de uso.</string>
     <string name="main_baseline_none">No se encontraron datos de uso: ajústalo a mano.</string>
-    <string name="main_section_quiz">BLOQUEO CON QUIZ · 7 DÍAS</string>
+    <string name="main_section_quiz">APRENDER ANTES DE LAS APPS · 7 DÍAS</string>
     <string name="main_done">hechos</string>
     <string name="main_gave_up">desistidos</string>
     <string name="main_skipped">saltados</string>
@@ -104,4 +104,7 @@
         <item quantity="one">La protección estuvo desactivada %d día.</item>
         <item quantity="other">La protección estuvo desactivada %d días.</item>
     </plurals>
+    <string name="main_study_only">Modo solo tarjetas. ¿Quieres usar menos las redes?</string>
+    <string name="main_study_only_action">Activar bloqueo</string>
+    <string name="main_vacation">De vacaciones hasta el %1$s. Sin sesiones hasta entonces. ¡Disfruta!</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="study_reveal_hint">Toque ou puxe para baixo para ver · deslize ← → para avaliar</string>
+    <string name="study_pull_release">Solte para ver a resposta</string>
+    <string name="study_swipe_hint">← %1$s · %2$s →</string>
+    <string name="study_previous">Anterior</string>
+</resources>

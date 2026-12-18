@@ -7,7 +7,7 @@
     <string name="challenge_intro">Un momento. Primero %1$d preguntas, luego %2$s.</string>
     <string name="challenge_intro_rest">Un momento. Faltan %1$d preguntas, luego %2$s.</string>
     <string name="challenge_over_limit">Hoy vas %1$s por encima de tu límite.</string>
-    <string name="challenge_skip_quiz">Saltar quiz · quedan %1$d</string>
+    <string name="challenge_skip_quiz">Saltar sesión · quedan %1$d</string>
     <string name="challenge_confirmed">Confirmado.</string>
     <string name="challenge_done">¡Listo!</string>
     <string name="challenge_change_now">El cambio aplica de inmediato.</string>
@@ -28,9 +28,9 @@
     <string name="challenge_note_in_notifications">También está en tus notificaciones.</string>
     <string name="challenge_notes_channel">Notas</string>
     <string name="challenge_note_title">Querías:</string>
-    <string name="challenge_admin_explanation">Para desinstalar Moment mal primero hay que desactivar esto aquí.</string>
+    <string name="challenge_admin_explanation">Para desinstalar Flashpause primero hay que desactivar esto aquí.</string>
     <string name="challenge_protection_channel">Protección</string>
-    <string name="challenge_protection_off_title">Moment mal está apagado</string>
+    <string name="challenge_protection_off_title">Flashpause está apagada</string>
     <string name="challenge_protection_off_text">La accesibilidad está desactivada: Instagram y compañía están libres.</string>
     <string name="study_all_done">Todo repasado.</string>
     <string name="study_nothing_due">Por ahora no hay nada pendiente.</string>
@@ -40,7 +40,7 @@
     <string name="study_answered">%1$d respondidas</string>
     <string name="study_chip_new">NUEVA</string>
     <string name="study_chip_again">OTRA VEZ</string>
-    <string name="study_chip_quiz">QUIZ</string>
+    <string name="study_chip_quiz">OPCIÓN MÚLTIPLE</string>
     <string name="study_read_aloud">Leer en voz alta</string>
     <string name="study_choose_answer">Elige una respuesta</string>
     <string name="study_next">Siguiente</string>

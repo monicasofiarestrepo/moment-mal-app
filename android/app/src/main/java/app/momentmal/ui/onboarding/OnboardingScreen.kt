@@ -1,5 +1,6 @@
 package app.momentmal.ui.onboarding
 
+import androidx.compose.animation.togetherWith
 import app.momentmal.ui.settings.extraQuestionsSub
 import app.momentmal.ui.settings.limitInfo
 import android.content.Intent
@@ -64,6 +65,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -109,6 +111,8 @@ import app.momentmal.ui.settings.protectionReady
 import app.momentmal.ui.theme.MM
 import kotlinx.coroutines.launch
 
+private val BLOCKING_STEPS by lazy { setOf(OnbStep.APPS, OnbStep.FREE_TIME, OnbStep.SESSION) }
+
 private enum class OnbStep(val title: Int) {
     WELCOME(R.string.onb_welcome_title),
     PERMISSIONS(R.string.onb_perm_title),
@@ -133,7 +137,10 @@ fun OnboardingScreen(firstRun: Boolean, onFinish: () -> Unit, onClose: () -> Uni
     val scope = rememberCoroutineScope()
     val snap by ctx.container.blockerPrefs.snapshot.collectAsState(initial = null)
     var index by rememberSaveable { mutableIntStateOf(0) }
-    val steps = OnbStep.entries
+    val studyOnly by app.momentmal.onboarding.Onboarding.studyOnly(ctx).collectAsState(initial = false)
+    // flashcards only: the blocking steps (apps, free time, quiz rules) are left out
+    val steps = if (studyOnly) OnbStep.entries.filter { it !in BLOCKING_STEPS } else OnbStep.entries
+    if (index > steps.lastIndex) index = steps.lastIndex
     val step = steps[index]
     val last = steps.lastIndex
     // "Also block the websites of these apps": on by default the first time, otherwise as the settings are now.
@@ -151,12 +158,26 @@ fun OnboardingScreen(firstRun: Boolean, onFinish: () -> Unit, onClose: () -> Uni
 
     Column(Modifier.fillMaxSize().background(MM.Bg).systemBarsPadding()) {
         Header(index, steps.size, stringResource(step.title), firstRun, onClose = onClose, onSkip = if (index < last) ({ index = last }) else null)
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // steps glide in from the side they come from, unhurried
+        androidx.compose.animation.AnimatedContent(
+            targetState = index,
+            transitionSpec = {
+                val fwd = targetState > initialState
+                val inSpec = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(560, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                (androidx.compose.animation.slideInHorizontally(inSpec) { if (fwd) it / 4 else -it / 4 } +
+                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(560, 120))) togetherWith
+                    (androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(420)) { if (fwd) -it / 4 else it / 4 } +
+                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(300)))
+            },
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            label = "step",
+        ) { shown ->
+            val step = steps[shown]
             val s = snap
-            when {
+            Box(Modifier.fillMaxSize()) { when {
                 step == OnbStep.WELCOME -> Welcome()
                 s == null -> {}
-                step == OnbStep.PERMISSIONS -> Permissions(s)
+                step == OnbStep.PERMISSIONS -> Permissions(s, studyOnly) { on -> scope.launch { app.momentmal.onboarding.Onboarding.setStudyOnly(ctx, on) } }
                 step == OnbStep.APPS -> {
                     val web = alsoWeb ?: AppDomains.allBlocked(s.blocked, s.domains)
                     Apps(s, relaxFree = firstRun || !s.strict, alsoWeb = web, syncWeb = !webSynced, onWebSynced = { webSynced = true }) { alsoWeb = it }
@@ -164,8 +185,8 @@ fun OnboardingScreen(firstRun: Boolean, onFinish: () -> Unit, onClose: () -> Uni
                 step == OnbStep.FREE_TIME -> FreeTimeStep(s)
                 step == OnbStep.SESSION -> Session(s, relaxFree = firstRun || !s.strict)
                 step == OnbStep.LEARNING -> Learning()
-                step == OnbStep.DONE -> Done(s, onFixProtection = { index = OnbStep.PERMISSIONS.ordinal })
-            }
+                step == OnbStep.DONE -> Done(s, studyOnly, onFixProtection = { index = steps.indexOf(OnbStep.PERMISSIONS) })
+            } }
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
@@ -230,7 +251,7 @@ private fun LanguageMenu() {
             Icon(Icons.Rounded.Language, stringResource(R.string.onb_language), tint = MM.Muted)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            val options = listOf(null to stringResource(R.string.onb_language_system), "es" to "Español", "en" to "English", "de" to "Deutsch")
+            val options = listOf(null to stringResource(R.string.onb_language_system), "es" to "Español", "en" to "English", "de" to "Deutsch", "fr" to "Français", "pt" to "Português")
             for ((tag, name) in options) DropdownMenuItem(
                 text = { Text(name) },
                 trailingIcon = if (tag == current) ({ Icon(Icons.Rounded.Check, null, tint = MM.Sage) }) else null,
@@ -294,45 +315,75 @@ private fun Note(text: String, warn: Boolean = false) {
 
 @Composable
 private fun Welcome() {
-    StepPage(stringResource(R.string.onb_welcome_title), stringResource(R.string.onb_welcome_text)) {
-        for ((title, text) in listOf(
-            R.string.onb_welcome_point1_title to R.string.onb_welcome_point1_text,
-            R.string.onb_welcome_point2_title to R.string.onb_welcome_point2_text,
-            R.string.onb_welcome_point3_title to R.string.onb_welcome_point3_text,
-        )) Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MM.Surface)
-                .border(1.dp, MM.Border, RoundedCornerShape(20.dp))
-                .padding(18.dp)
-                .semantics(mergeDescendants = true) {},
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MM.Text)
-            Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
-        }
-        Text(stringResource(R.string.onb_welcome_skip_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        StepTitle(stringResource(R.string.onb_welcome_title), stringResource(R.string.onb_welcome_text))
+        WelcomeHero(Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp))
     }
 }
 
 // ------------------------------------------------------------------ 2 permissions
 
 @Composable
-private fun Permissions(s: BlockerSnapshot) {
+private fun Permissions(s: BlockerSnapshot, studyOnly: Boolean, onMode: (Boolean) -> Unit) {
     val ctx = LocalContext.current
     val ready = onResumeValue { protectionReady(ctx) }
     val usage = onResumeValue { ctx.container.stats.hasUsageAccess() }
     StepPage(stringResource(R.string.onb_perm_title), stringResource(R.string.onb_perm_intro)) {
-        if (ready) Note(stringResource(R.string.onb_perm_ready))
-        else Note(stringResource(R.string.main_protection_off) + " " + stringResource(R.string.onb_perm_needed), warn = true)
-        // the same steps (and live status) as Settings → "Set up protection"
-        SetupSteps(showAdmin = s.strict)
-        Step(
-            n = if (s.strict) 6 else 5, done = usage, title = stringResource(R.string.onb_perm_usage_title),
-            text = stringResource(R.string.onb_perm_usage_text), action = stringResource(R.string.onb_perm_usage_action),
-        ) { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        ModeCard(
+            selected = !studyOnly, title = stringResource(R.string.onb_mode_block_title),
+            text = stringResource(R.string.onb_mode_block_text), badge = stringResource(R.string.onb_mode_recommended),
+        ) { onMode(false) }
+        ModeCard(selected = studyOnly, title = stringResource(R.string.onb_mode_study_title), text = stringResource(R.string.onb_mode_study_text)) { onMode(true) }
+
+        if (studyOnly) {
+            Note(stringResource(R.string.onb_mode_study_note))
+            if (ready) Note(stringResource(R.string.onb_mode_study_still_on), warn = true)
+        } else {
+            if (ready) Note(stringResource(R.string.onb_perm_ready))
+            else Note(stringResource(R.string.onb_perm_needed), warn = true)
+            // the same steps (and live status) as Settings → "Set up protection"
+            SetupSteps(showAdmin = s.strict)
+            Step(
+                n = if (s.strict) 6 else 5, done = usage, title = stringResource(R.string.onb_perm_usage_title),
+                text = stringResource(R.string.onb_perm_usage_text), action = stringResource(R.string.onb_perm_usage_action), optional = true,
+            ) { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        }
         Text(stringResource(R.string.onb_perm_later), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+    }
+}
+
+/** One of the two ways to use the app; a radio card. */
+@Composable
+private fun ModeCard(selected: Boolean, title: String, text: String, badge: String? = null, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (selected) MM.Sage.copy(alpha = 0.10f) else MM.Surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) MM.Sage else MM.Border, RoundedCornerShape(20.dp))
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics(mergeDescendants = true) { this.selected = selected }
+            .padding(18.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            Modifier.padding(top = 2.dp).size(22.dp).clip(CircleShape).border(2.dp, if (selected) MM.Sage else MM.Muted, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { if (selected) Box(Modifier.size(12.dp).clip(CircleShape).background(MM.Sage)) }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f, fill = false))
+                if (badge != null) Text(
+                    badge, style = MaterialTheme.typography.labelSmall, color = MM.Sage,
+                    modifier = Modifier.padding(start = 8.dp).clip(CircleShape).background(MM.Sage.copy(alpha = 0.15f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MM.Muted)
+        }
     }
 }
 
@@ -591,10 +642,17 @@ private fun Learning(vm: MixedHubViewModel = viewModel()) {
 // ------------------------------------------------------------------ 7 done
 
 @Composable
-private fun Done(s: BlockerSnapshot, onFixProtection: () -> Unit) {
+private fun Done(s: BlockerSnapshot, studyOnly: Boolean, onFixProtection: () -> Unit) {
     val ctx = LocalContext.current
     val ready = onResumeValue { protectionReady(ctx) }
     val apps = remember(s.blocked) { s.blocked.count { runCatching { ctx.packageManager.getApplicationInfo(it, 0) }.isSuccess } }
+    if (studyOnly) {
+        StepPage(stringResource(R.string.onb_done_title), stringResource(R.string.onb_done_study_intro)) {
+            Note(stringResource(R.string.onb_mode_study_note))
+            Text(stringResource(R.string.onb_done_later), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+        }
+        return
+    }
     StepPage(stringResource(R.string.onb_done_title), stringResource(R.string.onb_done_intro)) {
         SectionLabel(stringResource(R.string.mix_deal_header))
         DealCard(Deal.of(s))

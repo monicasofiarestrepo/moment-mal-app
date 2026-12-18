@@ -184,8 +184,8 @@ class BlockerService : AccessibilityService() {
     private fun maybeIntercept(key: String, pkg: String) {
         val now = System.currentTimeMillis()
         val protect = StrictRules.isProtectKey(key)
-        // pause days switch off the quiz for distractions, never the self-protection
-        if ((snap.pausedToday && !protect) || snap.inGrace(key, now) || GraceMemory.inGrace(key, now)) return // incl. "alle Apps frei"
+        // pause days and vacations switch off the session for distractions, never the self-protection
+        if (((snap.pausedToday || snap.onVacation) && !protect) || snap.inGrace(key, now) || GraceMemory.inGrace(key, now)) return // incl. "alle Apps frei"
         if (key == lastLaunchKey && now - lastLaunchAt < 1500) return
         lastLaunchKey = key
         lastLaunchAt = now
@@ -260,7 +260,11 @@ class BlockerService : AccessibilityService() {
          * Unique part of our accessibility description in each language (identifies our page in
          * Settings, whatever language Settings shows it in). Keep in sync with a11y_description.
          */
-        val A11Y_SNIPPETS = listOf("zeigt vorher ein kurzes Quiz", "shows a short quiz first", "muestra antes un breve quiz")
+        val A11Y_SNIPPETS = listOf(
+            "startet vorher eine kurze Lerneinheit", "starts a short learning session first",
+            "empieza una breve sesión de aprendizaje", "lance d’abord une courte session d’apprentissage",
+            "começa antes uma breve sessão de aprendizagem",
+        )
 
         private val TRANSIENT = setOf(
             "com.android.systemui",

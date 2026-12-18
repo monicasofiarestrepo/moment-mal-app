@@ -153,7 +153,7 @@ fun PauseScreen(onBack: () -> Unit) {
     }
 
     ScreenScaffold(stringResource(R.string.settings_pause_title), onBack) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when {
                 s.pausedToday -> {
                     Text(stringResource(R.string.settings_pause_active_title), style = MaterialTheme.typography.headlineSmall, color = MM.Text)
@@ -175,13 +175,17 @@ fun PauseScreen(onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(), textStyle = CardText.body, shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MM.Sage.copy(alpha = 0.5f), unfocusedBorderColor = MM.Border, cursorColor = MM.Sage),
                     )
-                    val matches = typed.trim() == phrase
+                    // keyboards type ' where the text has ’ (and vice versa); spacing and case don't matter either
+                    fun norm(t: String) = t.trim().replace('’', '\'').replace(Regex("\\s+"), " ").lowercase()
+                    val matches = norm(typed) == norm(phrase)
                     when {
                         countdown > 0 -> Text(stringResource(R.string.settings_pause_countdown, countdown), style = MaterialTheme.typography.bodyMedium, color = MM.Yellow)
                         matches -> PrimaryButton(stringResource(R.string.settings_pause_take)) { countdown = 30 }
                     }
                 }
             }
+            VacationSection(s)
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

@@ -156,6 +156,10 @@ fun QuizScreen(onBack: () -> Unit) {
                 stringResource(R.string.settings_extra_questions), extraQuestionsSub(s),
                 "${s.extraQuestions}", info = limitInfo(TimeSettings.EXTRA_QUESTIONS, s), today = TimeSettings.EXTRA_QUESTIONS in s.todayOnly,
             ) { editing = TimeSettings.EXTRA_QUESTIONS }
+            ValueRow(
+                stringResource(R.string.settings_skips), stringResource(R.string.settings_skips_sub),
+                "${s.skipsPerDay}", info = limitInfo(TimeSettings.SKIPS, s), today = TimeSettings.SKIPS in s.todayOnly,
+            ) { editing = TimeSettings.SKIPS }
 
             SwitchRow(
                 stringResource(R.string.settings_min_per_question),
@@ -198,6 +202,10 @@ fun TimeSettingEditor(name: String?, s: BlockerSnapshot, onDismiss: () -> Unit) 
         TimeSettings.EXTRA_QUESTIONS -> TimeSettingDialog(
             stringResource(R.string.settings_extra_questions), stringResource(R.string.settings_extra_questions_dialog),
             TimeSettings.EXTRA_QUESTIONS, s.extraQuestions, 1, { ctx.getString(R.string.settings_questions, it) }, onDismiss = onDismiss,
+        )
+        TimeSettings.SKIPS -> TimeSettingDialog(
+            stringResource(R.string.settings_skips), stringResource(R.string.settings_skips_dialog),
+            TimeSettings.SKIPS, s.skipsPerDay, 1, { "$it" }, onDismiss = onDismiss,
         )
         TimeSettings.MIN_PER_QUESTION -> TimeSettingDialog(
             stringResource(R.string.settings_min_per_question), stringResource(R.string.settings_min_per_question_dialog),
@@ -317,7 +325,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 Label(stringResource(R.string.settings_language_header))
                 var lang by remember { mutableStateOf(AppLanguage.current(ctx)) }
                 Choices(
-                    listOf(null to stringResource(R.string.settings_mode_system), "de" to "Deutsch", "es" to "Español", "en" to "English"),
+                    listOf(null to stringResource(R.string.settings_mode_system), "de" to "Deutsch", "es" to "Español", "en" to "English", "fr" to "Français", "pt" to "Português"),
                     lang,
                 ) { lang = it; AppLanguage.set(ctx, it) }
                 Text(

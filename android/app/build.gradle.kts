@@ -19,12 +19,16 @@ val syncContentTasks = contentDirs.map { (flavor, dir) ->
     }
 }
 
+// APK and bundle files are called flashpause-<flavor>-<type>. The application id is app.flashpause
+// (it was app.momentmal: that build is a different app on the phone; move data over with Backup).
+base { archivesName.set("flashpause") }
+
 android {
     namespace = "app.momentmal"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.momentmal"
+        applicationId = "app.flashpause"
         minSdk = 29
         targetSdk = 35
         versionCode = 1

@@ -12,21 +12,20 @@
     <string name="onb_settings_row_title">Repetir la configuración inicial</string>
     <string name="onb_settings_row_sub">Repasa permisos, apps, tiempos y temas</string>
 
-    <string name="onb_welcome_title">Te damos la bienvenida a Moment mal</string>
-    <string name="onb_welcome_text">Un mini quiz antes de las apps que te roban tiempo. Aprendes algo en vez de hacer scroll.</string>
+    <string name="onb_welcome_title">Te damos la bienvenida a Flashpause</string>
+    <string name="onb_welcome_text">Antes de abrir las apps que te roban tiempo, un momento para aprender algo. Unas tarjetas y luego sí, a hacer scroll.</string>
     <string name="onb_welcome_point1_title">Una pausa, no un muro</string>
-    <string name="onb_welcome_point1_text">Siempre puedes entrar, solo te paras un momento.</string>
+    <string name="onb_welcome_point1_text">Siempre puedes entrar. Solo respondes unas tarjetas antes.</string>
     <string name="onb_welcome_point2_title">Aprender en pequeñas dosis</string>
-    <string name="onb_welcome_point2_text">Lo que te cuesta vuelve más a menudo.</string>
+    <string name="onb_welcome_point2_text">Cada pausa es una gotita de aprendizaje. Lo que te cuesta vuelve más a menudo.</string>
     <string name="onb_welcome_point3_title">Tú pones las reglas</string>
-    <string name="onb_welcome_point3_text">Apps, preguntas y tiempos: tú decides.</string>
-    <string name="onb_welcome_skip_hint">Todo se puede cambiar luego.</string>
+    <string name="onb_welcome_point3_text">Eliges las apps, las preguntas y los tiempos. Y lo cambias cuando quieras.</string>
 
-    <string name="onb_perm_title">Deja que Moment mal trabaje</string>
-    <string name="onb_perm_intro">Moment mal necesita unos permisos de Android. Cada botón te lleva a la página correcta.</string>
+    <string name="onb_perm_title">¿Cómo quieres usar Flashpause?</string>
+    <string name="onb_perm_intro">Puedes cambiarlo cuando quieras.</string>
     <string name="onb_perm_ready">La protección está activa.</string>
-    <string name="onb_perm_needed">Sin accesibilidad no se bloquea nada.</string>
-    <string name="onb_perm_usage_title">Acceso al uso (opcional)</string>
+    <string name="onb_perm_needed">Para bloquear apps solo hacen falta los 2 primeros pasos. El resto es opcional.</string>
+    <string name="onb_perm_usage_title">Acceso al uso</string>
     <string name="onb_perm_usage_text">Solo para tus estadísticas: compara con tu tiempo de pantalla de antes. No hace falta para bloquear.</string>
     <string name="onb_perm_usage_action">Abrir acceso al uso</string>
     <string name="onb_perm_later">También está en Ajustes → Configurar la protección.</string>
@@ -38,8 +37,8 @@
     <string name="onb_apps_web_off">Solo las apps. Abajo puedes añadir webs.</string>
     <string name="onb_apps_strict_note">Modo estricto: desbloquear cuesta %1$d preguntas y vale desde mañana.</string>
 
-    <string name="onb_free_title">Tiempo libre después del quiz</string>
-    <string name="onb_free_intro">Tras el quiz la app queda abierta un rato. Luego vuelve a preguntar.</string>
+    <string name="onb_free_title">Tiempo libre después de la sesión</string>
+    <string name="onb_free_intro">Tras la sesión de aprendizaje la app queda abierta un rato. Luego vuelve a preguntar.</string>
     <string name="onb_free_per_question">Usas “minutos por pregunta” (%1$d min por respuesta). Estos tiempos solo cuentan si lo apagas en el siguiente paso.</string>
     <string name="onb_free_all_header">LO MISMO PARA TODO</string>
     <string name="onb_free_all_value">%1$s libres</string>
@@ -49,7 +48,7 @@
     <string name="onb_free_each_hint">Toca un tiempo para cambiarlo solo en esa app.</string>
     <string name="onb_free_none">Aún no hay nada bloqueado. Vuelve un paso para elegir apps.</string>
 
-    <string name="onb_session_title">Cómo funciona el quiz</string>
+    <string name="onb_session_title">Cómo funciona la sesión de aprendizaje</string>
     <string name="onb_session_intro">Cuántas preguntas cuesta abrir una app. Más si pasas tu tiempo diario.</string>
     <string name="onb_session_unlock_header">AL ABRIR UNA APP BLOQUEADA</string>
     <string name="onb_session_unlock_hint">Una ronda corta. O gana minutos por respuesta.</string>
@@ -64,9 +63,23 @@
     <string name="onb_learn_retire_default">“Nunca” va bien: lo que ya sabes sale cada vez menos.</string>
 
     <string name="onb_done_title">¡Todo listo!</string>
-    <string name="onb_done_intro">Este es tu trato a partir de ahora:</string>
+    <string name="onb_done_intro">Estas son tus reglas a partir de ahora:</string>
     <string name="onb_done_blocking">Bloqueado: %1$s y %2$s.</string>
     <string name="onb_done_later">Todo se puede cambiar en Ajustes.</string>
     <string name="onb_language">Cambiar idioma</string>
     <string name="onb_language_system">Idioma del teléfono</string>
+    <string name="onb_chip_apps">Apps</string>
+    <string name="onb_chip_questions">Preguntas</string>
+    <string name="onb_chip_time">Tiempo</string>
+    <string name="onb_scene">Escena %1$d de %2$d</string>
+    <string name="onb_scene_prev">Escena anterior</string>
+    <string name="onb_scene_next">Escena siguiente</string>
+    <string name="onb_mode_block_title">Bloquear apps y aprender</string>
+    <string name="onb_mode_recommended">Recomendado</string>
+    <string name="onb_mode_block_text">Las apps que elijas te piden unas tarjetas antes de abrirse. Es lo que de verdad ayuda a dejar el scroll y soltar el celular.</string>
+    <string name="onb_mode_study_title">Solo tarjetas</string>
+    <string name="onb_mode_study_text">Estudias cuando quieras. No se bloquea nada y no hace falta dar permisos.</string>
+    <string name="onb_mode_study_note">Así no se bloquea ninguna app. Si quieres dejar las redes o usar menos el celular, activa el bloqueo: Ajustes → Configurar la protección. Son 2 pasos.</string>
+    <string name="onb_mode_study_still_on">La protección sigue activa y seguirá bloqueando. Para apagarla, desactiva Flashpause en Accesibilidad.</string>
+    <string name="onb_done_study_intro">Estudia desde la pantalla principal cuando quieras.</string>
 </resources>

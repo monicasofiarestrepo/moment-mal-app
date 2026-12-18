@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topics_pitch_title">Crée tes propres cartes</string>
+    <string name="topics_pitch_text">Apprends ce qui compte pour toi. Chaque thème est un paquet et apparaît dans tes sessions d’apprentissage.</string>
+    <string name="topics_pitch_cta">Commencer</string>
+    <string name="topics_start_summary">%1$s · %2$s</string>
+    <string name="topics_manage">Gérer</string>
+    <string name="topics_header">TES THÈMES</string>
+    <string name="topics_new">Nouveau thème</string>
+    <string name="topics_new_inline">+ Nouveau thème</string>
+    <string name="topics_new_title">Nouveau thème</string>
+    <string name="topics_edit_title">Modifier le thème</string>
+    <string name="topics_name">Nom</string>
+    <string name="topics_name_hint">ex. Histoire de l’art</string>
+    <string name="topics_emoji">Emoji (facultatif)</string>
+    <string name="topics_create">Créer</string>
+    <string name="topics_save">Enregistrer</string>
+    <string name="topics_edit">Modifier le thème</string>
+    <string name="topics_delete">Supprimer le thème</string>
+    <string name="topics_delete_title">Supprimer « %1$s » ?</string>
+    <string name="topics_delete_text">Il contient %1$s. Qu’est-ce qu’on en fait ?</string>
+    <string name="topics_delete_empty">Ce thème n’a pas de cartes.</string>
+    <string name="topics_move_to">Déplacer les cartes vers « %1$s »</string>
+    <string name="topics_delete_cards">Supprimer aussi les cartes</string>
+    <string name="topics_deleted">Thème supprimé</string>
+    <string name="topics_saved">Thème enregistré</string>
+    <string name="topics_study">Étudier ce thème</string>
+    <string name="topics_topic">Thème</string>
+    <string name="topics_cards_due">%1$s · %2$d à revoir</string>
+    <string name="topics_cd_card">%1$s, %2$s. Ouvrir</string>
+    <string name="topics_empty_title">Tes cartes, tes thèmes</string>
+    <string name="topics_empty_text">Crée un thème, comme « Chimie », et écris ta première carte : la question au recto, la réponse au verso. Ou importe un paquet Anki.</string>
+    <string name="topics_empty_topic">Pas encore de cartes dans ce thème. Écris la première.</string>
+    <string name="topics_anki_target">Importer dans</string>
+    <string name="topics_anki_new">Nouveau thème « %1$s »</string>
+    <plurals name="topics_n_topics">
+        <item quantity="one">%d thème</item>
+        <item quantity="many">%d thèmes</item>
+        <item quantity="other">%d thèmes</item>
+    </plurals>
+    <plurals name="topics_n_cards">
+        <item quantity="one">%d carte</item>
+        <item quantity="many">%d cartes</item>
+        <item quantity="other">%d cartes</item>
+    </plurals>
+</resources>

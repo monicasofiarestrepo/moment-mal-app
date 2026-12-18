@@ -93,8 +93,10 @@ class WatchdogWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val enabled = BlockerService.isEnabled(ctx)
-        if (!enabled) ctx.container.blockerPrefs.recordProtectionOff()
-        Strict.checkProtection(ctx, enabled)
+        // flashcards only: protection being off is the user's choice, not a problem
+        val quiet = app.momentmal.onboarding.Onboarding.isStudyOnly(ctx)
+        if (!enabled && !quiet) ctx.container.blockerPrefs.recordProtectionOff()
+        Strict.checkProtection(ctx, enabled || quiet)
         Strict.commitDue(ctx)
         return Result.success()
     }

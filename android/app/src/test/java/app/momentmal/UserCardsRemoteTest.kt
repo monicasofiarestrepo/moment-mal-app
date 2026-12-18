@@ -109,7 +109,7 @@ class UserCardsRemoteTest {
         val api = remote()
         api.push("me/content", "main", token, listOf(card("my-a")), sha = null, now = 7)
         val first = putBodies.single()
-        assertEquals("Update my cards from Moment mal", (first["message"] as JsonPrimitive).content)
+        assertEquals("Update my cards from Flashpause", (first["message"] as JsonPrimitive).content)
         assertEquals("main", (first["branch"] as JsonPrimitive).content)
         assertFalse("sha" in first)
 

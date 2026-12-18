@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_description">Détecte quand tu ouvres une app ou un site bloqué et lance d’abord une courte session d’apprentissage. Dans les navigateurs, seule la barre d’adresse est lue. Rien n’est envoyé.</string>
+</resources>

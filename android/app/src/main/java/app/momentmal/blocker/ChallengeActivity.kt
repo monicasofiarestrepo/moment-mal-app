@@ -452,7 +452,7 @@ class ChallengeActivity : ComponentActivity() {
 }
 
 fun copyToClipboard(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Moment mal", text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Flashpause", text))
 }
 
 /** "Kopieren" action on the note notification. */

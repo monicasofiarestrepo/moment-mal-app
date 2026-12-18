@@ -2,7 +2,7 @@
 <resources>
     <!-- Topics of the user's own cards (ui/cards, start screen) -->
     <string name="topics_pitch_title">Create your own cards</string>
-    <string name="topics_pitch_text">Learn what matters to you. Each topic is a deck and shows up in your challenges.</string>
+    <string name="topics_pitch_text">Learn what matters to you. Each topic is a deck and shows up in your learning sessions.</string>
     <string name="topics_pitch_cta">Start creating</string>
     <string name="topics_start_summary">%1$s · %2$s</string>
     <string name="topics_manage">Manage</string>

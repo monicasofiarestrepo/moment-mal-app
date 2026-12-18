@@ -10,7 +10,7 @@
     <string name="cardinfo_type">Type</string>
     <string name="cardinfo_type_own">Your own card</string>
     <string name="cardinfo_shown_as">Shown as</string>
-    <string name="cardinfo_as_quiz">Quiz (multiple choice)</string>
+    <string name="cardinfo_as_quiz">Multiple choice</string>
     <string name="cardinfo_as_card">Flashcard</string>
     <string name="cardinfo_tags">Tags</string>
     <string name="cardinfo_difficulty">Difficulty</string>
@@ -18,7 +18,7 @@
     <string name="cardinfo_level">Level</string>
     <string name="cardinfo_reviews">Times answered</string>
     <string name="cardinfo_lapses">Times forgotten</string>
-    <string name="cardinfo_correct_quiz">Correct as quiz</string>
+    <string name="cardinfo_correct_quiz">Correct as multiple choice</string>
     <string name="cardinfo_correct_card">Correct as flashcard</string>
     <string name="cardinfo_of_retire">%1$d of %2$d (then retired)</string>
     <string name="cardinfo_stability">Memory stability</string>
@@ -31,11 +31,11 @@
     <string name="progress_header">PROGRESS</string>
     <string name="progress_learned">%1$d of %2$d cards consolidated or mastered</string>
     <string name="progress_retire_header">RETIRE CARDS</string>
-    <string name="progress_retire_hint">After this many correct answers a card stops appearing in that form; retired in both, it stops entirely. If a challenge runs out of cards, retired and muted ones come back.</string>
-    <string name="progress_retire_quiz">As a quiz</string>
+    <string name="progress_retire_hint">After this many correct answers a card stops appearing in that form; retired in both, it stops entirely. If a session runs out of cards, retired and muted ones come back.</string>
+    <string name="progress_retire_quiz">As multiple choice</string>
     <string name="progress_retire_card">As a flashcard</string>
     <string name="progress_retire_never">Never: keeps appearing</string>
-    <string name="progress_retired_counts">Retired: %1$d completely · %2$d only as quiz · %3$d only as flashcard</string>
+    <string name="progress_retired_counts">Retired: %1$d completely · %2$d only as multiple choice · %3$d only as flashcard</string>
     <string name="progress_less">Fewer</string>
     <string name="progress_more">More</string>
     <string name="progress_muted_title">Muted cards (%1$d)</string>

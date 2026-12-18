@@ -92,7 +92,7 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity="app.momentmal.challenge"
+            android:taskAffinity="${applicationId}.challenge"
             android:windowSoftInputMode="adjustResize" />
 
         <receiver

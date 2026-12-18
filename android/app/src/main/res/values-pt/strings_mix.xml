@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mix_title">Estudo misto</string>
+    <string name="mix_start">Começar estudo misto</string>
+    <string name="mix_start_sub">Todos os temas ativos, misturados como abaixo</string>
+
+    <string name="mix_deal_header">SUAS REGRAS ATUAIS</string>
+    <string name="mix_deal_cd">Suas regras atuais: %1$s. %2$s</string>
+    <string name="mix_unlock">%1$s para abrir um app</string>
+    <string name="mix_earn">Cada resposta vale %1$s de uso (até %2$s).</string>
+    <string name="mix_free_fixed">Depois ele fica aberto por %1$s.</string>
+    <string name="mix_free_range">Depois ele fica aberto de %1$s a %2$s, dependendo do app.</string>
+    <string name="mix_over">Passando do seu limite diário (%1$s em um app ou %2$s no total): %3$s.</string>
+    <string name="mix_over_step">A cada %2$s a mais nesse app (ou %3$s no total): +%1$s.</string>
+    <string name="mix_deal_hint">As mudanças valem na hora, só hoje ou para sempre.</string>
+    <plurals name="mix_questions">
+        <item quantity="one">%d pergunta</item>
+        <item quantity="many">%d perguntas</item>
+        <item quantity="other">%d perguntas</item>
+    </plurals>
+
+    <string name="mix_topics_header">COM QUE FREQUÊNCIA CADA TEMA APARECE</string>
+    <string name="mix_topics_hint">Para o estudo misto e a sessão de aprendizagem antes de um app.</string>
+    <string name="mix_level_off">Desligado</string>
+    <string name="mix_level_less">Menos</string>
+    <string name="mix_level_normal">Normal</string>
+    <string name="mix_level_more">Mais</string>
+    <string name="mix_level_lots">Muito</string>
+    <string name="mix_share">%1$d%%</string>
+    <string name="mix_share_cd">%1$s: %2$s, %3$d por cento das perguntas</string>
+    <string name="mix_less_of">Menos %1$s</string>
+    <string name="mix_more_of">Mais %1$s</string>
+    <string name="mix_no_cards">Ainda sem cartões</string>
+    <string name="mix_last_topic">Pelo menos um tema precisa ficar ligado.</string>
+
+    <string name="mix_apps_title">Apps bloqueados e tempo</string>
+    <string name="mix_apps_sub">%1$s · %2$s · %3$s por dia no total</string>
+    <plurals name="mix_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="many">%d apps</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="mix_sites">
+        <item quantity="one">%d site</item>
+        <item quantity="many">%d sites</item>
+        <item quantity="other">%d sites</item>
+    </plurals>
+</resources>

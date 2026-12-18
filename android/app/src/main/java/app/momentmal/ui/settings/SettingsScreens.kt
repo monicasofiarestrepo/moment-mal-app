@@ -172,11 +172,18 @@ fun SettingsScreen(
             )
             NavRow(
                 stringResource(R.string.settings_pause_title),
-                snap?.let { if (it.pausedToday) stringResource(R.string.settings_pause_sub_today) else stringResource(R.string.settings_pause_sub_left, it.pausesLeft, BlockerPrefs.PAUSES_PER_MONTH) } ?: "",
+                snap?.let {
+                    when {
+                        it.onVacation -> stringResource(R.string.vacation_sub_active, formatDay(it.vacationEnd!!))
+                        it.pausedToday -> stringResource(R.string.settings_pause_sub_today)
+                        it.vacationPlanned -> stringResource(R.string.vacation_sub_planned, formatDay(it.vacationStart!!))
+                        else -> stringResource(R.string.settings_pause_sub_left, it.pausesLeft, BlockerPrefs.PAUSES_PER_MONTH)
+                    }
+                } ?: "",
                 onPause,
             )
             Text(
-                stringResource(R.string.settings_skips_left, "${snap?.skipsLeft ?: "–"}", BlockerPrefs.SKIPS_PER_DAY),
+                stringResource(R.string.settings_skips_left, "${snap?.skipsLeft ?: "–"}", snap?.skipsPerDay ?: BlockerPrefs.SKIPS_PER_DAY),
                 style = MaterialTheme.typography.bodySmall, color = MM.Muted, modifier = Modifier.padding(start = 4.dp),
             )
 
@@ -217,6 +224,7 @@ fun SetupSteps(showAdmin: Boolean) {
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifAsked = true }
     val admin = onResumeValue { Strict.isAdminActive(ctx) }
     val scope = rememberCoroutineScope()
+    StepGroup(stringResource(R.string.settings_steps_required))
     Step(
         n = 1, done = a11y, title = stringResource(R.string.settings_step1_title),
         text = stringResource(R.string.settings_step1_text),
@@ -232,8 +240,9 @@ fun SetupSteps(showAdmin: Boolean) {
         text = stringResource(R.string.settings_step2_text),
         action = stringResource(R.string.settings_step2_action),
     ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } }
+    StepGroup(stringResource(R.string.settings_steps_optional))
     Step(
-        n = 3, done = notif, title = stringResource(R.string.settings_step3_title),
+        n = 3, done = notif, optional = true, title = stringResource(R.string.settings_step3_title),
         text = stringResource(R.string.settings_step3_text),
         action = if (notifAsked && !notif) stringResource(R.string.settings_step3_action_settings) else stringResource(R.string.settings_allow),
     ) {
@@ -244,14 +253,14 @@ fun SetupSteps(showAdmin: Boolean) {
         }
     }
     Step(
-        n = 4, done = battery, title = stringResource(R.string.settings_step4_title),
+        n = 4, done = battery, optional = true, title = stringResource(R.string.settings_step4_title),
         text = stringResource(R.string.settings_step4_text),
         action = stringResource(R.string.settings_allow),
     ) {
         ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")))
     }
     if (showAdmin) Step(
-        n = 5, done = admin, title = stringResource(R.string.settings_step5_title),
+        n = 5, done = admin, optional = true, title = stringResource(R.string.settings_step5_title),
         text = stringResource(R.string.settings_step5_text, StrictRules.CONFIRM_QUESTIONS),
         action = stringResource(R.string.settings_step5_action),
     ) { scope.launch { Strict.allowSettingsBriefly(ctx); ctx.startActivity(Strict.requestAdminIntent(ctx)) } }
@@ -331,7 +340,12 @@ private fun Section(text: String) {
 }
 
 @Composable
-internal fun Step(n: Int, done: Boolean, title: String, text: String, action: String, onAction: () -> Unit) {
+internal fun StepGroup(text: String) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = MM.Muted, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+}
+
+@Composable
+internal fun Step(n: Int, done: Boolean, title: String, text: String, action: String, optional: Boolean = false, onAction: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -350,7 +364,11 @@ internal fun Step(n: Int, done: Boolean, title: String, text: String, action: St
                 else Text("$n", style = MaterialTheme.typography.labelLarge, color = MM.Muted)
             }
             Spacer(Modifier.width(12.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, color = if (done) MM.Muted else MM.Text)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = if (done) MM.Muted else MM.Text, modifier = Modifier.weight(1f, fill = false))
+            if (optional && !done) Text(
+                stringResource(R.string.settings_optional), style = MaterialTheme.typography.labelSmall, color = MM.Muted,
+                modifier = Modifier.padding(start = 8.dp).clip(CircleShape).background(MM.SurfaceHigh).padding(horizontal = 8.dp, vertical = 3.dp),
+            )
         }
         if (!done) {
             Text(text, style = MaterialTheme.typography.bodyMedium, color = MM.Muted)

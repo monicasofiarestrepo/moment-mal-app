@@ -12,21 +12,20 @@
     <string name="onb_settings_row_title">Ersteinrichtung wiederholen</string>
     <string name="onb_settings_row_sub">Berechtigungen, Apps, Zeiten und Themen neu</string>
 
-    <string name="onb_welcome_title">Willkommen bei Moment mal</string>
-    <string name="onb_welcome_text">Ein kurzes Quiz vor den Apps, die dir Zeit rauben. Lernen statt scrollen.</string>
+    <string name="onb_welcome_title">Willkommen bei Flashpause</string>
+    <string name="onb_welcome_text">Vor den Apps, die dir Zeit klauen, ein kurzer Moment zum Lernen. Ein paar Karten, dann darfst du scrollen.</string>
     <string name="onb_welcome_point1_title">Eine Pause, keine Mauer</string>
-    <string name="onb_welcome_point1_text">Du kommst immer rein, nur mit kurzer Pause.</string>
+    <string name="onb_welcome_point1_text">Du kommst immer rein. Vorher nur ein paar Karten.</string>
     <string name="onb_welcome_point2_title">Lernen in kleinen Häppchen</string>
-    <string name="onb_welcome_point2_text">Was dir schwerfällt, kommt öfter wieder.</string>
+    <string name="onb_welcome_point2_text">Jede Pause ist ein Tropfen Wissen. Was dir schwerfällt, kommt öfter.</string>
     <string name="onb_welcome_point3_title">Du machst die Regeln</string>
-    <string name="onb_welcome_point3_text">Apps, Fragen, Zeiten: du entscheidest.</string>
-    <string name="onb_welcome_skip_hint">Alles lässt sich später ändern.</string>
+    <string name="onb_welcome_point3_text">Du wählst Apps, Fragen und Zeiten. Und änderst es, wann du willst.</string>
 
-    <string name="onb_perm_title">Lass Moment mal arbeiten</string>
-    <string name="onb_perm_intro">Moment mal braucht ein paar Android-Berechtigungen. Jeder Knopf führt dich zur richtigen Seite.</string>
+    <string name="onb_perm_title">Wie willst du Flashpause nutzen?</string>
+    <string name="onb_perm_intro">Du kannst das jederzeit ändern.</string>
     <string name="onb_perm_ready">Der Schutz ist aktiv.</string>
-    <string name="onb_perm_needed">Ohne Bedienungshilfe wird nichts blockiert.</string>
-    <string name="onb_perm_usage_title">Nutzungszugriff (optional)</string>
+    <string name="onb_perm_needed">Zum Blockieren brauchst du nur die ersten 2 Schritte. Der Rest ist optional.</string>
+    <string name="onb_perm_usage_title">Nutzungszugriff</string>
     <string name="onb_perm_usage_text">Nur für die Statistik: vergleicht mit deiner Bildschirmzeit vorher. Zum Blockieren nicht nötig.</string>
     <string name="onb_perm_usage_action">Nutzungszugriff öffnen</string>
     <string name="onb_perm_later">Auch unter Einstellungen → Schutz einrichten.</string>
@@ -38,8 +37,8 @@
     <string name="onb_apps_web_off">Nur die Apps. Websites kannst du unten hinzufügen.</string>
     <string name="onb_apps_strict_note">Strenger Modus: Freigeben kostet %1$d Fragen und gilt ab morgen.</string>
 
-    <string name="onb_free_title">Freie Zeit nach dem Quiz</string>
-    <string name="onb_free_intro">Nach dem Quiz bleibt die App eine Weile offen, dann fragt sie wieder.</string>
+    <string name="onb_free_title">Freie Zeit nach der Lerneinheit</string>
+    <string name="onb_free_intro">Nach der Lerneinheit bleibt die App eine Weile offen, dann fragt sie wieder.</string>
     <string name="onb_free_per_question">Du nutzt „Minuten pro Frage“ (%1$d Min. pro Antwort). Diese Zeiten gelten nur, wenn du das im nächsten Schritt ausschaltest.</string>
     <string name="onb_free_all_header">FÜR ALLES GLEICH</string>
     <string name="onb_free_all_value">%1$s frei</string>
@@ -49,7 +48,7 @@
     <string name="onb_free_each_hint">Tippe auf eine Zeit, um sie nur für diese App zu ändern.</string>
     <string name="onb_free_none">Noch nichts blockiert. Geh einen Schritt zurück und wähle Apps.</string>
 
-    <string name="onb_session_title">So funktioniert das Quiz</string>
+    <string name="onb_session_title">So funktioniert die Lerneinheit</string>
     <string name="onb_session_intro">Wie viele Fragen eine App kostet. Mehr, wenn du über deiner Tageszeit bist.</string>
     <string name="onb_session_unlock_header">BEIM ÖFFNEN EINER GESPERRTEN APP</string>
     <string name="onb_session_unlock_hint">Eine kurze Runde. Oder Minuten pro Antwort verdienen.</string>
@@ -64,9 +63,23 @@
     <string name="onb_learn_retire_default">„Nie“ passt: Karten, die du kannst, kommen eh immer seltener.</string>
 
     <string name="onb_done_title">Alles bereit</string>
-    <string name="onb_done_intro">Das ist ab jetzt dein Deal:</string>
+    <string name="onb_done_intro">Das sind ab jetzt deine Regeln:</string>
     <string name="onb_done_blocking">Blockiert: %1$s und %2$s.</string>
     <string name="onb_done_later">Du kannst alles in den Einstellungen ändern.</string>
     <string name="onb_language">Sprache ändern</string>
     <string name="onb_language_system">Sprache des Handys</string>
+    <string name="onb_chip_apps">Apps</string>
+    <string name="onb_chip_questions">Fragen</string>
+    <string name="onb_chip_time">Zeit</string>
+    <string name="onb_scene">Szene %1$d von %2$d</string>
+    <string name="onb_scene_prev">Vorherige Szene</string>
+    <string name="onb_scene_next">Nächste Szene</string>
+    <string name="onb_mode_block_title">Apps blockieren und lernen</string>
+    <string name="onb_mode_recommended">Empfohlen</string>
+    <string name="onb_mode_block_text">Die Apps, die du wählst, fragen vor dem Öffnen ein paar Karten ab. Das hilft wirklich, weniger zu scrollen und das Handy wegzulegen.</string>
+    <string name="onb_mode_study_title">Nur Karteikarten</string>
+    <string name="onb_mode_study_text">Lerne, wann du willst. Nichts wird blockiert, keine Berechtigungen nötig.</string>
+    <string name="onb_mode_study_note">So wird keine App blockiert. Willst du weniger Social Media oder weniger Handy, schalte das Blockieren ein: Einstellungen → Schutz einrichten. Das sind 2 Schritte.</string>
+    <string name="onb_mode_study_still_on">Der Schutz ist noch an und blockiert weiter. Zum Ausschalten Flashpause in den Bedienungshilfen deaktivieren.</string>
+    <string name="onb_done_study_intro">Lerne auf dem Startbildschirm, wann du willst.</string>
 </resources>

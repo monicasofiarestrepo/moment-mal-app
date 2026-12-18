@@ -43,6 +43,7 @@ import app.momentmal.ui.settings.onResumeValue
 import app.momentmal.ui.settings.protectionReady
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -145,8 +146,9 @@ fun StartScreen(
     ) {
         val ctx = LocalContext.current
         val protectedNow = onResumeValue { protectionReady(ctx) }
+        val studyOnly by app.momentmal.onboarding.Onboarding.studyOnly(ctx).collectAsState(initial = false)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("MOMENT MAL", style = MaterialTheme.typography.labelSmall.copy(brush = MM.gradient, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
+            Text("FLASHPAUSE", style = MaterialTheme.typography.labelSmall.copy(brush = MM.gradient, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
             IconButton(onClick = onStats) { Icon(Icons.Rounded.BarChart, stringResource(R.string.main_stats), tint = MM.Muted) }
             IconButton(onClick = onSettings) { Icon(Icons.Rounded.Tune, stringResource(R.string.main_settings), tint = MM.Muted) }
         }
@@ -156,7 +158,35 @@ fun StartScreen(
             style = MaterialTheme.typography.bodyLarge, color = MM.Muted,
         )
 
-        if (!protectedNow) {
+        val vacation by ctx.container.blockerPrefs.snapshot.collectAsState(initial = null)
+        vacation?.takeIf { it.onVacation }?.let { v ->
+            Text(
+                stringResource(R.string.main_vacation, app.momentmal.ui.settings.formatDay(v.vacationEnd!!)),
+                style = MaterialTheme.typography.bodyMedium, color = MM.Text,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MM.Sage.copy(alpha = 0.10f))
+                    .border(1.dp, MM.Sage.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                    .padding(16.dp),
+            )
+        }
+        if (!protectedNow && studyOnly) {
+            // flashcards only: a friendly door to blocking, not a warning
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MM.Surface)
+                    .border(1.dp, MM.Border, RoundedCornerShape(16.dp))
+                    .clickable(onClick = onSettings)
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.main_study_only), style = MaterialTheme.typography.bodyMedium, color = MM.Muted, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.main_study_only_action), style = MaterialTheme.typography.labelLarge, color = MM.Sage)
+            }
+        } else if (!protectedNow) {
             Row(
                 Modifier
                     .fillMaxWidth()

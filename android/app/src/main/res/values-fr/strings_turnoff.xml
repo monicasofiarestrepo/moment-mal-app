@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="turnoff_uninstall_title">Tu pars déjà ?</string>
+    <string name="turnoff_uninstall_text">Si tu as besoin d’une pause, désactive Flashpause juste pour aujourd’hui. Il revient demain et tu gardes tout.</string>
+    <string name="turnoff_strict_title">Désactiver le mode strict ?</string>
+    <string name="turnoff_strict_text">Si aujourd’hui c’est trop, désactive plutôt Flashpause pour la journée. Demain, tout redevient comme avant.</string>
+    <string name="turnoff_sure_title">Tu confirmes ?</string>
+    <string name="turnoff_sure_uninstall">La désinstallation supprime tes réponses, ta série et tes propres cartes, sauf si tu as une sauvegarde (Paramètres → Sauvegarde).</string>
+    <string name="turnoff_sure_strict">Sans le mode strict, débloquer des apps et désinstaller ne demandent plus rien.</string>
+    <string name="turnoff_today">Désactiver pour aujourd’hui</string>
+    <string name="turnoff_go_on">Non, je veux continuer</string>
+    <string name="turnoff_yes_uninstall">Oui, désinstaller</string>
+    <string name="turnoff_yes_strict">Oui, désactiver le mode strict</string>
+    <string name="turnoff_cancel">Annuler</string>
+</resources>

@@ -46,7 +46,7 @@ data class Backup(
     val userTopics: List<UserTopicEntity> = emptyList(),
 )
 
-/** Export / import all progress as one JSON file; weekly automatic copy in Download/MomentMal. */
+/** Export / import all progress as one JSON file; weekly automatic copy in Download/Flashpause. */
 class BackupManager(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
     private val c get() = context.container
@@ -91,7 +91,7 @@ class BackupManager(private val context: Context) {
         context.getString(R.string.main_backup_restored, b.cardStates.size, b.reviews.size)
     }
 
-    /** Weekly automatic backup to Download/MomentMal/, keeping the newest [keep]. */
+    /** Weekly automatic backup to Download/Flashpause/, keeping the newest [keep]. */
     suspend fun autoBackup(keep: Int = 4): Unit = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
         val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
@@ -119,7 +119,7 @@ class BackupManager(private val context: Context) {
     }
 
     companion object {
-        const val FOLDER = "MomentMal"
+        const val FOLDER = "Flashpause"
         fun fileName() = "moment-mal-backup-${LocalDate.now()}.json"
     }
 }

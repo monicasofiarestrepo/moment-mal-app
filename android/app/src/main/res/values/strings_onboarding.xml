@@ -12,21 +12,20 @@
     <string name="onb_settings_row_title">Repeat the initial setup</string>
     <string name="onb_settings_row_sub">Permissions, apps, times and topics again</string>
 
-    <string name="onb_welcome_title">Welcome to Moment mal</string>
-    <string name="onb_welcome_text">A short quiz before the apps that eat your time. Learn something instead of scrolling.</string>
+    <string name="onb_welcome_title">Welcome to Flashpause</string>
+    <string name="onb_welcome_text">Before the apps that eat your time, a quick moment to learn something. A few cards, then scroll away.</string>
     <string name="onb_welcome_point1_title">A pause, not a wall</string>
-    <string name="onb_welcome_point1_text">You can always get in, just after a short pause.</string>
+    <string name="onb_welcome_point1_text">You can always get in. Just answer a few cards first.</string>
     <string name="onb_welcome_point2_title">Learning in small bites</string>
-    <string name="onb_welcome_point2_text">What you find hard comes back more often.</string>
+    <string name="onb_welcome_point2_text">Every pause is a little drop of learning. What you find hard comes back more often.</string>
     <string name="onb_welcome_point3_title">You set the rules</string>
-    <string name="onb_welcome_point3_text">Apps, questions, times: your call.</string>
-    <string name="onb_welcome_skip_hint">You can change everything later.</string>
+    <string name="onb_welcome_point3_text">You pick the apps, the questions and the times. Change it whenever you like.</string>
 
-    <string name="onb_perm_title">Let Moment mal do its job</string>
-    <string name="onb_perm_intro">Moment mal needs a few Android permissions. Each button takes you to the right page.</string>
+    <string name="onb_perm_title">How do you want to use Flashpause?</string>
+    <string name="onb_perm_intro">You can change this any time.</string>
     <string name="onb_perm_ready">Protection is on.</string>
-    <string name="onb_perm_needed">Without accessibility, nothing gets blocked.</string>
-    <string name="onb_perm_usage_title">Usage access (optional)</string>
+    <string name="onb_perm_needed">To block apps, only the first 2 steps are needed. The rest is optional.</string>
+    <string name="onb_perm_usage_title">Usage access</string>
     <string name="onb_perm_usage_text">Only for your stats: compares with your screen time before. Not needed for blocking.</string>
     <string name="onb_perm_usage_action">Open usage access</string>
     <string name="onb_perm_later">Also in Settings → Set up protection.</string>
@@ -38,8 +37,8 @@
     <string name="onb_apps_web_off">Only the apps. You can add websites below.</string>
     <string name="onb_apps_strict_note">Strict mode: unblocking costs %1$d questions and applies from tomorrow.</string>
 
-    <string name="onb_free_title">Free time after the quiz</string>
-    <string name="onb_free_intro">After the quiz the app stays open for a while, then it asks again.</string>
+    <string name="onb_free_title">Free time after the session</string>
+    <string name="onb_free_intro">After the learning session the app stays open for a while, then it asks again.</string>
     <string name="onb_free_per_question">You use “minutes per question” (%1$d min per answer). These times only count if you turn it off in the next step.</string>
     <string name="onb_free_all_header">THE SAME FOR EVERYTHING</string>
     <string name="onb_free_all_value">%1$s free</string>
@@ -49,7 +48,7 @@
     <string name="onb_free_each_hint">Tap a time to change it for that app only.</string>
     <string name="onb_free_none">Nothing blocked yet. Go back a step to pick apps.</string>
 
-    <string name="onb_session_title">How the quiz works</string>
+    <string name="onb_session_title">How the learning session works</string>
     <string name="onb_session_intro">How many questions an app costs. More once you go over your daily time.</string>
     <string name="onb_session_unlock_header">WHEN YOU OPEN A BLOCKED APP</string>
     <string name="onb_session_unlock_hint">A short round. Or earn minutes per answer.</string>
@@ -64,9 +63,23 @@
     <string name="onb_learn_retire_default">“Never” is fine: cards you know come up less and less.</string>
 
     <string name="onb_done_title">You’re all set</string>
-    <string name="onb_done_intro">This is your deal from now on:</string>
+    <string name="onb_done_intro">These are your rules from now on:</string>
     <string name="onb_done_blocking">Blocked: %1$s and %2$s.</string>
     <string name="onb_done_later">You can change it all in Settings.</string>
     <string name="onb_language">Change language</string>
     <string name="onb_language_system">Phone language</string>
+    <string name="onb_chip_apps">Apps</string>
+    <string name="onb_chip_questions">Questions</string>
+    <string name="onb_chip_time">Time</string>
+    <string name="onb_scene">Scene %1$d of %2$d</string>
+    <string name="onb_scene_prev">Previous scene</string>
+    <string name="onb_scene_next">Next scene</string>
+    <string name="onb_mode_block_title">Block apps and learn</string>
+    <string name="onb_mode_recommended">Recommended</string>
+    <string name="onb_mode_block_text">The apps you pick ask for a few cards before they open. This is what really helps you scroll less and put the phone down.</string>
+    <string name="onb_mode_study_title">Just flashcards</string>
+    <string name="onb_mode_study_text">Study whenever you like. Nothing gets blocked, no permissions needed.</string>
+    <string name="onb_mode_study_note">This way no app gets blocked. If you want to quit social media or use your phone less, turn on blocking: Settings → Set up protection. It takes 2 steps.</string>
+    <string name="onb_mode_study_still_on">Protection is still on and keeps blocking. To stop it, turn Flashpause off in Accessibility.</string>
+    <string name="onb_done_study_intro">Study from the home screen whenever you like.</string>
 </resources>

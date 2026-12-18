@@ -10,7 +10,7 @@
     <string name="cardinfo_type">Tipo</string>
     <string name="cardinfo_type_own">Tarjeta propia</string>
     <string name="cardinfo_shown_as">Se muestra como</string>
-    <string name="cardinfo_as_quiz">Quiz (opción múltiple)</string>
+    <string name="cardinfo_as_quiz">Opción múltiple</string>
     <string name="cardinfo_as_card">Tarjeta</string>
     <string name="cardinfo_tags">Etiquetas</string>
     <string name="cardinfo_difficulty">Dificultad</string>
@@ -18,7 +18,7 @@
     <string name="cardinfo_level">Nivel</string>
     <string name="cardinfo_reviews">Veces respondida</string>
     <string name="cardinfo_lapses">Veces olvidada</string>
-    <string name="cardinfo_correct_quiz">Aciertos como quiz</string>
+    <string name="cardinfo_correct_quiz">Aciertos en opción múltiple</string>
     <string name="cardinfo_correct_card">Aciertos como tarjeta</string>
     <string name="cardinfo_of_retire">%1$d de %2$d (luego se retira)</string>
     <string name="cardinfo_stability">Estabilidad en memoria</string>
@@ -31,11 +31,11 @@
     <string name="progress_header">AVANCE</string>
     <string name="progress_learned">%1$d de %2$d tarjetas consolidadas o dominadas</string>
     <string name="progress_retire_header">RETIRAR TARJETAS</string>
-    <string name="progress_retire_hint">Tras tantos aciertos, la tarjeta deja de salir de esa forma; retirada de ambas, ya no sale. Si un reto se queda sin tarjetas, vuelven las retiradas y silenciadas.</string>
-    <string name="progress_retire_quiz">Como quiz</string>
+    <string name="progress_retire_hint">Tras tantos aciertos, la tarjeta deja de salir de esa forma; retirada de ambas, ya no sale. Si una sesión se queda sin tarjetas, vuelven las retiradas y silenciadas.</string>
+    <string name="progress_retire_quiz">En opción múltiple</string>
     <string name="progress_retire_card">Como tarjeta</string>
     <string name="progress_retire_never">Nunca: sigue apareciendo</string>
-    <string name="progress_retired_counts">Retiradas: %1$d del todo · %2$d solo como quiz · %3$d solo como tarjeta</string>
+    <string name="progress_retired_counts">Retiradas: %1$d del todo · %2$d solo en opción múltiple · %3$d solo como tarjeta</string>
     <string name="progress_less">Menos</string>
     <string name="progress_more">Más</string>
     <string name="progress_muted_title">Tarjetas silenciadas (%1$d)</string>

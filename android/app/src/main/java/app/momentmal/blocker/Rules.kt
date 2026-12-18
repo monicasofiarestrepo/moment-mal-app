@@ -34,7 +34,7 @@ object LimitRules {
     fun formatDuration(ms: Long): String {
         val min = ms / 60_000
         val h = min / 60
-        return if (h > 0) "$h h ${min % 60} min" else "$min min"
+        return if (h > 0 && min % 60 == 0L) "$h h" else if (h > 0) "$h h ${min % 60} min" else "$min min"
     }
 }
 

@@ -7,7 +7,7 @@
     <string name="challenge_intro">Moment mal. Erst %1$d Fragen, dann %2$s.</string>
     <string name="challenge_intro_rest">Moment mal. Noch %1$d Fragen, dann %2$s.</string>
     <string name="challenge_over_limit">Du bist heute %1$s über deinem Limit.</string>
-    <string name="challenge_skip_quiz">Quiz überspringen · %1$d übrig</string>
+    <string name="challenge_skip_quiz">Lerneinheit überspringen · %1$d übrig</string>
     <string name="challenge_confirmed">Bestätigt.</string>
     <string name="challenge_done">Geschafft.</string>
     <string name="challenge_change_now">Die Änderung gilt ab sofort.</string>
@@ -30,7 +30,7 @@
     <string name="challenge_note_title">Du wolltest:</string>
     <string name="challenge_admin_explanation">Zum Deinstallieren musst du das erst hier ausschalten.</string>
     <string name="challenge_protection_channel">Schutz</string>
-    <string name="challenge_protection_off_title">Moment mal ist aus</string>
+    <string name="challenge_protection_off_title">Flashpause ist aus</string>
     <string name="challenge_protection_off_text">Bedienungshilfe aus – Instagram &amp; Co. sind frei.</string>
     <string name="study_all_done">Alles wiederholt.</string>
     <string name="study_nothing_due">Für jetzt ist nichts mehr fällig.</string>
@@ -40,7 +40,7 @@
     <string name="study_answered">%1$d beantwortet</string>
     <string name="study_chip_new">NEU</string>
     <string name="study_chip_again">NOCHMAL</string>
-    <string name="study_chip_quiz">QUIZ</string>
+    <string name="study_chip_quiz">MULTIPLE CHOICE</string>
     <string name="study_read_aloud">Vorlesen</string>
     <string name="study_choose_answer">Wähle eine Antwort</string>
     <string name="study_next">Weiter</string>

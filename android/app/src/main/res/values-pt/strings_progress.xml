@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cardmenu_mute">Silenciar</string>
+    <string name="cardmenu_mute_sub">Não mostrar mais este cartão</string>
+    <string name="cardmenu_info">Info</string>
+    <string name="cardmenu_muted_toast">Cartão silenciado. Traga de volta em Estudo misto → Progresso.</string>
+    <string name="cardinfo_title">Info do cartão</string>
+    <string name="cardinfo_close">Fechar</string>
+    <string name="cardinfo_topic">Tema</string>
+    <string name="cardinfo_type">Tipo</string>
+    <string name="cardinfo_type_own">Seu próprio cartão</string>
+    <string name="cardinfo_shown_as">Mostrado como</string>
+    <string name="cardinfo_as_quiz">Múltipla escolha</string>
+    <string name="cardinfo_as_card">Cartão</string>
+    <string name="cardinfo_tags">Tags</string>
+    <string name="cardinfo_difficulty">Dificuldade</string>
+    <string name="cardinfo_difficulty_value">%1$d de 3</string>
+    <string name="cardinfo_level">Nível</string>
+    <string name="cardinfo_reviews">Vezes respondido</string>
+    <string name="cardinfo_lapses">Vezes esquecido</string>
+    <string name="cardinfo_correct_quiz">Acertos em múltipla escolha</string>
+    <string name="cardinfo_correct_card">Acertos como cartão</string>
+    <string name="cardinfo_of_retire">%1$d de %2$d (depois é aposentado)</string>
+    <string name="cardinfo_stability">Estabilidade na memória</string>
+    <string name="cardinfo_days">%1$d dias</string>
+    <string name="cardinfo_next">Próxima revisão</string>
+    <string name="cardinfo_last">Última revisão</string>
+    <string name="cardinfo_first">Visto pela primeira vez</string>
+    <string name="cardinfo_never">Nunca</string>
+    <string name="cardinfo_id">ID</string>
+    <string name="progress_header">PROGRESSO</string>
+    <string name="progress_learned">%1$d de %2$d cartões consolidados ou dominados</string>
+    <string name="progress_retire_header">APOSENTAR CARTÕES</string>
+    <string name="progress_retire_hint">Depois de tantos acertos, um cartão para de aparecer nesse formato; aposentado nos dois, ele para de vez. Se uma sessão ficar sem cartões, os aposentados e silenciados voltam.</string>
+    <string name="progress_retire_quiz">Em múltipla escolha</string>
+    <string name="progress_retire_card">Como cartão</string>
+    <string name="progress_retire_never">Nunca: continua aparecendo</string>
+    <string name="progress_retired_counts">Aposentados: %1$d de vez · %2$d só em múltipla escolha · %3$d só como cartão</string>
+    <string name="progress_less">Menos</string>
+    <string name="progress_more">Mais</string>
+    <string name="progress_muted_title">Cartões silenciados (%1$d)</string>
+    <string name="progress_muted_sub">Toque para ver e trazer de volta</string>
+    <string name="progress_muted_empty">Mantenha um cartão pressionado durante o estudo para silenciá-lo</string>
+    <string name="progress_unmute">Trazer de volta</string>
+    <string name="progress_my_cards">Meus cartões</string>
+    <string name="progress_my_cards_sub">Escreva, importe do Anki, exporte ou sincronize</string>
+    <plurals name="progress_retire_after">
+        <item quantity="one">depois de %d acerto</item>
+        <item quantity="many">depois de %d acertos</item>
+        <item quantity="other">depois de %d acertos</item>
+    </plurals>
+</resources>

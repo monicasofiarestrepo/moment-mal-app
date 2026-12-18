@@ -5,13 +5,23 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import app.momentmal.container
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 private val Context.onboardingStore by preferencesDataStore("onboarding")
 
 /** The "onboarding_done" flag and the first-run decision. */
 object Onboarding {
     private val DONE = booleanPreferencesKey("onboarding_done")
+    private val STUDY_ONLY = booleanPreferencesKey("study_only")
+
+    /** "Flashcards only": no blocking wanted, so no nagging about protection being off. Blocking itself still follows the accessibility service. */
+    fun studyOnly(context: Context): Flow<Boolean> = context.onboardingStore.data.map { it[STUDY_ONLY] ?: false }
+    suspend fun isStudyOnly(context: Context): Boolean = studyOnly(context).first()
+    suspend fun setStudyOnly(context: Context, on: Boolean) {
+        context.onboardingStore.edit { it[STUDY_ONLY] = on }
+    }
 
     suspend fun flag(context: Context): Boolean? = context.onboardingStore.data.first()[DONE]
 

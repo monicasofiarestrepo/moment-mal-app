@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="topics_pitch_title">Crie seus próprios cartões</string>
+    <string name="topics_pitch_text">Aprenda o que importa para você. Cada tema é um baralho e aparece nas suas sessões de aprendizagem.</string>
+    <string name="topics_pitch_cta">Começar a criar</string>
+    <string name="topics_start_summary">%1$s · %2$s</string>
+    <string name="topics_manage">Gerenciar</string>
+    <string name="topics_header">SEUS TEMAS</string>
+    <string name="topics_new">Novo tema</string>
+    <string name="topics_new_inline">+ Novo tema</string>
+    <string name="topics_new_title">Novo tema</string>
+    <string name="topics_edit_title">Editar tema</string>
+    <string name="topics_name">Nome</string>
+    <string name="topics_name_hint">ex.: História da arte</string>
+    <string name="topics_emoji">Emoji (opcional)</string>
+    <string name="topics_create">Criar</string>
+    <string name="topics_save">Salvar</string>
+    <string name="topics_edit">Editar tema</string>
+    <string name="topics_delete">Excluir tema</string>
+    <string name="topics_delete_title">Excluir “%1$s”?</string>
+    <string name="topics_delete_text">Ele tem %1$s. O que fazer com eles?</string>
+    <string name="topics_delete_empty">Este tema não tem cartões.</string>
+    <string name="topics_move_to">Mover os cartões para “%1$s”</string>
+    <string name="topics_delete_cards">Excluir os cartões também</string>
+    <string name="topics_deleted">Tema excluído</string>
+    <string name="topics_saved">Tema salvo</string>
+    <string name="topics_study">Estudar este tema</string>
+    <string name="topics_topic">Tema</string>
+    <string name="topics_cards_due">%1$s · %2$d para revisar</string>
+    <string name="topics_cd_card">%1$s, %2$s. Abrir</string>
+    <string name="topics_empty_title">Seus cartões, seus temas</string>
+    <string name="topics_empty_text">Crie um tema, como “Química”, e escreva seu primeiro cartão: a pergunta na frente, a resposta no verso. Ou importe um baralho do Anki.</string>
+    <string name="topics_empty_topic">Ainda não há cartões neste tema. Escreva o primeiro.</string>
+    <string name="topics_anki_target">Importar para</string>
+    <string name="topics_anki_new">Novo tema “%1$s”</string>
+    <plurals name="topics_n_topics">
+        <item quantity="one">%d tema</item>
+        <item quantity="many">%d temas</item>
+        <item quantity="other">%d temas</item>
+    </plurals>
+    <plurals name="topics_n_cards">
+        <item quantity="one">%d cartão</item>
+        <item quantity="many">%d cartões</item>
+        <item quantity="other">%d cartões</item>
+    </plurals>
+</resources>

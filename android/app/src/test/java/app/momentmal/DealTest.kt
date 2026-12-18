@@ -51,6 +51,6 @@ class DealTest {
 
     @Test fun minutesPerQuestionSummary() {
         val s = BlockerSnapshot(baseQuestions = 10, perQuestion = true, minutesPerQuestion = 5)
-        assertEquals("Each answer earns 5 min of use (up to 3 h 0 min).", dealText(Deal.of(s), en).lines.first())
+        assertEquals("Each answer earns 5 min of use (up to 3 h).", dealText(Deal.of(s), en).lines.first())
     }
 }

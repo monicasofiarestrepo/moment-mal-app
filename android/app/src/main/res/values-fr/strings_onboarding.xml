@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onb_progress">Étape %1$d sur %2$d</string>
+    <string name="onb_skip">Passer</string>
+    <string name="onb_close">Fermer la configuration</string>
+    <string name="onb_back">Retour</string>
+    <string name="onb_next">Suivant</string>
+    <string name="onb_start">C’est parti</string>
+    <string name="onb_finish">Terminé</string>
+
+    <string name="onb_settings_row_title">Refaire la configuration initiale</string>
+    <string name="onb_settings_row_sub">Autorisations, apps, temps et thèmes</string>
+
+    <string name="onb_welcome_title">Bienvenue sur Flashpause</string>
+    <string name="onb_welcome_text">Avant les apps qui te prennent ton temps, un petit moment pour apprendre quelque chose. Quelques cartes, et tu peux scroller.</string>
+    <string name="onb_welcome_point1_title">Une pause, pas un mur</string>
+    <string name="onb_welcome_point1_text">Tu peux toujours entrer. Réponds juste à quelques cartes d’abord.</string>
+    <string name="onb_welcome_point2_title">Apprendre à petites doses</string>
+    <string name="onb_welcome_point2_text">Chaque pause est une petite goutte d’apprentissage. Ce qui te paraît difficile revient plus souvent.</string>
+    <string name="onb_welcome_point3_title">C’est toi qui fixes les règles</string>
+    <string name="onb_welcome_point3_text">Tu choisis les apps, les questions et les horaires. Tu peux changer quand tu veux.</string>
+
+    <string name="onb_perm_title">Comment veux-tu utiliser Flashpause ?</string>
+    <string name="onb_perm_intro">Tu peux changer ça à tout moment.</string>
+    <string name="onb_perm_ready">La protection est activée.</string>
+    <string name="onb_perm_needed">Pour bloquer des apps, seules les 2 premières étapes sont nécessaires. Le reste est facultatif.</string>
+    <string name="onb_perm_usage_title">Accès aux données d’utilisation</string>
+    <string name="onb_perm_usage_text">Seulement pour tes statistiques : compare avec ton temps d’écran d’avant. Pas nécessaire pour le blocage.</string>
+    <string name="onb_perm_usage_action">Ouvrir l’accès aux données d’utilisation</string>
+    <string name="onb_perm_later">Aussi dans Paramètres → Configurer la protection.</string>
+
+    <string name="onb_apps_title">Qu’est-ce qui doit te faire faire une pause ?</string>
+    <string name="onb_apps_intro">Choisis les apps qui te prennent le plus de temps. Les plus populaires sont déjà cochées.</string>
+    <string name="onb_apps_web_title">Bloquer aussi leurs sites web</string>
+    <string name="onb_apps_web_on">Bloquer Instagram bloque aussi instagram.com, et ainsi de suite. Pas de raccourcis.</string>
+    <string name="onb_apps_web_off">Seulement les apps. Tu peux ajouter des sites plus bas.</string>
+    <string name="onb_apps_strict_note">Mode strict : débloquer coûte %1$d questions et s’applique à partir de demain.</string>
+
+    <string name="onb_free_title">Temps libre après la session</string>
+    <string name="onb_free_intro">Après la session d’apprentissage, l’app reste ouverte un moment, puis elle redemande.</string>
+    <string name="onb_free_per_question">Tu utilises « minutes par question » (%1$d min par réponse). Ces durées ne comptent que si tu le désactives à l’étape suivante.</string>
+    <string name="onb_free_all_header">PAREIL POUR TOUT</string>
+    <string name="onb_free_all_value">%1$s de temps libre</string>
+    <string name="onb_free_all_apply">Appliquer à tout</string>
+    <string name="onb_free_all_applied">Fait : tout utilise cette durée</string>
+    <string name="onb_free_each_header">PAR APP OU SITE WEB</string>
+    <string name="onb_free_each_hint">Touche une durée pour la changer pour cette app seulement.</string>
+    <string name="onb_free_none">Rien n’est encore bloqué. Reviens une étape en arrière pour choisir des apps.</string>
+
+    <string name="onb_session_title">Comment marche la session d’apprentissage</string>
+    <string name="onb_session_intro">Combien de questions coûte une app. Plus quand tu dépasses ton temps quotidien.</string>
+    <string name="onb_session_unlock_header">QUAND TU OUVRES UNE APP BLOQUÉE</string>
+    <string name="onb_session_unlock_hint">Une petite série. Ou gagne des minutes à chaque réponse.</string>
+    <string name="onb_session_limits_header">TON TEMPS QUOTIDIEN</string>
+    <string name="onb_session_limits_hint">Combien de temps tu veux passer sur ces apps chaque jour.</string>
+    <string name="onb_session_over_header">QUAND TU LE DÉPASSES</string>
+    <string name="onb_session_over_hint">Ouvrir une app coûte alors plus de questions, et de plus en plus si tu continues.</string>
+    <string name="onb_session_strict_header">NIVEAU DE RIGUEUR</string>
+
+    <string name="onb_learn_title">Ce que tu vas apprendre</string>
+    <string name="onb_learn_intro">À quelle fréquence chaque thème revient, et quand retirer les cartes que tu connais.</string>
+    <string name="onb_learn_retire_default">« Jamais », c’est très bien : les cartes que tu connais reviennent de moins en moins.</string>
+
+    <string name="onb_done_title">Tout est prêt</string>
+    <string name="onb_done_intro">Voici tes règles à partir de maintenant :</string>
+    <string name="onb_done_blocking">Bloqués : %1$s et %2$s.</string>
+    <string name="onb_done_later">Tu peux tout changer dans les Paramètres.</string>
+    <string name="onb_language">Changer de langue</string>
+    <string name="onb_language_system">Langue du téléphone</string>
+    <string name="onb_chip_apps">Apps</string>
+    <string name="onb_chip_questions">Questions</string>
+    <string name="onb_chip_time">Temps</string>
+    <string name="onb_scene">Scène %1$d sur %2$d</string>
+    <string name="onb_scene_prev">Scène précédente</string>
+    <string name="onb_scene_next">Scène suivante</string>
+    <string name="onb_mode_block_title">Bloquer des apps et apprendre</string>
+    <string name="onb_mode_recommended">Recommandé</string>
+    <string name="onb_mode_block_text">Les apps que tu choisis te demandent quelques cartes avant de s’ouvrir. C’est ce qui t’aide vraiment à moins scroller et à poser ton téléphone.</string>
+    <string name="onb_mode_study_title">Juste les cartes</string>
+    <string name="onb_mode_study_text">Révise quand tu veux. Rien n’est bloqué, aucune autorisation nécessaire.</string>
+    <string name="onb_mode_study_note">Comme ça, aucune app n’est bloquée. Si tu veux arrêter les réseaux sociaux ou moins utiliser ton téléphone, active le blocage : Paramètres → Configurer la protection. Ça prend 2 étapes.</string>
+    <string name="onb_mode_study_still_on">La protection est toujours active et continue de bloquer. Pour l’arrêter, désactive Flashpause dans Accessibilité.</string>
+    <string name="onb_done_study_intro">Révise depuis l’écran d’accueil quand tu veux.</string>
+</resources>

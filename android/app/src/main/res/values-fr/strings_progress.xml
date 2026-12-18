@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cardmenu_mute">Masquer</string>
+    <string name="cardmenu_mute_sub">Ne plus montrer cette carte</string>
+    <string name="cardmenu_info">Infos</string>
+    <string name="cardmenu_muted_toast">Carte masquée. Tu peux la récupérer dans Révision mélangée → Progrès.</string>
+    <string name="cardinfo_title">Infos sur la carte</string>
+    <string name="cardinfo_close">Fermer</string>
+    <string name="cardinfo_topic">Thème</string>
+    <string name="cardinfo_type">Type</string>
+    <string name="cardinfo_type_own">Ta propre carte</string>
+    <string name="cardinfo_shown_as">Affichée en</string>
+    <string name="cardinfo_as_quiz">Choix multiple</string>
+    <string name="cardinfo_as_card">Carte recto-verso</string>
+    <string name="cardinfo_tags">Tags</string>
+    <string name="cardinfo_difficulty">Difficulté</string>
+    <string name="cardinfo_difficulty_value">%1$d sur 3</string>
+    <string name="cardinfo_level">Niveau</string>
+    <string name="cardinfo_reviews">Nombre de réponses</string>
+    <string name="cardinfo_lapses">Nombre d’oublis</string>
+    <string name="cardinfo_correct_quiz">Bonnes réponses en choix multiple</string>
+    <string name="cardinfo_correct_card">Bonnes réponses en recto-verso</string>
+    <string name="cardinfo_of_retire">%1$d sur %2$d (puis retirée)</string>
+    <string name="cardinfo_stability">Stabilité en mémoire</string>
+    <string name="cardinfo_days">%1$d jours</string>
+    <string name="cardinfo_next">Prochaine révision</string>
+    <string name="cardinfo_last">Dernière révision</string>
+    <string name="cardinfo_first">Vue pour la première fois</string>
+    <string name="cardinfo_never">Jamais</string>
+    <string name="cardinfo_id">ID</string>
+    <string name="progress_header">PROGRÈS</string>
+    <string name="progress_learned">%1$d cartes sur %2$d consolidées ou maîtrisées</string>
+    <string name="progress_retire_header">RETIRER DES CARTES</string>
+    <string name="progress_retire_hint">Après ce nombre de bonnes réponses, une carte n’apparaît plus sous cette forme ; retirée sous les deux formes, elle n’apparaît plus du tout. Si une session n’a plus de cartes, les cartes retirées et masquées reviennent.</string>
+    <string name="progress_retire_quiz">En choix multiple</string>
+    <string name="progress_retire_card">En recto-verso</string>
+    <string name="progress_retire_never">Jamais : continue d’apparaître</string>
+    <string name="progress_retired_counts">Retirées : %1$d complètement · %2$d seulement en choix multiple · %3$d seulement en recto-verso</string>
+    <string name="progress_less">Moins</string>
+    <string name="progress_more">Plus</string>
+    <string name="progress_muted_title">Cartes masquées (%1$d)</string>
+    <string name="progress_muted_sub">Touche pour les voir et les récupérer</string>
+    <string name="progress_muted_empty">Appuie longuement sur une carte pendant la révision pour la masquer</string>
+    <string name="progress_unmute">Récupérer</string>
+    <string name="progress_my_cards">Mes cartes</string>
+    <string name="progress_my_cards_sub">Écrire, importer depuis Anki, exporter ou synchroniser</string>
+    <plurals name="progress_retire_after">
+        <item quantity="one">après %d bonne réponse</item>
+        <item quantity="many">après %d bonnes réponses</item>
+        <item quantity="other">après %d bonnes réponses</item>
+    </plurals>
+</resources>

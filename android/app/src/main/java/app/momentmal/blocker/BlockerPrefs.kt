@@ -27,7 +27,12 @@ data class BlockerSnapshot(
     val domains: Set<String> = BlockerPrefs.DEFAULT_DOMAINS,
     /** Grace per key: package name, or "web:<domain>". */
     val graceUntil: Map<String, Long> = emptyMap(),
-    val skipsLeft: Int = BlockerPrefs.SKIPS_PER_DAY,
+    /** Skips used today, and how many a day are allowed (a time setting, 3 by default). */
+    val skipsUsed: Int = 0,
+    val skipsPerDay: Int = BlockerPrefs.SKIPS_PER_DAY,
+    /** The one vacation (ISO dates, both included): no sessions on those days. */
+    val vacationStart: String? = null,
+    val vacationEnd: String? = null,
     val appLimitMin: Int = BlockerPrefs.DEFAULT_APP_LIMIT,
     val totalLimitMin: Int = BlockerPrefs.DEFAULT_TOTAL_LIMIT,
     /** ISO date of the current pause, if any. Compared to the clock on every read, so it ends at midnight. */
@@ -67,6 +72,11 @@ data class BlockerSnapshot(
     val extraQuestions: Int get() = extraQuestionsSet ?: baseQuestions
     fun demand(appUsedMs: Long, totalUsedMs: Long) =
         LimitRules.demand(appUsedMs, totalUsedMs, appLimitMs, totalLimitMs, baseQuestions, overQuestions, extraQuestions)
+    val skipsLeft: Int get() = (skipsPerDay - skipsUsed).coerceAtLeast(0)
+    /** Today falls inside the vacation. */
+    val onVacation: Boolean get() = VacationRules.covers(vacationStart, vacationEnd, LocalDate.now())
+    /** A vacation that is running or still to come; while there is one, no other can be planned. */
+    val vacationPlanned: Boolean get() = VacationRules.planned(vacationEnd, LocalDate.now())
     val pausedToday: Boolean get() = LocalDate.now().toString().let { pauseDay == it || offDay == it }
     val appLimitMs get() = appLimitMin * 60_000L
     val totalLimitMs get() = totalLimitMin * 60_000L
@@ -101,7 +111,10 @@ class BlockerPrefs(private val context: Context) {
             blocked = this[BLOCKED] ?: DEFAULT_BLOCKED,
             domains = this[DOMAINS] ?: DEFAULT_DOMAINS,
             graceUntil = grace,
-            skipsLeft = (SKIPS_PER_DAY - skipsUsed).coerceAtLeast(0),
+            skipsUsed = skipsUsed,
+            skipsPerDay = this[intPreferencesKey(TimeSettings.SKIPS)] ?: SKIPS_PER_DAY,
+            vacationStart = this[VACATION_START],
+            vacationEnd = this[VACATION_END],
             appLimitMin = this[APP_LIMIT] ?: DEFAULT_APP_LIMIT,
             totalLimitMin = this[TOTAL_LIMIT] ?: DEFAULT_TOTAL_LIMIT,
             pauseDay = this[PAUSE_DAY],
@@ -134,6 +147,7 @@ class BlockerPrefs(private val context: Context) {
             overQuestionsSet = todayValues[TimeSettings.OVER_QUESTIONS] ?: effective.overQuestionsSet,
             extraQuestionsSet = todayValues[TimeSettings.EXTRA_QUESTIONS] ?: effective.extraQuestionsSet,
             minutesPerQuestion = todayValues[TimeSettings.MIN_PER_QUESTION] ?: effective.minutesPerQuestion,
+            skipsPerDay = todayValues[TimeSettings.SKIPS] ?: effective.skipsPerDay,
             freeMinutes = effective.freeMinutes + todayValues
                 .filterKeys { it.startsWith(FREE_PREFIX) }
                 .mapKeys { it.key.removePrefix(FREE_PREFIX) },
@@ -273,13 +287,38 @@ class BlockerPrefs(private val context: Context) {
         store.edit {
             val today = LocalDate.now().toString()
             val used = if (it[SKIP_DAY] == today) it[SKIP_USED] ?: 0 else 0
-            if (used < SKIPS_PER_DAY) {
+            val todayLimit = if (it[TODAY_DAY] == today) it[intPreferencesKey(TODAY_PREFIX + TimeSettings.SKIPS)] else null
+            val limit = todayLimit ?: it[intPreferencesKey(TimeSettings.SKIPS)] ?: SKIPS_PER_DAY
+            if (used < limit) {
                 it[SKIP_DAY] = today
                 it[SKIP_USED] = used + 1
                 ok = true
             }
         }
         return ok
+    }
+
+    /**
+     * Plans the vacation [start]..[end] (both included). Only one at a time: refused while another is
+     * running or still to come. In strict mode it can start tomorrow at the earliest.
+     */
+    suspend fun setVacation(start: LocalDate, end: LocalDate): Boolean {
+        var ok = false
+        store.edit {
+            val today = LocalDate.now()
+            if (VacationRules.planned(it[VACATION_END], today)) return@edit
+            if (!VacationRules.valid(start, end, today, strict = it[STRICT] ?: true)) return@edit
+            it[VACATION_START] = start.toString()
+            it[VACATION_END] = end.toString()
+            ok = true
+        }
+        return ok
+    }
+
+    /** Ends (or calls off) the vacation right away. Always allowed: it only makes things stricter. */
+    suspend fun endVacation() = store.edit {
+        it.remove(VACATION_START)
+        it.remove(VACATION_END)
     }
 
     /** "Desactivar por hoy": no quizzes until midnight; offered instead of uninstalling (no monthly limit). */
@@ -343,6 +382,8 @@ class BlockerPrefs(private val context: Context) {
         private val PAUSE_USED = intPreferencesKey("pause_used")
         private val PAUSE_DAYS = stringSetPreferencesKey("pause_days")
         private val OFF_DAY = stringPreferencesKey("off_day")
+        private val VACATION_START = stringPreferencesKey("vacation_start")
+        private val VACATION_END = stringPreferencesKey("vacation_end")
         private val STRICT = booleanPreferencesKey("strict")
         private val STAGED = stringPreferencesKey("staged_change")
         private val P_UNBLOCK = stringSetPreferencesKey("pending_unblock")
@@ -390,6 +431,8 @@ object TimeSettings {
     const val MIN_PER_QUESTION = "min_per_question"
     const val OVER_QUESTIONS = "over_questions"
     const val EXTRA_QUESTIONS = "extra_questions_per_block"
+    const val SKIPS = "skips_per_day"
+    const val MAX_SKIPS = 99
     const val DEFAULT_MIN_PER_QUESTION = 2
     const val MAX_MIN_PER_QUESTION = 15
     /** Cap of the free time earned in "Minuten pro Frage" mode. */
@@ -403,7 +446,25 @@ object TimeSettings {
         name == MIN_PER_QUESTION -> v.coerceIn(1, MAX_MIN_PER_QUESTION)
         name == OVER_QUESTIONS -> v.coerceIn(1, LimitRules.MAX_OVER)
         name == EXTRA_QUESTIONS -> v.coerceIn(0, LimitRules.MAX_EXTRA)
+        name == SKIPS -> v.coerceIn(0, MAX_SKIPS)
         name.startsWith(BlockerPrefs.FREE_PREFIX) -> v.coerceIn(FreeTime.MIN, FreeTime.MAX)
         else -> v
     }
+}
+
+/** The vacation: one date range (both ends included) with no learning sessions. */
+object VacationRules {
+    fun covers(start: String?, end: String?, day: LocalDate): Boolean {
+        if (start == null || end == null) return false
+        return !day.isBefore(LocalDate.parse(start)) && !day.isAfter(LocalDate.parse(end))
+    }
+
+    /** Running or still to come. A past one doesn't count, so the next can be planned. */
+    fun planned(end: String?, today: LocalDate): Boolean = end != null && !LocalDate.parse(end).isBefore(today)
+
+    /** First day a new vacation may start: today, or tomorrow in strict mode. */
+    fun earliestStart(today: LocalDate, strict: Boolean): LocalDate = if (strict) today.plusDays(1) else today
+
+    fun valid(start: LocalDate, end: LocalDate, today: LocalDate, strict: Boolean): Boolean =
+        !start.isBefore(earliestStart(today, strict)) && !end.isBefore(start)
 }

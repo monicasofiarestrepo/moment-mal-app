@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="topics_pitch_title">Erstelle deine eigenen Karten</string>
-    <string name="topics_pitch_text">Lerne, was dir wichtig ist. Jedes Thema ist ein Stapel und kommt in deinen Challenges vor.</string>
+    <string name="topics_pitch_text">Lerne, was dir wichtig ist. Jedes Thema ist ein Stapel und kommt in deinen Lerneinheiten vor.</string>
     <string name="topics_pitch_cta">Loslegen</string>
     <string name="topics_start_summary">%1$s · %2$s</string>
     <string name="topics_manage">Verwalten</string>

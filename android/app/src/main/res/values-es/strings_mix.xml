@@ -4,8 +4,8 @@
     <string name="mix_start">Empezar estudio mixto</string>
     <string name="mix_start_sub">Todos los temas activos, con esta mezcla</string>
 
-    <string name="mix_deal_header">TU TRATO ACTUAL</string>
-    <string name="mix_deal_cd">Tu trato actual: %1$s. %2$s</string>
+    <string name="mix_deal_header">TUS REGLAS ACTUALES</string>
+    <string name="mix_deal_cd">Tus reglas actuales: %1$s. %2$s</string>
     <string name="mix_unlock">%1$s para abrir una app</string>
     <string name="mix_earn">Cada respuesta te da %1$s de uso (máximo %2$s).</string>
     <string name="mix_free_fixed">Después queda abierta %1$s.</string>
@@ -19,7 +19,7 @@
     </plurals>
 
     <string name="mix_topics_header">CON QUÉ FRECUENCIA SALE CADA TEMA</string>
-    <string name="mix_topics_hint">Para el estudio mixto y el quiz antes de una app.</string>
+    <string name="mix_topics_hint">Para el estudio mixto y la sesión antes de abrir una app.</string>
     <string name="mix_level_off">Apagado</string>
     <string name="mix_level_less">Menos</string>
     <string name="mix_level_normal">Normal</string>
