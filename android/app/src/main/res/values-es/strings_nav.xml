@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="explore_soon_title">Próximamente</string>
+    <string name="explore_soon_text">Descubre mazos que otras personas han publicado, suscríbete y estúdialos en tus sesiones de aprendizaje.</string>
+    <string name="profile_local">Tu progreso se guarda en este dispositivo. Pronto habrá cuentas y sincronización.</string>
+    <string name="profile_today">HOY</string>
+    <plurals name="profile_answers">
+        <item quantity="one">respuesta</item>
+        <item quantity="other">respuestas</item>
+    </plurals>
+    <string name="profile_stats_sub">Racha, tiempo ahorrado, dominio por tema</string>
+    <string name="profile_cards_sub">Crea y edita tus propios temas</string>
+    <string name="profile_settings_sub">Bloqueo, límites, quiz, apariencia, copia de seguridad</string>
+</resources>

@@ -50,13 +50,19 @@ class MainActivity : ComponentActivity() {
                     }
                     composable("setup") { OnboardingScreen(firstRun = false, onFinish = { nav.popBackStack() }, onClose = { nav.popBackStack() }) }
                     composable("start") {
-                        StartScreen(
-                            onStudy = { deck -> nav.navigate("study/${deck ?: MIXED}") },
-                            onSettings = { nav.navigate("settings") },
+                        app.momentmal.ui.home.MainTabs(
+                            home = {
+                                StartScreen(
+                                    onStudy = { deck -> nav.navigate("study/${deck ?: MIXED}") },
+                                    onSettings = { nav.navigate("settings") },
+                                    onMixed = { nav.navigate("mix") },
+                                    onMyCards = { nav.navigate("cards") },
+                                    onBrowse = { deck -> nav.navigate("deck/$deck") },
+                                )
+                            },
                             onStats = { nav.navigate("stats") },
-                            onMixed = { nav.navigate("mix") },
                             onMyCards = { nav.navigate("cards") },
-                            onBrowse = { deck -> nav.navigate("deck/$deck") },
+                            onSettings = { nav.navigate("settings") },
                         )
                     }
                     composable("deck/{deck}") { entry ->

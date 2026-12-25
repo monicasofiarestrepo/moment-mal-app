@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_profile">Profile</string>
+    <string name="explore_soon_title">Coming soon</string>
+    <string name="explore_soon_text">Discover card decks other people have published, subscribe to them and study them in your learning sessions.</string>
+    <string name="profile_local">Your progress is saved on this device. Accounts and sync are coming soon.</string>
+    <string name="profile_today">TODAY</string>
+    <plurals name="profile_answers">
+        <item quantity="one">answer</item>
+        <item quantity="other">answers</item>
+    </plurals>
+    <string name="profile_stats_sub">Streak, time saved, mastery per topic</string>
+    <string name="profile_cards_sub">Create and edit your own topics</string>
+    <string name="profile_settings_sub">Blocking, limits, quiz, appearance, backup</string>
+</resources>

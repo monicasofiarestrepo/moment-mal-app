@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -50,6 +51,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.appendInlineContent
 import app.momentmal.blocker.BlockerSnapshot
 import app.momentmal.blocker.LimitRules
 import app.momentmal.blocker.TimeSettings
@@ -235,10 +238,19 @@ fun ValueRow(title: String, sub: String, value: String, info: String? = null, to
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = MM.Text, modifier = Modifier.weight(1f, fill = false))
-                if (info != null) InfoButton(title, info)
-            }
+            // the ⓘ is part of the title text, so it follows the last word even when the title wraps
+            Text(
+                androidx.compose.ui.text.buildAnnotatedString {
+                    append(title)
+                    if (info != null) { append("\u00A0"); appendInlineContent("info", "ⓘ") }
+                },
+                style = MaterialTheme.typography.titleMedium, color = MM.Text,
+                inlineContent = if (info == null) emptyMap() else mapOf(
+                    "info" to androidx.compose.foundation.text.InlineTextContent(
+                        androidx.compose.ui.text.Placeholder(22.sp, 22.sp, androidx.compose.ui.text.PlaceholderVerticalAlign.TextCenter),
+                    ) { InfoButton(title, info, Modifier.fillMaxSize().padding(2.dp)) },
+                ),
+            )
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MM.Muted)
             if (today) Text(stringResource(R.string.settings_today_only_changed), style = MaterialTheme.typography.bodySmall, color = MM.Yellow)
         }

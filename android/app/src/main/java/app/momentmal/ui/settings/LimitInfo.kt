@@ -51,11 +51,11 @@ fun limitInfo(name: String, s: BlockerSnapshot): String? = when (name) {
 
 /** Small ⓘ next to a title; opens [text] in a dialog. */
 @Composable
-fun InfoButton(title: String, text: String) {
+fun InfoButton(title: String, text: String, modifier: Modifier = Modifier.padding(4.dp).size(18.dp)) {
     var open by remember { mutableStateOf(false) }
     Icon(
         Icons.Outlined.Info, stringResource(R.string.info_more), tint = MM.Muted,
-        modifier = Modifier.clip(CircleShape).clickable { open = true }.padding(4.dp).size(18.dp),
+        modifier = Modifier.clip(CircleShape).clickable { open = true }.then(modifier),
     )
     if (open) AlertDialog(
         onDismissRequest = { open = false },

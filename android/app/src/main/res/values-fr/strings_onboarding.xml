@@ -58,8 +58,8 @@
     <string name="onb_session_strict_header">NIVEAU DE RIGUEUR</string>
 
     <string name="onb_learn_title">Ce que tu vas apprendre</string>
-    <string name="onb_learn_intro">À quelle fréquence chaque thème revient, et quand retirer les cartes que tu connais.</string>
-    <string name="onb_learn_retire_default">« Jamais », c’est très bien : les cartes que tu connais reviennent de moins en moins.</string>
+    <string name="onb_learn_intro">Quand retirer les cartes que tu connais. La fréquence de chaque thème se règle plus tard dans Révision mélangée.</string>
+    <string name="onb_learn_retire_default">Valeurs suggérées ; tu peux les changer quand tu veux dans Révision mélangée.</string>
 
     <string name="onb_done_title">Tout est prêt</string>
     <string name="onb_done_intro">Voici tes règles à partir de maintenant :</string>
@@ -81,4 +81,5 @@
     <string name="onb_mode_study_note">Comme ça, aucune app n’est bloquée. Si tu veux arrêter les réseaux sociaux ou moins utiliser ton téléphone, active le blocage : Paramètres → Configurer la protection. Ça prend 2 étapes.</string>
     <string name="onb_mode_study_still_on">La protection est toujours active et continue de bloquer. Pour l’arrêter, désactive Flashpause dans Accessibilité.</string>
     <string name="onb_done_study_intro">Révise depuis l’écran d’accueil quand tu veux.</string>
+    <string name="onb_free">100 % gratuit</string>
 </resources>

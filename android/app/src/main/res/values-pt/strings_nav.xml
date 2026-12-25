@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Início</string>
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="explore_soon_title">Em breve</string>
+    <string name="explore_soon_text">Descubra baralhos que outras pessoas publicaram, assine e estude-os nas suas sessões.</string>
+    <string name="profile_local">Seu progresso fica salvo neste aparelho. Contas e sincronização chegam em breve.</string>
+    <string name="profile_today">HOJE</string>
+    <plurals name="profile_answers">
+        <item quantity="one">resposta</item>
+        <item quantity="many">respostas</item>
+        <item quantity="other">respostas</item>
+    </plurals>
+    <string name="profile_stats_sub">Sequência, tempo economizado, domínio por tema</string>
+    <string name="profile_cards_sub">Crie e edite seus próprios temas</string>
+    <string name="profile_settings_sub">Bloqueio, limites, quiz, aparência, backup</string>
+</resources>

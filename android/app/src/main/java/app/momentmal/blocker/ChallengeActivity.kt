@@ -179,7 +179,6 @@ class ChallengeActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         LaunchedEffect(Unit) { delay(1000); showSkip = true }
 
-        val firstQuestion = ui.counted == 0 && !ui.finished
         LaunchedEffect(ui.finished) {
             if (ui.finished && targetKey == StrictRules.KEY_CHANGE) container.blockerPrefs.confirmStaged()
         }
@@ -190,19 +189,19 @@ class ChallengeActivity : ComponentActivity() {
             onClose = {},
             closable = false,
             progressOffset = carried,
-            topBarStart = {
-                // Subtle note button, only on the first question (or if a note exists).
-                if ((firstQuestion || note.isNotBlank()) && !ui.finished && !protect) {
+            topBarStart = { compact ->
+                // Note button, always there; just the icon when the top bar is crowded.
+                if (!ui.finished && !protect) {
                     Row(
                         Modifier
                             .clip(CircleShape)
                             .clickable { editing = !editing }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                            .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = 8.dp)
                             .alpha(if (note.isBlank()) 0.55f else 0.9f),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Rounded.EditNote, null, tint = MM.Muted, modifier = Modifier.size(20.dp))
-                        Text(
+                        Icon(Icons.Rounded.EditNote, stringResource(R.string.challenge_note), tint = if (note.isBlank()) MM.Muted else MM.Sage, modifier = Modifier.size(20.dp))
+                        if (!compact) Text(
                             if (note.isBlank()) " " + stringResource(R.string.challenge_note) else " ${note.take(24)}${if (note.length > 24) "…" else ""}",
                             style = MaterialTheme.typography.labelMedium, color = MM.Muted,
                         )
@@ -221,7 +220,7 @@ class ChallengeActivity : ComponentActivity() {
                         style = MaterialTheme.typography.bodySmall, color = MM.Yellow.copy(alpha = 0.8f),
                         modifier = Modifier.padding(top = 2.dp),
                     )
-                    AnimatedVisibility(editing && firstQuestion, enter = fadeIn(tween(200))) {
+                    AnimatedVisibility(editing && !ui.finished, enter = fadeIn(tween(200))) {
                         NoteField(note, onChange = { note = it }, onDone = { editing = false })
                     }
                 }

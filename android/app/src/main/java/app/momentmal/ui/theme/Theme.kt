@@ -152,6 +152,16 @@ object MM {
     val gradient: Brush get() = Brush.linearGradient(listOf(p.accent, p.accent2))
     fun gradient(alpha: Float): Brush = Brush.linearGradient(listOf(p.accent.copy(alpha = alpha), p.accent2.copy(alpha = alpha)))
 
+    /**
+     * For segment [i] of [n] in a row of total width [totalPx] with [gapPx] between segments:
+     * its slice of one horizontal gradient over the whole row, so the segments read as a single bar.
+     */
+    fun spanGradient(i: Int, n: Int, totalPx: Float, gapPx: Float, colors: List<Color> = listOf(p.accent, p.accent2)): Brush {
+        val segW = (totalPx - gapPx * (n - 1)) / n
+        val start = -i * (segW + gapPx)
+        return Brush.horizontalGradient(colors, startX = start, endX = start + totalPx)
+    }
+
     /** A stable colour from the theme family for item [i] (topics, tiles…), so lists aren't all one colour. */
     fun family(i: Int): Color = p.family[((i % 4) + 4) % 4]
 

@@ -17,6 +17,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
@@ -110,7 +112,7 @@ private const val HOLD_MS = 1600L
  * The first onboarding page's illustration: three short scenes with their text on top.
  *  1. a phone that unlocks after three little answers: "a pause, not a wall"
  *  2. the phone melts into a drop that falls on a small brain, which grows: "learning in small doses"
- *  3. the words "you set the rules" themselves bounce in, with three switches flipping on
+ *  3. "you set the rules" rises in, three switches flip on, then "100% free"
  * Plays on its own; the pills (or a swipe) go back to any scene. Nothing here blocks "Next".
  */
 @Composable
@@ -171,7 +173,7 @@ fun WelcomeHero(modifier: Modifier = Modifier) {
                 when (scene) {
                     0 -> sceneUnlock(t.value, u, zoneH, idle)
                     1 -> sceneDrop(t.value, u, zoneH, idle)
-                    else -> confetti(t.value, u, zoneH, idle)
+                    else -> motes(t.value, u, zoneH, idle, dark)
                 }
             }
             if (scene == 2) RulesWords(title, t.value, Modifier.fillMaxWidth().height(maxHeight - captionReserve), dark)
@@ -215,7 +217,10 @@ private fun SceneController(scene: Int, progress: Float, onGo: (Int) -> Unit) {
         IconButton(onClick = { onGo(scene - 1) }) {
             Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.onb_scene_prev), tint = MM.Muted)
         }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BoxWithConstraints(Modifier.weight(1f)) {
+          val total = constraints.maxWidth.toFloat()
+          val gap = with(LocalDensity.current) { 8.dp.toPx() }
+          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (i in 0 until SCENES) {
                 val label = stringResource(R.string.onb_scene, i + 1, SCENES)
                 Box(
@@ -234,12 +239,14 @@ private fun SceneController(scene: Int, progress: Float, onGo: (Int) -> Unit) {
                             else -> 0f
                         }
                         Box(
+                            // each pill is its slice of one gradient, so the three read as a single bar
                             Modifier.fillMaxWidth(fill).fillMaxHeight().clip(CircleShape)
-                                .background(Brush.horizontalGradient(listOf(Pink, Orange, Yellow))),
+                                .background(MM.spanGradient(i, SCENES, total, gap)),
                         )
                     }
                 }
             }
+          }
         }
         IconButton(onClick = { onGo(scene + 1) }) {
             Icon(Icons.Rounded.ChevronRight, stringResource(R.string.onb_scene_next), tint = MM.Muted)
@@ -252,34 +259,27 @@ private fun SceneController(scene: Int, progress: Float, onGo: (Int) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RulesWords(title: String, t: Float, modifier: Modifier, dark: Boolean) {
-    val colors = listOf(Pink, Blue, Orange, if (dark) Mint else Color(0xFF14A86A))
+    val words = Brush.linearGradient(listOf(Pink, Lilac, Blue))
+    val on = if (dark) Lilac else Color(0xFF7C5CE0)
     Column(modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            title.split(" ").forEachIndexed { i, word ->
-                val p = backOut(seg(t, 0.04f + i * 0.09f, 0.22f + i * 0.09f))
-                Text(
-                    word,
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Black,
-                    color = colors[i % colors.size],
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = p; scaleY = p
-                        alpha = seg(t, 0.04f + i * 0.09f, 0.12f + i * 0.09f)
-                        rotationZ = (1f - p) * (if (i % 2 == 0) -24f else 24f)
-                        translationY = (1f - p) * 40f
-                    },
-                )
-            }
-        }
+        // the title rises in calmly, as one line in one gradient
+        val tIn = ease(seg(t, 0.04f, 0.3f))
+        Text(
+            title,
+            style = MaterialTheme.typography.displaySmall.copy(brush = words),
+            fontWeight = FontWeight.Black,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.graphicsLayer { alpha = tIn; translationY = (1f - tIn) * 24f },
+        )
         Spacer(Modifier.height(18.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(R.string.onb_chip_apps, R.string.onb_chip_questions, R.string.onb_chip_time).forEachIndexed { i, res ->
-                val start = 0.52f + i * 0.1f
-                val pop = backOut(seg(t, start, start + 0.12f))
-                val on = FastOutSlowInEasing.transform(seg(t, start + 0.12f, start + 0.2f))
+                val start = 0.32f + i * 0.08f
+                val inP = ease(seg(t, start, start + 0.1f))
+                val flip = ease(seg(t, start + 0.1f, start + 0.18f))
                 Row(
                     Modifier
-                        .graphicsLayer { scaleX = pop; scaleY = pop; alpha = seg(t, start, start + 0.05f) }
+                        .graphicsLayer { alpha = inP; translationY = (1f - inP) * 12f }
                         .clip(CircleShape)
                         .background(if (dark) Color(0xFF1B1533).copy(alpha = 0.8f) else Color.White.copy(alpha = 0.9f))
                         .padding(start = 11.dp, end = 7.dp, top = 6.dp, bottom = 6.dp),
@@ -287,17 +287,34 @@ private fun RulesWords(title: String, t: Float, modifier: Modifier, dark: Boolea
                 ) {
                     Text(stringResource(res), style = MaterialTheme.typography.labelLarge, color = if (dark) Color.White else Ink)
                     Spacer(Modifier.width(6.dp))
-                    // a tiny switch that flips on
+                    // a small switch that flips on
                     Box(
                         Modifier.size(width = 26.dp, height = 15.dp).clip(CircleShape)
-                            .background(lerp(Color(0xFFB9B3CC), colors[i], on)),
+                            .background(lerp(Color(0xFFB9B3CC), on, flip)),
                     ) {
                         Box(
-                            Modifier.offset(x = (2 + 11 * on).dp, y = 2.dp).size(11.dp).clip(CircleShape).background(Color.White),
+                            Modifier.offset(x = (2 + 11 * flip).dp, y = 2.dp).size(11.dp).clip(CircleShape).background(Color.White),
                         )
                     }
                 }
             }
+        }
+        Spacer(Modifier.height(16.dp))
+        // and last: it costs nothing
+        val freeP = ease(seg(t, 0.72f, 0.86f))
+        val mint = if (dark) Mint else Color(0xFF14A86A)
+        Row(
+            Modifier
+                .graphicsLayer { alpha = freeP; translationY = (1f - freeP) * 12f }
+                .clip(CircleShape)
+                .background(mint.copy(alpha = if (dark) 0.16f else 0.14f))
+                .border(1.dp, mint.copy(alpha = 0.6f), CircleShape)
+                .padding(horizontal = 14.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Check, null, tint = mint, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.onb_free), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = mint)
         }
     }
 }
@@ -306,15 +323,10 @@ private fun RulesWords(title: String, t: Float, modifier: Modifier, dark: Boolea
 
 private fun seg(t: Float, a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
 private fun ease(x: Float) = FastOutSlowInEasing.transform(x.coerceIn(0f, 1f))
-private fun backOut(x: Float): Float {
-    if (x <= 0f) return 0f
-    val c1 = 1.70158f; val c3 = c1 + 1f; val y = x - 1f
-    return 1f + c3 * y * y * y + c1 * y * y
-}
 
 /** Soft floating circles behind everything. */
 private fun DrawScope.blobs(u: Float, idle: Float, dark: Boolean) {
-    val a = if (dark) 0.42f else 0.5f
+    val a = if (dark) 0.3f else 0.38f
     listOf(
         Triple(Offset(0.12f, 0.16f), 22f, if (dark) Pink else Yellow), Triple(Offset(0.9f, 0.2f), 18f, Mint),
         Triple(Offset(0.14f, 0.64f), 16f, if (dark) Lilac else Pink), Triple(Offset(0.88f, 0.66f), 24f, Blue),
@@ -338,11 +350,11 @@ private fun DrawScope.sparkle(c: Offset, r: Float, color: Color, alpha: Float) {
 
 private fun DrawScope.burst(c: Offset, u: Float, e: Float, from: Float, to: Float) {
     if (e <= 0f || e >= 1f) return
-    val colors = listOf(Yellow, Pink, Mint, Blue, Orange, Lilac)
-    for (i in 0 until 8) {
-        val ang = (i * 45f + 20f) * (PI.toFloat() / 180f)
+    // a quiet ring of six small glints in one colour
+    for (i in 0 until 6) {
+        val ang = (i * 60f + 20f) * (PI.toFloat() / 180f)
         val d = (from + (to - from) * ease(e)) * u
-        sparkle(Offset(c.x + cos(ang) * d, c.y + sin(ang) * d), (2.8f - 1.4f * e) * u, colors[i % colors.size], 1f - e)
+        sparkle(Offset(c.x + cos(ang) * d, c.y + sin(ang) * d), (2f - 1f * e) * u, if (i % 2 == 0) Yellow else Color.White, 0.75f * (1f - e))
     }
 }
 
@@ -414,13 +426,11 @@ private fun DrawScope.face(c: Offset, u: Float, alpha: Float, happy: Float, chee
     val closed = 1f - g.coerceAtMost(1f)
     if (closed > 0f) drawArc(Ink.copy(alpha = alpha * closed), 20f, 140f, false, Offset(c.x - 2.6f * u, c.y - 0.6f * u), Size(5.2f * u, 3.6f * u), style = stroke)
     if (g > 0f) {
-        // big open smile: a filled half-moon with a little tongue
+        // open smile: a filled half-moon
         val w = (5.2f + 3.6f * g) * u; val h = (2.2f + 3.6f * g) * u
         val top = c.y + 0.4f * u
         val a = alpha * g.coerceAtMost(1f)
         drawArc(Ink.copy(alpha = a), 0f, 180f, true, Offset(c.x - w / 2, top - h), Size(w, 2 * h))
-        val tw = w * 0.5f; val th = h * 0.7f
-        drawArc(Color(0xFFFF6B8E).copy(alpha = a), 20f, 140f, true, Offset(c.x - tw / 2, top + h - th * 1.6f), Size(tw, th * 1.6f))
     }
 }
 
@@ -518,10 +528,10 @@ private fun DrawScope.morphBody(m: Float, from: Offset, k: Float, to: Offset, r:
 
 private fun DrawScope.sceneUnlock(t: Float, u: Float, zoneH: Float, idle: Float) {
     val c = Offset(size.width / 2, zoneH * 0.5f + sin(idle) * 1.2f * u)
-    val pop = backOut(seg(t, 0f, 0.16f))
+    val pop = 0.9f + 0.1f * ease(seg(t, 0f, 0.16f))
     val lift = ease(seg(t, 0.5f, 0.62f))
     val wiggleT = seg(t, 0.5f, 0.72f)
-    val wiggle = sin(wiggleT * PI.toFloat() * 4f) * 7f * (1f - wiggleT)
+    val wiggle = sin(wiggleT * PI.toFloat() * 3f) * 2.5f * (1f - wiggleT)
     burst(c, u, seg(t, 0.62f, 0.98f), 20f, 40f)
     scale(pop, c) {
         rotate(wiggle, c) {
@@ -569,26 +579,23 @@ private fun DrawScope.sceneDrop(t: Float, u: Float, zoneH: Float, idle: Float) {
             drawCircle(Blue.copy(alpha = 1f - sp), 1.4f * u, Offset(x, y))
         }
     }
-    val appear = backOut(seg(t, 0f, 0.14f))
-    val grow = backOut(seg(t, 0.52f, 0.76f))
+    val appear = 0.9f + 0.1f * ease(seg(t, 0f, 0.14f))
+    val grow = ease(seg(t, 0.52f, 0.76f))
     val bs = appear * (0.78f + 0.3f * grow)
     val glow = seg(t, 0.55f, 0.75f) * (0.7f + 0.3f * sin(idle * 2f))
-    scale(bs, brainC) { brain(brainC, u, happy = seg(t, 0.54f, 0.64f), glow = glow, grin = backOut(seg(t, 0.53f, 0.68f))) }
+    scale(bs, brainC) { brain(brainC, u, happy = seg(t, 0.54f, 0.64f), glow = glow, grin = 0.45f * ease(seg(t, 0.53f, 0.68f))) }
     burst(brainC, u, seg(t, 0.6f, 0.98f), 24f, 42f)
 }
 
-/** Scene 3 backdrop: little confetti drifting down. */
-private fun DrawScope.confetti(t: Float, u: Float, zoneH: Float, idle: Float) {
-    val colors = listOf(Pink, Yellow, Mint, Blue, Orange, Lilac)
-    for (i in 0 until 16) {
+/** Scene 3 backdrop: a few soft motes rising slowly. */
+private fun DrawScope.motes(t: Float, u: Float, zoneH: Float, idle: Float, dark: Boolean) {
+    val c = if (dark) Color.White else Lilac
+    val a = (if (dark) 0.18f else 0.35f) * seg(t, 0f, 0.2f)
+    for (i in 0 until 10) {
         val sx = ((i * 37) % 100) / 100f
         val sy = ((i * 61) % 100) / 100f
-        val y = ((sy + t * 0.35f) % 1f) * zoneH
-        val x = sx * size.width + sin(idle + i) * 3f * u
-        val a = 0.7f * seg(t, 0f, 0.15f)
-        rotate(idle * 57f + i * 40f, Offset(x, y)) {
-            if (i % 2 == 0) drawRoundRect(colors[i % 6].copy(alpha = a), Offset(x - 1.6f * u, y - 0.8f * u), Size(3.2f * u, 1.6f * u), CornerRadius(0.6f * u))
-            else drawCircle(colors[i % 6].copy(alpha = a), 1.1f * u, Offset(x, y))
-        }
+        val y = (1f - (sy + t * 0.12f) % 1f) * zoneH
+        val x = sx * size.width + sin(idle + i) * 2f * u
+        drawCircle(c.copy(alpha = a * (0.5f + 0.5f * ((i % 3) / 2f))), (0.8f + (i % 3) * 0.4f) * u, Offset(x, y))
     }
 }

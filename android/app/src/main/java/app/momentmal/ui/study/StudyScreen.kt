@@ -91,7 +91,8 @@ fun StudyScreen(
     closable: Boolean = true,
     /** Answers already given in an earlier, abandoned attempt: counter and bar start from there. */
     progressOffset: Int = 0,
-    topBarStart: @Composable () -> Unit = {},
+    /** compact = true when the top bar is crowded (the 'Previous' button is showing): show icons only. */
+    topBarStart: @Composable (compact: Boolean) -> Unit = {},
     header: @Composable () -> Unit = {},
     footer: @Composable () -> Unit = {},
     finished: @Composable (Modifier) -> Unit = { m ->
@@ -122,10 +123,11 @@ fun StudyScreen(
             if (closable) IconButton(onClick = onClose) {
                 Icon(Icons.Rounded.Close, stringResource(R.string.study_end), tint = MM.Muted)
             }
-            topBarStart()
+            val showBack = !ui.loading && !ui.finished && ui.canGoBack && ui.chosen == null
+            topBarStart(showBack)
             Spacer(Modifier.weight(1f))
             // back to the previous card (its answer is taken back)
-            if (!ui.loading && !ui.finished && ui.canGoBack && ui.chosen == null) {
+            if (showBack) {
                 Row(
                     Modifier
                         .clip(CircleShape)

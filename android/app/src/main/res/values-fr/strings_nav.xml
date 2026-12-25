@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_explore">Explorer</string>
+    <string name="nav_profile">Profil</string>
+    <string name="explore_soon_title">Bientôt disponible</string>
+    <string name="explore_soon_text">Découvre les paquets de cartes publiés par d\'autres, abonne-toi et révise-les pendant tes sessions.</string>
+    <string name="profile_local">Ta progression est enregistrée sur cet appareil. Les comptes et la synchronisation arrivent bientôt.</string>
+    <string name="profile_today">AUJOURD\'HUI</string>
+    <plurals name="profile_answers">
+        <item quantity="one">réponse</item>
+        <item quantity="many">réponses</item>
+        <item quantity="other">réponses</item>
+    </plurals>
+    <string name="profile_stats_sub">Série, temps gagné, maîtrise par thème</string>
+    <string name="profile_cards_sub">Crée et modifie tes propres thèmes</string>
+    <string name="profile_settings_sub">Blocage, limites, quiz, apparence, sauvegarde</string>
+</resources>

@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -31,12 +31,10 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.semantics.Role
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.layout.heightIn
 import app.momentmal.content.UserDeck
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.platform.LocalContext
 import app.momentmal.ui.settings.onResumeValue
@@ -112,8 +110,8 @@ class StartViewModel(app: Application) : AndroidViewModel(app) {
 @Composable
 fun StartScreen(
     onStudy: (deckId: String?) -> Unit,
+    /** Opens settings (from the protection banners). */
     onSettings: () -> Unit,
-    onStats: () -> Unit,
     /** Opens the mixed-study hub (start button, current deal, topic frequency). Default until wired: start right away. */
     onMixed: () -> Unit = { onStudy(null) },
     /** Opens "My cards" (topics overview, editor, imports). */
@@ -139,7 +137,7 @@ fun StartScreen(
                 drawCircle(Brush.radialGradient(listOf(MM.Sage.copy(alpha = 0.22f), Color.Transparent), center = Offset(size.width * 0.15f, 120.dp.toPx()), radius = 260.dp.toPx()), radius = 260.dp.toPx(), center = Offset(size.width * 0.15f, 120.dp.toPx()))
                 drawCircle(Brush.radialGradient(listOf(MM.Accent2.copy(alpha = 0.16f), Color.Transparent), center = Offset(size.width * 0.95f, 40.dp.toPx()), radius = 220.dp.toPx()), radius = 220.dp.toPx(), center = Offset(size.width * 0.95f, 40.dp.toPx()))
             }
-            .systemBarsPadding()
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -147,11 +145,8 @@ fun StartScreen(
         val ctx = LocalContext.current
         val protectedNow = onResumeValue { protectionReady(ctx) }
         val studyOnly by app.momentmal.onboarding.Onboarding.studyOnly(ctx).collectAsState(initial = false)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("FLASHPAUSE", style = MaterialTheme.typography.labelSmall.copy(brush = MM.gradient, fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-            IconButton(onClick = onStats) { Icon(Icons.Rounded.BarChart, stringResource(R.string.main_stats), tint = MM.Muted) }
-            IconButton(onClick = onSettings) { Icon(Icons.Rounded.Tune, stringResource(R.string.main_settings), tint = MM.Muted) }
-        }
+        // stats and settings live in the Profile tab
+        Text("FLASHPAUSE", style = MaterialTheme.typography.labelSmall.copy(brush = MM.gradient, fontWeight = FontWeight.Bold), modifier = Modifier.padding(vertical = 14.dp))
         Text(greeting, style = MaterialTheme.typography.headlineMedium, color = MM.Text)
         Text(
             if (ui.answeredToday == 0) stringResource(R.string.main_what_today) else stringResource(R.string.main_answered_today, ui.answeredToday),
@@ -317,15 +312,16 @@ private fun DeckCard(d: DeckSummary, color: Color, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.10f), MM.Surface, MM.Surface)))
-            .border(1.5.dp, color.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+            .background(MM.Surface)
+            .background(color.copy(alpha = 0.16f))
+            .border(1.5.dp, color.copy(alpha = 0.85f), RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.18f))
+                Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.28f))
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.topic_color)) { picking = true },
                 contentAlignment = Alignment.Center,
             ) {
@@ -342,7 +338,7 @@ private fun DeckCard(d: DeckSummary, color: Color, onClick: () -> Unit) {
             Box(Modifier.weight(1f)) { MasteryBar(d.mastery, d.total) }
             if (d.due > 0) Text(
                 pluralStringResource(R.plurals.main_due, d.due, d.due), style = MaterialTheme.typography.labelMedium, color = color,
-                modifier = Modifier.padding(start = 12.dp).clip(CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.padding(start = 12.dp).clip(CircleShape).background(color.copy(alpha = 0.24f)).padding(horizontal = 10.dp, vertical = 5.dp),
             )
         }
     }

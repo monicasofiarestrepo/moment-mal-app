@@ -24,6 +24,11 @@ data class CorrectCounts(val quiz: Int = 0, val card: Int = 0) {
  * 0 = never retire.
  */
 data class RetirePolicy(val quizAfter: Int = 0, val cardAfter: Int = 0) {
+    companion object {
+        /** What a new user starts with until they change it: suggested values, not "never". */
+        val DEFAULT = RetirePolicy(quizAfter = 5, cardAfter = 10)
+    }
+
     /** The ways [c] may still be asked. Empty = the card is retired completely. */
     fun allowed(c: CorrectCounts?): Set<ItemKind> = buildSet {
         val n = c ?: CorrectCounts()
@@ -60,7 +65,7 @@ class CardPrefs(private val context: Context) {
     val settings: Flow<CardSettings> = store.data.map {
         CardSettings(
             muted = it[MUTED] ?: emptySet(),
-            retire = RetirePolicy(quizAfter = it[QUIZ_AFTER] ?: 0, cardAfter = it[CARD_AFTER] ?: 0),
+            retire = RetirePolicy(quizAfter = it[QUIZ_AFTER] ?: RetirePolicy.DEFAULT.quizAfter, cardAfter = it[CARD_AFTER] ?: RetirePolicy.DEFAULT.cardAfter),
         )
     }
 

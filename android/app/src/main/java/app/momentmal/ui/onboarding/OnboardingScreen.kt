@@ -228,14 +228,18 @@ private fun Header(index: Int, count: Int, title: String, firstRun: Boolean, onC
             // first page only: pick the app language before reading the rest (per-app languages need Android 13+)
             if (index == 0 && Build.VERSION.SDK_INT >= 33) LanguageMenu()
         }
-        // one segment per step; purely visual (the label above says the same)
-        Row(
+        // one segment per step, all slices of one gradient; purely visual (the label above says the same)
+        androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier.fillMaxWidth().padding(end = 12.dp, start = if (firstRun) 0.dp else 16.dp).height(4.dp).clearAndSetSemantics { },
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            for (i in 0 until count) Box(
-                Modifier.weight(1f).fillMaxSize().clip(CircleShape).then(if (i <= index) Modifier.background(MM.gradient) else Modifier.background(MM.Border)),
-            )
+            val total = constraints.maxWidth.toFloat()
+            val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 4.dp.toPx() }
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (i in 0 until count) Box(
+                    Modifier.weight(1f).fillMaxSize().clip(CircleShape)
+                        .background(if (i <= index) MM.spanGradient(i, count, total, gap) else androidx.compose.ui.graphics.SolidColor(MM.Border)),
+                )
+            }
         }
     }
 }
@@ -621,20 +625,17 @@ private fun Session(s: BlockerSnapshot, relaxFree: Boolean) {
 // ------------------------------------------------------------------ 6 learning
 
 @Composable
-private fun Learning(vm: MixedHubViewModel = viewModel()) {
+private fun Learning() {
     val ctx = LocalContext.current
-    val ui by vm.ui.collectAsStateWithLifecycle()
     val cardPrefs = remember { CardPrefs(ctx.applicationContext) }
     val cards by cardPrefs.settings.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
 
     StepPage(stringResource(R.string.onb_learn_title), stringResource(R.string.onb_learn_intro)) {
-        SectionLabel(stringResource(R.string.mix_topics_header))
-        Text(stringResource(R.string.mix_topics_hint), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
-        if (!ui.loading) TopicList(ui) { id, level -> vm.setLevel(id, level, ui.base) }
+        // no topic frequency here: a new user has no topics yet (it's set later in Mixed study)
         cards?.let { c ->
             RetireSettings(c.retire) { quiz, card -> scope.launch { cardPrefs.setRetire(quiz, card) } }
-            if (c.retire == RetirePolicy()) Text(stringResource(R.string.onb_learn_retire_default), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
+            if (c.retire == RetirePolicy.DEFAULT) Text(stringResource(R.string.onb_learn_retire_default), style = MaterialTheme.typography.bodySmall, color = MM.Muted)
         }
     }
 }

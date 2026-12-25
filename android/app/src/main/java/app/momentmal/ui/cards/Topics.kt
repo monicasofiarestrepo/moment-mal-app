@@ -64,8 +64,9 @@ internal fun TopicCard(s: TopicSummary, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(color.copy(alpha = 0.10f), MM.Surface, MM.Surface)))
-            .border(1.5.dp, color.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+            .background(MM.Surface)
+            .background(color.copy(alpha = 0.16f))
+            .border(1.5.dp, color.copy(alpha = 0.85f), RoundedCornerShape(20.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = cd }
             .padding(18.dp),
@@ -78,7 +79,7 @@ internal fun TopicCard(s: TopicSummary, onClick: () -> Unit) {
             )
             if (s.due > 0) Text(
                 pluralStringResource(R.plurals.main_due, s.due, s.due), style = MaterialTheme.typography.labelMedium, color = color,
-                modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(color.copy(alpha = 0.24f)).padding(horizontal = 10.dp, vertical = 5.dp),
             )
         }
         Text(stringResource(R.string.cards_count, s.count), style = MaterialTheme.typography.bodySmall, color = MM.Muted)

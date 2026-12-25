@@ -59,8 +59,8 @@
     <string name="onb_session_strict_header">CUÁN ESTRICTO</string>
 
     <string name="onb_learn_title">Lo que vas a aprender</string>
-    <string name="onb_learn_intro">Cuánto sale cada tema y cuándo retirar las tarjetas que ya dominas.</string>
-    <string name="onb_learn_retire_default">“Nunca” va bien: lo que ya sabes sale cada vez menos.</string>
+    <string name="onb_learn_intro">Cuándo retirar las tarjetas que ya dominas. Cuánto sale cada tema lo ajustas después en Estudio mixto.</string>
+    <string name="onb_learn_retire_default">Valores sugeridos; puedes cambiarlos cuando quieras en Estudio mixto.</string>
 
     <string name="onb_done_title">¡Todo listo!</string>
     <string name="onb_done_intro">Estas son tus reglas a partir de ahora:</string>
@@ -82,4 +82,5 @@
     <string name="onb_mode_study_note">Así no se bloquea ninguna app. Si quieres dejar las redes o usar menos el celular, activa el bloqueo: Ajustes → Configurar la protección. Son 2 pasos.</string>
     <string name="onb_mode_study_still_on">La protección sigue activa y seguirá bloqueando. Para apagarla, desactiva Flashpause en Accesibilidad.</string>
     <string name="onb_done_study_intro">Estudia desde la pantalla principal cuando quieras.</string>
+    <string name="onb_free">100 % gratis</string>
 </resources>

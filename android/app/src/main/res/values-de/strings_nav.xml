@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Start</string>
+    <string name="nav_explore">Entdecken</string>
+    <string name="nav_profile">Profil</string>
+    <string name="explore_soon_title">Bald verfügbar</string>
+    <string name="explore_soon_text">Entdecke Kartenstapel, die andere veröffentlicht haben, abonniere sie und lerne sie in deinen Lerneinheiten.</string>
+    <string name="profile_local">Dein Fortschritt ist auf diesem Gerät gespeichert. Konten und Synchronisierung kommen bald.</string>
+    <string name="profile_today">HEUTE</string>
+    <plurals name="profile_answers">
+        <item quantity="one">Antwort</item>
+        <item quantity="other">Antworten</item>
+    </plurals>
+    <string name="profile_stats_sub">Serie, gesparte Zeit, Stand pro Thema</string>
+    <string name="profile_cards_sub">Eigene Themen erstellen und bearbeiten</string>
+    <string name="profile_settings_sub">Sperren, Limits, Quiz, Aussehen, Sicherung</string>
+</resources>
